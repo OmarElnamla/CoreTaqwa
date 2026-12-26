@@ -113,6 +113,13 @@ Phase 1, run against a local Supabase database:
 - A request without a session reads nothing.
 - Every table in `public` has RLS enabled.
 
+Phase 2, run against a local Supabase database:
+- Learners, including guests, see only published courses with their sections and lessons. Without a session nothing can be read.
+- App users cannot create, edit or publish a course. Creator permissions arrive in Phase 4.
+- Watch progress is visible to its owner only, not even to admins, and cannot be written directly.
+- Skipped, repeated and impossible seconds do not count, and 90% completes a lesson.
+- A course taken offline stays in My Learning without its title or content.
+
 Each later phase adds tests for its own rows in the table above.
 
 ## Sources
@@ -121,10 +128,3 @@ Each later phase adds tests for its own rows in the table above.
 - [Supabase: Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Supabase: securing the API](https://supabase.com/docs/guides/api/securing-your-api) and [API keys](https://supabase.com/docs/guides/api/api-keys)
 - [Supabase: auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
-
-Phase 2, run against a local Supabase database:
-- Learners, including guests, see only published courses with their sections and lessons. Without a session nothing can be read.
-- App users cannot create, edit or publish a course. Creator permissions arrive in Phase 4.
-- Watch progress is visible to its owner only, not even to admins, and cannot be written directly.
-- Skipped, repeated and impossible seconds do not count, and 90% completes a lesson.
-- A course taken offline stays in My Learning without its title or content.
