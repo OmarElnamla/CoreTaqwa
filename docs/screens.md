@@ -1,0 +1,137 @@
+# Screens
+
+Access: **All** = guest and registered. **Guest**, **Registered**, **Owner**, **Admin** as defined in [requirements.md](requirements.md).
+
+## Navigation
+
+```mermaid
+flowchart TD
+    Splash[S01 Splash] -->|first launch| Onboarding[S02 Onboarding]
+    Splash -->|session found| Home
+    Splash -->|no session| Entry[S03 Welcome back]
+    Splash -->|password not set yet| SetPassword[S10 Set password]
+    Onboarding --> Home
+    Entry -->|continue as guest| Home
+    Entry --> Login[S12 Log in]
+
+    subgraph Tabs[Bottom navigation]
+        Home[S04 Home]
+        Learning[S05 My Learning]
+        Create[S06 Create]
+        Profile[S07 Profile and settings]
+    end
+
+    Create -->|guest| Email[S08 Add email]
+    Profile --> Email
+    Profile --> Login
+    Profile --> Nickname[S11 Nickname]
+    Profile -->|log out| Entry
+    Email --> Code[S09 Enter code]
+    Code -->|new account| SetPassword
+    SetPassword --> Nickname
+    Nickname --> Profile
+    Login --> Forgot[S13 Forgot password]
+    Forgot --> Code
+    Code -->|password reset| SetPassword
+    Login --> Home
+
+    Home --> Course[S14 Course details]
+    Learning --> Course
+    Course --> Lesson[S15 Lesson and quiz]
+    Course --> Report[S20 Report course]
+    Profile --> Blocked[S21 Blocked creators]
+
+    Create -->|registered| MyCourses[S16 My courses]
+    MyCourses --> CourseEditor[S17 Course editor]
+    CourseEditor --> LessonEditor[S18 Lesson editor]
+    LessonEditor --> QuizEditor[S19 Quiz editor]
+
+    Profile -->|admin| Queue[S22 Review queue]
+    Queue --> Review[S23 Review course]
+    Profile -->|admin| Reports[S24 Reports]
+    Reports --> Review
+```
+
+## Shared states
+
+Every screen uses the same components, so they look and read the same everywhere.
+
+| State | Behaviour |
+|---|---|
+| Loading | Placeholder shapes for lists. A spinner inside the button for actions, with the button disabled |
+| Empty | Icon, one sentence, and one action where useful |
+| Offline | "You're offline" with Retry. Content already on screen stays visible |
+| Error | A friendly message with Retry. Never a technical message or code |
+
+The tables below list only what is specific to each screen.
+
+## Phase 1: Foundation
+
+| Screen | Purpose and elements | Specific states | Access |
+|---|---|---|---|
+| **S01 Splash** | Logo while the session and language are restored | Offline with a saved session: continue to Home. It never creates a guest | All |
+| **S02 Onboarding** | Language choice (العربية / English), 2 short intro pages, Start. Consent line with links to the privacy policy and terms (Q4) | Start creates the guest session. Offline or rate-limited: message with Retry, stays here | First launch |
+| **S03 Welcome back** | Log in, Continue as guest | Creating a guest: loading, error | No session |
+| **S04 Home** | Placeholder in Phase 1. Course list from Phase 2 | Empty: "Courses will appear here soon" | All |
+| **S05 My Learning** | Placeholder in Phase 1. Started courses with progress from Phase 2 | Empty: "You haven't started a course yet", with a link to Home | All |
+| **S06 Create** | Guest: why an account is needed, Create account, Log in. Registered: placeholder until Phase 4 | - | All, content differs |
+| **S07 Profile and settings** | Nickname, own email with "Your email is hidden from other users", language, theme (system, light, dark). Guest: Create account, Log in, Leave guest session. Registered: Edit nickname, Log out | No nickname yet: prompt to choose one | All |
+| **S08 Add email** | Email field, hidden-email note, Continue | Invalid email. Email already registered: offer Log in. Too many requests: wait message | Guest |
+| **S09 Enter code** | 6-digit field, the email it was sent to, Resend with a 60-second countdown, Change email | Wrong code, expired code, too many attempts. Accepts Arabic and English digits. The field is always left to right | Guest, or during a reset |
+| **S10 Set password** | Password with show/hide, rules, Save. Used for new accounts and resets | Weak password. Reopened after an interrupted sign-up | After S09 |
+| **S11 Nickname** | Nickname field with the rules, Save | Taken, invalid, reserved. "Later" is allowed after sign-up, but creating a course needs a nickname | Registered |
+| **S12 Log in** | Email, password, Forgot password | Wrong details: one shared message | Guest or no session |
+| **S13 Forgot password** | Email field, Send code | Always the same reply: "If this email has an account, we sent a code" | Guest or no session |
+
+Dialogs:
+
+| Dialog | Shown when | Buttons |
+|---|---|---|
+| **D1 Progress will not transfer** | A guest logs in to an existing account or resets its password | Create a new account instead, Continue, Cancel |
+| **D2 Progress will be lost** | A guest leaves the guest session | Create account, Leave and lose progress, Cancel |
+| **D3 Log out** | A registered user logs out | Log out, Cancel |
+
+"Reset the app" and "leave the guest session" are one action. It clears the session and returns to S03.
+
+## Phase 2: Courses and video
+
+| Screen | Purpose and elements | Specific states | Access |
+|---|---|---|---|
+| **S04 Home** (full) | Published courses, newest first: title, creator nickname, language badge, first video's thumbnail | Empty. Loading more. Pull to refresh | All |
+| **S05 My Learning** (full) | Started courses, progress bar, Continue | Course not available: neutral card, progress kept | All |
+| **S14 Course details** | Title, description, creator, sections and lessons with status (done, current, locked per Q1), Start or Continue | Course no longer available | All |
+| **S15 Lesson** | Player on top, title, watched progress, Next lesson. Quiz below from Phase 3 | Video removed or not embeddable. Progress not saved yet: retried automatically | All |
+
+## Phase 3: Quizzes
+
+| Screen | Purpose and elements | Specific states | Access |
+|---|---|---|---|
+| **S15 Lesson, quiz part** | Questions below the video, Submit, result with score, right/wrong marks, Retry | Unanswered questions: Submit disabled. Submit failed: answers are kept. No quiz: section hidden | All |
+
+## Phase 4: Creator tools and moderation
+
+| Screen | Purpose and elements | Specific states | Access |
+|---|---|---|---|
+| **S16 My courses** | Own courses with status, New course | Empty: "Create your first course". Rejected: reason shown | Registered |
+| **S17 Course editor** | Title, description, language, sections and lessons with reorder, Submit, Withdraw, Delete | Locked while pending. Submit refused: list of what is missing. Published: confirm it will leave Home (Q2) | Owner |
+| **S18 Lesson editor** | Title, YouTube link, preview, pass mark, Edit quiz | Bad link. Video not embeddable. Unsaved changes warning | Owner |
+| **S19 Quiz editor** | Questions, choices, correct answer, reorder | Missing correct answer. Unsaved changes warning | Owner |
+| **S20 Report course** | Reason, optional details, Send. The same menu offers Block creator | Already reported | All, except the owner |
+| **S21 Blocked creators** | List with Unblock | Empty | All |
+| **S22 Review queue** | Pending courses, oldest first | Empty: "Nothing to review" | Admin |
+| **S23 Review course** | Lessons, quizzes with answers, creator nickname and email, Approve, Reject. For a published course: Remove | Reason required. Already handled by another admin | Admin |
+| **S24 Reports** | Open reports by course: reason, details, Dismiss, Open course | Empty | Admin |
+
+## Phase 5: Launch
+
+| Screen | Purpose and elements | Access |
+|---|---|---|
+| **S25 About and legal** | Privacy policy, terms, YouTube Terms of Service link, open-source licenses, version | All |
+| **S26 Delete account** (Q4) | What will be deleted, confirmation with password | Registered |
+
+## Right-to-left rules
+
+- Lists, back arrows, progress bars and page swipes follow the app language.
+- Video controls, emails, links and the 6-digit code always stay left to right.
+- Course content follows the course language, even when the app language is different.
+- Numbers use 0-9 in both languages.

@@ -1,0 +1,190 @@
+# Architecture
+
+## Stack
+
+Versions checked on pub.dev and flutter.dev on 2026-12-26. Check again when adding a package.
+
+| Part | Choice | Latest version | Phase |
+|---|---|---|---|
+| Framework | Flutter stable (Dart 3.14.4) | 3.50.4 | 1 |
+| State | `flutter_riverpod` | 3.5.0 | 1 |
+| Navigation | `go_router` | 18.2.1 | 1 |
+| Backend | `supabase_flutter` | 2.18.6 | 1 |
+| Localization | `flutter_localizations` and `intl`, ARB files | intl 0.20.3 | 1 |
+| Saved settings | `shared_preferences` | 2.5.6 | 1 |
+| Linting | `flutter_lints` | 6.0.0 | 1 |
+| Test fakes | `mocktail` | 1.0.5 | 1 |
+| Video | `youtube_player` 4.0.3 or `youtube_player_iframe` 6.0.4 (Q3) | | 2 |
+
+`intl` must use the version that the Flutter SDK pins, which may be older than the latest.
+
+**About the video package (Q3).** The author of `youtube_player_iframe` marked it as no longer maintained and replaced it with `youtube_player`. Both use the official YouTube IFrame player. The replacement needs Flutter 3.50 and its current form was released in November 2026, so it is new. Only one widget in our app will touch the package, so swapping it stays cheap.
+
+## For a Java, C# or TypeScript developer
+
+| Flutter | Close to |
+|---|---|
+| Widget | A React component. Describes the UI and is rebuilt when state changes |
+| Riverpod provider | A dependency injection registration that the UI can also listen to |
+| `Notifier` / `AsyncNotifier` | A view model |
+| `Future`, `Stream` | `Promise`/`Task`, and an observable |
+| ARB file | `.resx` or an i18n JSON file |
+| `sealed class` | A discriminated union. The compiler checks that every case is handled |
+
+## Folder structure
+
+Feature-first: everything about one feature stays together.
+
+```text
+bilingual_learning_app/
+├── CLAUDE.md
+├── docs/
+├── config/
+│   ├── env.example.json        committed, with fake values
+│   └── env.json                git-ignored
+├── assets/fonts/
+├── supabase/
+│   ├── config.toml             local Supabase settings
+│   ├── migrations/
+│   ├── templates/              email templates with the 6-digit code
+│   └── tests/                  database permission tests
+├── lib/
+│   ├── main.dart               start-up only
+│   ├── app/                    app widget, router, bottom navigation
+│   ├── core/
+│   │   ├── config/             reads the env values
+│   │   ├── errors/             AppFailure and mapping
+│   │   ├── theme/              colors, spacing, text styles
+│   │   └── widgets/            loading, empty, offline and error views
+│   ├── l10n/                   app_en.arb, app_ar.arb
+│   └── features/
+│       ├── auth/
+│       │   ├── data/           repository: the only code that calls Supabase
+│       │   ├── domain/         plain Dart models and validation
+│       │   └── presentation/   screens, widgets, notifiers
+│       ├── onboarding/
+│       ├── profile/
+│       ├── settings/
+│       ├── home/
+│       ├── learning/
+│       └── create/
+└── test/                       mirrors lib/
+```
+
+Later phases add `courses`, `lessons`, `quizzes`, `creator` and `moderation`. A folder is created only when it has a file to hold.
+
+Rules:
+- A feature may use another feature's `domain` and providers, never its widgets or `data` files.
+- `core` never imports from `features`.
+- `domain` does not import Flutter or Supabase.
+
+## Data flow
+
+```mermaid
+flowchart LR
+    Screen -->|user action| Notifier
+    Notifier -->|calls| Repository
+    Repository -->|query or rpc| Supabase[(Supabase)]
+    Supabase -->|row or error| Repository
+    Repository -->|model or AppFailure| Notifier
+    Notifier -->|AsyncValue state| Screen
+```
+
+- **Screen**: shows state and sends actions. No Supabase calls and no business rules.
+- **Notifier**: holds the state of a screen or feature. Riverpod's `AsyncValue` gives loading, data and error in one type.
+- **Repository**: talks to Supabase, converts rows to models, and converts exceptions to `AppFailure`. Tests replace it with a fake.
+
+There is no separate "use case" layer. It would only forward calls in an app this size.
+
+Riverpod is used without code generation, so there is less to learn and no build step.
+
+## Session handling
+
+`AuthRepository` turns the Supabase session into one of these states. The router listens and sends the user to the right screen.
+
+| State | Meaning | Goes to |
+|---|---|---|
+| `Restoring` | Reading the saved session | Splash |
+| `NoSession` | First launch, or logged out | Onboarding, or Welcome back |
+| `Guest` | Anonymous session | App |
+| `PasswordPending` | Email verified, password not set yet | Set password |
+| `Registered` | Full account | App |
+
+Rules:
+- A guest is created only by pressing Start in onboarding or "Continue as guest". Start-up code never creates one, so a network problem can never replace a user's session.
+- An expired session while offline is kept and refreshed later.
+- If the server says the session is no longer valid, the app goes to Welcome back and explains. It does not silently create a new guest.
+
+Upgrading a guest, which keeps the user ID:
+1. `updateUser(email)` sends the code. `signUp()` must **not** be used, because it creates a second user.
+2. `verifyOTP(type: emailChange)` checks the code. The user is now permanent.
+3. `updateUser(password)` sets the password. Supabase allows this only after step 2 when email confirmation is on.
+4. `refreshSession()` updates the login token.
+
+If the app closes between steps 2 and 3, the account has no password. Step 3 therefore also saves a `password_set` marker in the user metadata, and its absence produces the `PasswordPending` state. The marker only guides the screens and grants no rights.
+
+Password reset: `resetPasswordForEmail()`, then `verifyOTP(type: recovery)`, then `updateUser(password)`.
+
+## Error handling
+
+```text
+AppFailure (sealed)
+├── OfflineFailure
+├── RateLimitedFailure
+├── SessionExpiredFailure
+├── PermissionFailure
+├── ValidationFailure(reason)     wrong code, nickname taken, weak password...
+└── UnexpectedFailure
+```
+
+- Repositories catch Supabase and network exceptions and throw an `AppFailure`. Nothing above them sees a Supabase exception.
+- One function turns an `AppFailure` into a translated message. The compiler reports an error if a case is missing.
+- Form problems appear next to the field. Load problems use the shared error view with Retry. Failed actions use a snack bar, and the user's input is kept.
+- Unexpected errors are printed in debug builds only, without personal data.
+
+## Localization
+
+- `app_en.arb` is the source file and `app_ar.arb` must have the same keys. Missing translations fail a test.
+- Text with a count uses ICU plurals. Arabic has six plural forms.
+- Layout uses `EdgeInsetsDirectional`, `AlignmentDirectional` and `TextAlign.start`.
+- Database text such as status names is never shown directly. It is translated through ARB keys.
+- Emails contain both languages in one message, because Supabase has one template per email type.
+
+## Theme
+
+- Material 3 with one seed color, light and dark.
+- Spacing (4, 8, 16, 24, 32), radii and text styles are constants. Screens never use raw colors or sizes.
+- Font: **IBM Plex Sans Arabic**, which covers Arabic and Latin in one design. It is bundled in the app, so text looks right offline. Its license is checked and included in Phase 1.
+
+## Naming
+
+| Item | Style | Example |
+|---|---|---|
+| Files and folders | snake_case | `login_screen.dart` |
+| Classes | PascalCase | `LoginScreen`, `AuthRepository` |
+| Variables and functions | camelCase | `sendCode()` |
+| Providers | camelCase, ends in `Provider` | `authRepositoryProvider` |
+| Screens and notifiers | end in `Screen`, `Notifier` | `NicknameNotifier` |
+| ARB keys | camelCase, starts with the feature | `authInvalidCode` |
+| Tables and columns | snake_case, plural tables | `lesson_progress.completed_at` |
+| Migrations | timestamp and purpose | `20270105120000_create_profiles.sql` |
+| Commits | Conventional Commits | `feat(auth): add guest session` |
+
+## Testing
+
+| Level | Tool | Covers |
+|---|---|---|
+| Unit | `flutter test` | Auth logic, validation, language settings, failure mapping |
+| Widget | `flutter test` | Main screens in Arabic and English, with fake repositories |
+| Database | `supabase test db` (pgTAP) | RLS and constraints on a real local Postgres. Needs Docker |
+| Manual | Checklist | Real emails, app restart, right-to-left review on a device |
+
+## Environments
+
+| | Local | Hosted |
+|---|---|---|
+| Purpose | Development and database tests | Real devices, later launch |
+| Runs on | Docker, started with the Supabase CLI | supabase.com |
+| Emails | Caught by a local inbox (Mailpit), nothing is sent | Need your own SMTP service |
+
+The Android emulator reaches the local Supabase at `10.0.2.2` instead of `localhost`.
