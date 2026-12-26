@@ -1,0 +1,93 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/settings/settings_store.dart';
+import '../data/auth_repository.dart';
+import '../domain/auth_status.dart';
+
+final authControllerProvider = NotifierProvider<AuthController, AuthStatus>(
+  AuthController.new,
+);
+
+/// Restores the session once at start-up. The splash screen shows its state.
+final startupProvider = FutureProvider<void>(
+  (ref) => ref.read(authControllerProvider.notifier).restore(),
+);
+
+/// Holds the current [AuthStatus] and runs every account action.
+class AuthController extends Notifier<AuthStatus> {
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
+
+  @override
+  AuthStatus build() {
+    final changes = ref.watch(authRepositoryProvider).statusChanges;
+    final subscription = changes.listen((status) => state = status);
+    ref.onDispose(subscription.cancel);
+    return const Restoring();
+  }
+
+  Future<void> restore() async {
+    await _repository.initialize();
+    state = _repository.currentStatus;
+  }
+
+  Future<void> startGuest() async {
+    await _repository.startGuest();
+    await _finishOnboarding();
+  }
+
+  Future<void> logIn({required String email, required String password}) async {
+    await _repository.logIn(email: email, password: password);
+    await _finishOnboarding();
+  }
+
+  Future<void> sendCode(CodePurpose purpose, String email) async {
+    switch (purpose) {
+      case CodePurpose.signUp:
+        await _repository.sendSignUpCode(email);
+      case CodePurpose.resetPassword:
+        await _repository.sendResetCode(email);
+    }
+    ref
+        .read(pendingCodeProvider.notifier)
+        .set(PendingCode(email: email, purpose: purpose));
+  }
+
+  Future<void> verifyCode(PendingCode pending, String code) async {
+    switch (pending.purpose) {
+      case CodePurpose.signUp:
+        await _repository.verifySignUpCode(email: pending.email, code: code);
+      case CodePurpose.resetPassword:
+        await _repository.verifyResetCode(email: pending.email, code: code);
+        await _finishOnboarding();
+    }
+  }
+
+  Future<void> setPassword(String password) =>
+      _repository.setPassword(password);
+
+  Future<void> logOut() => _repository.logOut();
+
+  Future<void> _finishOnboarding() =>
+      ref.read(settingsStoreProvider).write(SettingKey.onboardingDone, 'true');
+}
+
+enum CodePurpose { signUp, resetPassword }
+
+/// A code that was sent and is waiting to be typed.
+class PendingCode {
+  const PendingCode({required this.email, required this.purpose});
+
+  final String email;
+  final CodePurpose purpose;
+}
+
+final pendingCodeProvider = NotifierProvider<PendingCodeNotifier, PendingCode?>(
+  PendingCodeNotifier.new,
+);
+
+class PendingCodeNotifier extends Notifier<PendingCode?> {
+  @override
+  PendingCode? build() => null;
+
+  void set(PendingCode pending) => state = pending;
+}
