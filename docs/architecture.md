@@ -7,6 +7,7 @@ Versions checked on pub.dev and flutter.dev on 2026-12-26. Check again when addi
 | Part | Choice | Latest version | Phase |
 |---|---|---|---|
 | Framework | Flutter stable (Dart 3.14.4) | 3.50.4 | 1 |
+| Material widgets | `material_ui`, now separate from the Flutter SDK | 1.14.0 | 1 |
 | State | `flutter_riverpod` | 3.5.0 | 1 |
 | Navigation | `go_router` | 18.2.1 | 1 |
 | Backend | `supabase_flutter` | 2.18.6 | 1 |
@@ -15,8 +16,6 @@ Versions checked on pub.dev and flutter.dev on 2026-12-26. Check again when addi
 | Linting | `flutter_lints` | 6.0.0 | 1 |
 | Test fakes | `mocktail` | 1.0.5 | 1 |
 | Video | `youtube_player` 4.0.3 or `youtube_player_iframe` 6.0.4 (Q3) | | 2 |
-
-`intl` must use the version that the Flutter SDK pins, which may be older than the latest.
 
 **About the video package (Q3).** The author of `youtube_player_iframe` marked it as no longer maintained and replaced it with `youtube_player`. Both use the official YouTube IFrame player. The replacement needs Flutter 3.50 and its current form was released in November 2026, so it is new. Only one widget in our app will touch the package, so swapping it stays cheap.
 
@@ -53,6 +52,7 @@ bilingual_learning_app/
 │   ├── app/                    app widget, router, bottom navigation
 │   ├── core/
 │   │   ├── config/             reads the env values
+│   │   ├── settings/           language, theme and the settings store
 │   │   ├── errors/             AppFailure and mapping
 │   │   ├── theme/              colors, spacing, text styles
 │   │   └── widgets/            loading, empty, offline and error views
@@ -64,7 +64,7 @@ bilingual_learning_app/
 │       │   └── presentation/   screens, widgets, notifiers
 │       ├── onboarding/
 │       ├── profile/
-│       ├── settings/
+│       ├── settings/           language and theme controls, legal page
 │       ├── home/
 │       ├── learning/
 │       └── create/
@@ -91,7 +91,7 @@ flowchart LR
 ```
 
 - **Screen**: shows state and sends actions. No Supabase calls and no business rules.
-- **Notifier**: holds the state of a screen or feature. Riverpod's `AsyncValue` gives loading, data and error in one type.
+- **Notifier**: holds the state of a feature. State used by one form only, such as "busy", stays inside that screen. Riverpod's `AsyncValue` gives loading, data and error in one type.
 - **Repository**: talks to Supabase, converts rows to models, and converts exceptions to `AppFailure`. Tests replace it with a fake.
 
 There is no separate "use case" layer. It would only forward calls in an app this size.
@@ -119,7 +119,8 @@ Upgrading a guest, which keeps the user ID:
 1. `updateUser(email)` sends the code. `signUp()` must **not** be used, because it creates a second user.
 2. `verifyOTP(type: emailChange)` checks the code. The user is now permanent.
 3. `updateUser(password)` sets the password. Supabase allows this only after step 2 when email confirmation is on.
-4. `refreshSession()` updates the login token.
+
+Step 2 returns a new login token that already says the user is not a guest, so no extra refresh is needed. This was checked against a local Supabase.
 
 If the app closes between steps 2 and 3, the account has no password. Step 3 therefore also saves a `password_set` marker in the user metadata, and its absence produces the `PasswordPending` state. The marker only guides the screens and grants no rights.
 
@@ -139,7 +140,7 @@ AppFailure (sealed)
 
 - Repositories catch Supabase and network exceptions and throw an `AppFailure`. Nothing above them sees a Supabase exception.
 - One function turns an `AppFailure` into a translated message. The compiler reports an error if a case is missing.
-- Form problems appear next to the field. Load problems use the shared error view with Retry. Failed actions use a snack bar, and the user's input is kept.
+- Mistakes found on the phone appear under the field. Failed actions show a message above the button, and the user's input is kept. Load problems use the shared error view with Retry.
 - Unexpected errors are printed in debug builds only, without personal data.
 
 ## Localization
@@ -154,7 +155,8 @@ AppFailure (sealed)
 
 - Material 3 with one seed color, light and dark.
 - Spacing (4, 8, 16, 24, 32), radii and text styles are constants. Screens never use raw colors or sizes.
-- Font: **IBM Plex Sans Arabic**, which covers Arabic and Latin in one design. It is bundled in the app, so text looks right offline. Its license is checked and included in Phase 1.
+- Font: **IBM Plex Sans Arabic**, which covers Arabic and Latin in one design. It is bundled in the app, so text looks right offline. It uses the SIL Open Font License, which is included.
+- Letter spacing is zero in Arabic, because it breaks joined letters.
 
 ## Naming
 

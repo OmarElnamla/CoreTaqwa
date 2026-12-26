@@ -49,7 +49,6 @@ A Supabase anonymous user has the same `authenticated` role as a registered user
 
 - Every creator permission checks `private.is_permanent_user()`, which reads the current value from `auth.users`.
 - We do not check the `is_anonymous` claim in the login token. It stays out of date after an upgrade until the token refreshes.
-- After an upgrade, the app also refreshes the session.
 - On `courses` insert, the check is a **restrictive** policy. Ordinary policies combine with OR, so a careless later policy could bypass it. Restrictive policies combine with AND.
 
 ### 2. Users cannot make themselves admin

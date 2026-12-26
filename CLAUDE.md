@@ -4,8 +4,9 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 
 ## Status
 
-- Phase 0 (design): written, waiting for the owner's approval.
-- Next: Phase 1. **Do not start it until the owner writes "approved".**
+- Phase 0 (design): approved.
+- Phase 1 (foundation): built, waiting for the owner's review. Open points are in `docs/phase-1-checklist.md`.
+- Next: Phase 2. **Do not start it until the owner approves it and answers Q1 and Q3.**
 - Work on one phase only, then stop. Update this section when a phase ends.
 
 ## Read first
@@ -18,6 +19,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 | `docs/screens.md` | Screens and their states |
 | `docs/architecture.md` | Folders, data flow, naming, auth flows |
 | `docs/roadmap.md` | Phases and "done when" lists |
+| `docs/setup.md` | Running the app, hosted Supabase setup |
 
 If code and docs must differ, ask, then update the docs in the same commit.
 
@@ -49,6 +51,7 @@ Auth
 - Start-up code never creates a guest.
 
 UI
+- Import Material from `package:material_ui/material_ui.dart`. It is no longer part of the Flutter SDK.
 - No hardcoded text. Add every string to both ARB files.
 - Use start/end, never left/right.
 - Every data screen has loading, empty, offline and error states.
@@ -71,11 +74,11 @@ Code
 
 ## Commands
 
-None of these work until Phase 1 creates the project. On the owner's PC, Flutter is in `~/dev/flutter/bin` and is not on PATH.
+On the owner's PC, Flutter is in `~/dev/flutter/bin` and is not on PATH. The Android 37.1 emulator images there crash at boot; use an Android 36 image.
 
 ```bash
-flutter pub get                                         # install packages
-flutter gen-l10n                                        # generate translations
+flutter pub get                                         # install packages, generate translations
+flutter gen-l10n                                        # after editing an ARB file
 flutter run --dart-define-from-file=config/env.json     # run the app
 flutter analyze                                         # must report no issues
 flutter test                                            # unit and widget tests

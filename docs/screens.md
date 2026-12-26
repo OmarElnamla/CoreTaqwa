@@ -11,6 +11,7 @@ flowchart TD
     Splash -->|no session| Entry[S03 Welcome back]
     Splash -->|password not set yet| SetPassword[S10 Set password]
     Onboarding --> Home
+    Onboarding --> Login
     Entry -->|continue as guest| Home
     Entry --> Login[S12 Log in]
 
@@ -70,7 +71,7 @@ The tables below list only what is specific to each screen.
 | Screen | Purpose and elements | Specific states | Access |
 |---|---|---|---|
 | **S01 Splash** | Logo while the session and language are restored | Offline with a saved session: continue to Home. It never creates a guest | All |
-| **S02 Onboarding** | Language choice (العربية / English), 2 short intro pages, Start. Consent line with links to the privacy policy and terms (Q4) | Start creates the guest session. Offline or rate-limited: message with Retry, stays here | First launch |
+| **S02 Onboarding** | Language choice (العربية / English), 2 short intro pages, Start, "I already have an account". Consent line that opens the privacy and terms page (Q4) | Start creates the guest session. Offline or rate-limited: message with Retry, stays here | First launch |
 | **S03 Welcome back** | Log in, Continue as guest | Creating a guest: loading, error | No session |
 | **S04 Home** | Placeholder in Phase 1. Course list from Phase 2 | Empty: "Courses will appear here soon" | All |
 | **S05 My Learning** | Placeholder in Phase 1. Started courses with progress from Phase 2 | Empty: "You haven't started a course yet", with a link to Home | All |
