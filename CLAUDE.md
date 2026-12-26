@@ -5,8 +5,10 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 ## Status
 
 - Phase 0 (design): approved.
-- Phase 1 (foundation): built, waiting for the owner's review. Open points are in `docs/phase-1-checklist.md`.
-- Next: Phase 2. **Do not start it until the owner approves it and answers Q1 and Q3.**
+- Phase 1 (foundation): done.
+- Phase 2 (courses and video): built, waiting for the owner's review. Open points are in `docs/phase-2-checklist.md`.
+- Lessons are never locked (Q1) and the player is `youtube_player` (Q3).
+- Next: Phase 3 (quizzes). **Do not start it until the owner approves it.**
 - Work on one phase only, then stop. Update this section when a phase ends.
 
 ## Read first
@@ -25,7 +27,7 @@ If code and docs must differ, ask, then update the docs in the same commit.
 
 ## Stack
 
-Flutter stable (Android first, iOS-compatible), Riverpod without code generation, go_router, ARB localization, Supabase. The YouTube player package is added in Phase 2 (see Q3), not before.
+Flutter stable (Android first, iOS-compatible), Riverpod without code generation, go_router, ARB localization, Supabase. Videos use `youtube_player`, and only `lesson_player.dart` may import it.
 
 Check current versions and official docs before adding or using a package. Do not rely on memory.
 
@@ -57,6 +59,8 @@ UI
 - Every data screen has loading, empty, offline and error states.
 - Say "Your email is hidden from other users", never "completely anonymous".
 - Never cover the YouTube player, play it in the background or download videos.
+- Never store the video length or other YouTube data. YouTube limits that to 30 days.
+- Show "Video from YouTube" wherever a YouTube picture appears.
 
 Code
 - Only repositories call Supabase. They throw `AppFailure`, never Supabase exceptions.
@@ -84,7 +88,8 @@ flutter analyze                                         # must report no issues
 flutter test                                            # unit and widget tests
 
 npx supabase start                                      # local backend, needs Docker
-npx supabase db reset                                   # rebuild the local database from migrations
+npx supabase migration up                               # apply new migrations, keeps local data
+npx supabase db reset                                   # rebuild the local database, DELETES local accounts
 npx supabase test db                                    # permission tests
 npx supabase stop
 ```

@@ -79,6 +79,7 @@ My courses, editors, submission, admin review, reports, blocking. Tables: `repor
 Policies, store release and operations. No new learning features.
 
 **Done when**
+- The YouTube name or logo is shown as YouTube's branding guidelines require
 - Privacy policy and terms are published, linked in the app, and mention YouTube as its policies require
 - Account deletion works in the app, and a web link for deletion requests exists (Q4). [Google Play requires both](https://support.google.com/googleplay/android-developer/answer/13327111) for apps with accounts. The link can be a simple hosted form, so it does not need a full website
 - Google Play's [user-generated content rules](https://support.google.com/googleplay/android-developer/answer/9876937) are checked against reporting and blocking

@@ -2,7 +2,7 @@
 
 A bilingual (Arabic and English) learning app built with Flutter and Supabase. Creators build courses from YouTube links; learners watch lessons and take a quiz under each video.
 
-Status: Phase 1 (foundation) is built. See the [roadmap](docs/roadmap.md).
+Status: Phase 2 (courses and video) is built. See the [roadmap](docs/roadmap.md).
 
 - [Setup and run](docs/setup.md)
 - [Requirements](docs/requirements.md)

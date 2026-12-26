@@ -43,7 +43,7 @@ bilingual_learning_app/
 │   └── env.json                git-ignored
 ├── assets/fonts/
 ├── supabase/
-│   ├── config.toml             local Supabase settings
+│   ├── config.jsonc            local Supabase settings
 │   ├── migrations/
 │   ├── templates/              email templates with the 6-digit code
 │   └── tests/                  database permission tests
@@ -65,13 +65,15 @@ bilingual_learning_app/
 │       ├── onboarding/
 │       ├── profile/
 │       ├── settings/           language and theme controls, legal page
-│       ├── home/
-│       ├── learning/
+│       ├── courses/            course data and the course page
+│       ├── lessons/            video player, watch tracking, lesson page
+│       ├── home/               published courses
+│       ├── learning/           started courses
 │       └── create/
 └── test/                       mirrors lib/
 ```
 
-Later phases add `courses`, `lessons`, `quizzes`, `creator` and `moderation`. A folder is created only when it has a file to hold.
+Later phases add `quizzes`, `creator` and `moderation`. A folder is created only when it has a file to hold.
 
 Rules:
 - A feature may use another feature's `domain` and providers, never its widgets or `data` files.
@@ -125,6 +127,16 @@ Step 2 returns a new login token that already says the user is not a guest, so n
 If the app closes between steps 2 and 3, the account has no password. Step 3 therefore also saves a `password_set` marker in the user metadata, and its absence produces the `PasswordPending` state. The marker only guides the screens and grants no rights.
 
 Password reset: `resetPasswordForEmail()`, then `verifyOTP(type: recovery)`, then `updateUser(password)`.
+
+## Watch tracking
+
+1. The player reports its position about 10 times a second.
+2. `WatchTracker` counts a movement only if it is no faster than playback allows. A skip is a jump, so it is ignored.
+3. Every 10 seconds, on pause and when leaving the lesson, the played ranges go to `ProgressController`. It lives as long as the app, so leaving a lesson loses nothing.
+4. `save_watch_progress` on the server merges the ranges and decides whether the lesson is complete. The app never decides this.
+5. If saving fails, the ranges are kept in memory and sent again every 10 seconds.
+
+The queue is cleared when the user changes, so one user's progress is never saved for another.
 
 ## Error handling
 
