@@ -18,7 +18,7 @@
     "port": 54322,
     "shadow_port": 54320,
     "major_version": 17,
-    "seed": { "enabled": false }
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
   },
 
   // Emails sent locally are caught here: http://127.0.0.1:54324

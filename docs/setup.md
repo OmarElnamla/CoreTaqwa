@@ -26,6 +26,8 @@ Nothing is sent over the internet, and emails arrive in a test inbox.
 5. Read the 6-digit codes at <http://127.0.0.1:54324>.
 6. When you finish: `npx supabase stop`. Your local data is kept.
 
+The sample courses in `supabase/seed.sql` are added when the local database is first created. `npx supabase db reset` rebuilds the database and adds them again, but it also **deletes your local accounts and progress**. The hosted project never gets the sample courses.
+
 Tests:
 
 ```powershell
