@@ -1,0 +1,22 @@
+import '../../l10n/generated/app_localizations.dart';
+import 'app_failure.dart';
+
+/// The friendly, translated text for a failure.
+String failureMessage(AppFailure failure, AppLocalizations l10n) =>
+    switch (failure) {
+      OfflineFailure() => l10n.errorOffline,
+      RateLimitedFailure() => l10n.errorRateLimited,
+      SessionExpiredFailure() => l10n.errorSessionExpired,
+      PermissionFailure() => l10n.errorPermission,
+      UnexpectedFailure() => l10n.errorUnexpected,
+      ValidationFailure(:final reason) => switch (reason) {
+        ValidationReason.invalidEmail => l10n.authInvalidEmail,
+        ValidationReason.emailTaken => l10n.authEmailTaken,
+        ValidationReason.invalidCode => l10n.authInvalidCode,
+        ValidationReason.wrongCredentials => l10n.authWrongCredentials,
+        ValidationReason.weakPassword => l10n.authWeakPassword,
+        ValidationReason.nicknameTaken => l10n.nicknameTaken,
+        ValidationReason.nicknameReserved => l10n.nicknameReserved,
+        ValidationReason.nicknameInvalid => l10n.nicknameInvalid,
+      },
+    };
