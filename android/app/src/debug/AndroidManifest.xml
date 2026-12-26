@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lets the Flutter tool talk to the running app (hot reload, debugging). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug builds only: allows plain HTTP to the local Supabase. -->
+    <application android:usesCleartextTraffic="true"/>
+</manifest>
