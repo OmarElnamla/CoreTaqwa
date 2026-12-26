@@ -1,0 +1,87 @@
+# Bilingual learning app
+
+A Coursera-like mobile app. Creators build courses from YouTube links; learners watch lessons and take a quiz under each video. Arabic and English.
+
+## Status
+
+- Phase 0 (design): written, waiting for the owner's approval.
+- Next: Phase 1. **Do not start it until the owner writes "approved".**
+- Work on one phase only, then stop. Update this section when a phase ends.
+
+## Read first
+
+| File | For |
+|---|---|
+| `docs/requirements.md` | Scope, stories, open questions Q1 to Q5 |
+| `docs/database.md` | Tables and server functions |
+| `docs/security.md` | Permissions. Read before any migration |
+| `docs/screens.md` | Screens and their states |
+| `docs/architecture.md` | Folders, data flow, naming, auth flows |
+| `docs/roadmap.md` | Phases and "done when" lists |
+
+If code and docs must differ, ask, then update the docs in the same commit.
+
+## Stack
+
+Flutter stable (Android first, iOS-compatible), Riverpod without code generation, go_router, ARB localization, Supabase. The YouTube player package is added in Phase 2 (see Q3), not before.
+
+Check current versions and official docs before adding or using a package. Do not rely on memory.
+
+## Out of scope
+
+Never build these or add tables for them: comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons, payments, certificates, notifications, website.
+
+Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
+
+## Rules
+
+Security
+- Enable RLS on every table, in the migration that creates it. Revoke default grants, then grant only what is needed.
+- Supabase guests have the `authenticated` role. Creator permissions must check `private.is_permanent_user()`.
+- Admin status lives only in `private.admins`. Never read it from user metadata.
+- Never put an email or private data in `profiles`, a public view, a log or an error message.
+- Correct answers live only in `answer_keys`. Grade on the server.
+- `security definer` functions go in the `private` schema with `search_path = ''`.
+- Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.
+
+Auth
+- Upgrade a guest with `updateUser()`, never `signUp()`, which would create a second user.
+- Start-up code never creates a guest.
+
+UI
+- No hardcoded text. Add every string to both ARB files.
+- Use start/end, never left/right.
+- Every data screen has loading, empty, offline and error states.
+- Say "Your email is hidden from other users", never "completely anonymous".
+- Never cover the YouTube player, play it in the background or download videos.
+
+Code
+- Only repositories call Supabase. They throw `AppFailure`, never Supabase exceptions.
+- Never edit a migration that has been applied to the hosted project. Add a new one.
+
+## Working with the owner
+
+- The owner knows Java, C#, TypeScript and SQL, and is new to Flutter. Explain important decisions simply.
+- Show a short task list before a phase. Work in small steps with one git commit each.
+- Commit messages use Conventional Commits, such as `feat(auth): add guest session`. One purpose per commit.
+- Always push after committing, with the owner's own git identity and GitHub account. Never force-push.
+- Before each commit, check that no key, password or env file is staged.
+- Give exact step-by-step instructions for anything the owner must do.
+- Never say something works unless you ran it. Say what you could not test.
+
+## Commands
+
+None of these work until Phase 1 creates the project. On the owner's PC, Flutter is in `~/dev/flutter/bin` and is not on PATH.
+
+```bash
+flutter pub get                                         # install packages
+flutter gen-l10n                                        # generate translations
+flutter run --dart-define-from-file=config/env.json     # run the app
+flutter analyze                                         # must report no issues
+flutter test                                            # unit and widget tests
+
+npx supabase start                                      # local backend, needs Docker
+npx supabase db reset                                   # rebuild the local database from migrations
+npx supabase test db                                    # permission tests
+npx supabase stop
+```
