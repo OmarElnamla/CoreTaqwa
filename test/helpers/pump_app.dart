@@ -3,6 +3,9 @@ import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/courses/data/course_repository.dart';
+import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
+import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/l10n/generated/app_localizations.dart';
 
@@ -22,6 +25,9 @@ class TestApp {
   final FakeAuthRepository auth;
   final profiles = FakeProfileRepository();
   final settings = FakeSettingsStore();
+  final progress = FakeProgressRepository();
+  late final courses = FakeCourseRepository(progress);
+  final player = FakePlayer();
 
   AppLocalizations get l10n => lookupAppLocalizations(language.locale);
 
@@ -38,6 +44,9 @@ class TestApp {
           deviceLocalesProvider.overrideWithValue([language.locale]),
           authRepositoryProvider.overrideWithValue(auth),
           profileRepositoryProvider.overrideWithValue(profiles),
+          courseRepositoryProvider.overrideWithValue(courses),
+          progressRepositoryProvider.overrideWithValue(progress),
+          lessonPlayerBuilderProvider.overrideWithValue(player.build),
         ],
         retry: (_, _) => null,
         child: const CoreTaqwaApp(),
@@ -51,6 +60,11 @@ class TestApp {
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
     await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> back() async {
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
   }
 

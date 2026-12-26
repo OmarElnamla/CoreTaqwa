@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -85,3 +86,65 @@ class ErrorView extends StatelessWidget {
 
 AppFailure asFailure(Object error) =>
     error is AppFailure ? error : const UnexpectedFailure();
+
+/// A list with pull to refresh and its loading, empty and error states.
+class RefreshableList<T> extends StatelessWidget {
+  const RefreshableList({
+    required this.value,
+    required this.onRefresh,
+    required this.isEmpty,
+    required this.empty,
+    required this.itemCount,
+    required this.itemBuilder,
+    super.key,
+  });
+
+  final AsyncValue<T> value;
+  final Future<Object?> Function() onRefresh;
+  final bool Function(T data) isEmpty;
+  final Widget empty;
+  final int Function(T data) itemCount;
+  final Widget Function(BuildContext context, T data, int index) itemBuilder;
+
+  Future<void> _refresh(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await onRefresh();
+    } catch (error) {
+      // The old list stays on screen, so a short message is enough.
+      if (value.hasValue) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(failureMessage(asFailure(error), l10n))),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!value.hasValue) {
+      return value.hasError && !value.isLoading
+          ? ErrorView(error: value.error!, onRetry: () => _refresh(context))
+          : const Center(child: CircularProgressIndicator());
+    }
+    final data = value.requireValue;
+    return RefreshIndicator(
+      onRefresh: () => _refresh(context),
+      child: isEmpty(data)
+          // Scrollable, so that pull to refresh also works when empty.
+          ? CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [SliverFillRemaining(child: empty)],
+            )
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(Spacing.md),
+              itemCount: itemCount(data),
+              separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
+              itemBuilder: (context, index) =>
+                  itemBuilder(context, data, index),
+            ),
+    );
+  }
+}

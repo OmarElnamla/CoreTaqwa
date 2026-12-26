@@ -10,9 +10,11 @@ import '../features/auth/presentation/log_in_screen.dart';
 import '../features/auth/presentation/set_password_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
+import '../features/courses/presentation/course_screen.dart';
 import '../features/create/presentation/create_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/learning/presentation/learning_screen.dart';
+import '../features/lessons/presentation/lesson_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/profile/presentation/nickname_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -76,6 +78,26 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
     ),
   ]);
 
+  GoRoute courseRoute() => GoRoute(
+    path: Routes.courseSegment,
+    parentNavigatorKey: rootKey,
+    builder: (_, state) => CourseScreen(
+      courseId: state.pathParameters['courseId']!,
+      location: state.matchedLocation,
+    ),
+    routes: [
+      GoRoute(
+        path: Routes.lessonSegment,
+        parentNavigatorKey: rootKey,
+        builder: (_, state) => LessonScreen(
+          courseId: state.pathParameters['courseId']!,
+          lessonId: state.pathParameters['lessonId']!,
+          courseLocation: state.matchedLocation.split('/lesson/').first,
+        ),
+      ),
+    ],
+  );
+
   StatefulShellBranch tab(
     String path,
     Widget screen, [
@@ -96,8 +118,8 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
       parentNavigatorKey: rootKey,
       builder: (_, _, shell) => AppShell(shell: shell),
       branches: [
-        tab(Routes.home, const HomeScreen()),
-        tab(Routes.learning, const LearningScreen()),
+        tab(Routes.home, const HomeScreen(), [courseRoute()]),
+        tab(Routes.learning, const LearningScreen(), [courseRoute()]),
         tab(Routes.create, const CreateScreen()),
         tab(Routes.profile, const ProfileScreen(), [
           logInRoute(),

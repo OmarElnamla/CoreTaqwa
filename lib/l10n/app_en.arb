@@ -25,8 +25,8 @@
   "onboardingHaveAccount": "I already have an account",
   "legalTitle": "Privacy and terms",
   "legalDraftNotice": "This is a test version of the app. The full privacy policy and terms will be published before launch.",
-  "legalStored": "What is stored now: a random user ID and, if you create an account, your email, an encrypted form of your password and your nickname.",
-  "legalYouTube": "Lessons will use YouTube videos, so the YouTube Terms of Service will also apply.",
+  "legalStored": "What is stored now: a random user ID, which parts of each lesson you watched and, if you create an account, your email, an encrypted form of your password and your nickname.",
+  "legalYouTube": "Lessons use YouTube videos, so the YouTube Terms of Service also apply.",
   "welcomeTitle": "Welcome back",
   "welcomeBody": "Log in to continue with your account, or continue as a guest.",
   "welcomeGuest": "Continue as guest",
@@ -34,9 +34,58 @@
   "navLearning": "My Learning",
   "navCreate": "Create",
   "navProfile": "Profile",
-  "homeEmpty": "Courses will appear here soon.",
+  "homeEmpty": "No courses yet. Check back soon.",
   "learningEmpty": "You haven't started a course yet.",
   "learningBrowse": "Browse courses",
+  "videoSource": "Video from YouTube",
+  "courseTitle": "Course",
+  "courseBy": "By {nickname}",
+  "@courseBy": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "courseLessons": "{count, plural, =0{No lessons} =1{1 lesson} other{{count} lessons}}",
+  "@courseLessons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "courseStart": "Start",
+  "courseCompleted": "Course complete",
+  "courseUnavailable": "This course is no longer available.",
+  "learningProgress": "{done} of {total} lessons complete",
+  "@learningProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learningUnavailable": "This course is no longer available. Your progress is kept.",
+  "lessonTitle": "Lesson",
+  "lessonCompleted": "Complete",
+  "lessonNext": "Up next",
+  "lessonOpenNext": "Next lesson",
+  "lessonWatched": "Watched {percent}%",
+  "@lessonWatched": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonRule": "Watch 90% of the video to complete the lesson. Skipped parts don't count.",
+  "lessonNotSaved": "Your latest progress isn't saved yet. We'll keep trying.",
+  "lessonVideoUnavailable": "This video was removed, or its owner doesn't allow it to play in other apps.",
+  "lessonVideoNotLoaded": "The video couldn't load. Check your connection and try again.",
   "createGuestTitle": "Create your own courses",
   "createGuestBody": "You need an account to create courses. Your progress as a guest stays with you.",
   "createPlaceholder": "Course creation is coming soon.",

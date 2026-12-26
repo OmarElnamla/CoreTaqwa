@@ -26,6 +26,14 @@ abstract final class Routes {
   static const profileSignUp = '$profile/$signUp';
   static const profileLegal = '$profile/$legal';
   static const nickname = '$profile/nickname';
+
+  // Courses open under Home or My Learning, so Back returns to the same list.
+  static const courseSegment = 'course/:courseId';
+  static const lessonSegment = 'lesson/:lessonId';
+
+  static String course(String tab, String courseId) => '$tab/course/$courseId';
+  static String lesson(String courseLocation, String lessonId) =>
+      '$courseLocation/lesson/$lessonId';
 }
 
 /// Decides where the user belongs. Returns null to stay on [path].
