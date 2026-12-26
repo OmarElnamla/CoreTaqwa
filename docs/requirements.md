@@ -40,7 +40,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-16** Videos play inside the app in the official embedded YouTube player.
 - **FR-17** A lesson counts as watched when at least 90% of the video's seconds were actually played. Skipped parts do not count. Watching the same part twice counts once.
 - **FR-18** A lesson is complete when it is watched and its quiz, if any, is passed. Completion is permanent.
-- **FR-19** The next lesson unlocks when the current one is complete. **[Q1]**
+- **FR-19** Lessons are never locked. The course page highlights the next lesson to watch. (Q1, option A)
 - **FR-20** My Learning lists the courses the user has started, with progress.
 
 ### Quizzes
@@ -171,9 +171,9 @@ Also not requested, so not planned: search, categories, ratings, course cover up
 
 | ID | Question | Recommended | Needed by |
 |---|---|---|---|
-| Q1 | YouTube's rules conflict with locked lessons (details below). | Keep every lesson open | Phase 2 |
+| Q1 | YouTube's rules conflict with locked lessons (details below). | **Built with A:** every lesson is open | Phase 2 |
 | Q2 | What happens when a creator edits a published course? | Back to draft and re-approval | Phase 4 |
-| Q3 | `youtube_player_iframe` is no longer maintained. Use its replacement, `youtube_player`? | Yes | Phase 2 |
+| Q3 | `youtube_player_iframe` is no longer maintained. Use its replacement, `youtube_player`? | **Built with** `youtube_player` | Phase 2 |
 | Q4 | Add privacy policy consent at onboarding, and account deletion in the app? | Yes to both | Consent: Phase 1. Deletion: Phase 5 |
 | Q5 | App name, application ID, and email sending service? | See the Phase 1 setup in [roadmap.md](roadmap.md) | Phase 1 |
 

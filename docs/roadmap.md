@@ -39,14 +39,14 @@ This does not block development: locally, templates can be edited and emails arr
 
 Home, course details, lesson player, watch tracking, My Learning. Tables: `courses`, `sections`, `lessons`, `lesson_progress`. Courses come from a seed file, because creator tools arrive in Phase 4.
 
-**Decide first:** Q1 and Q3. Also confirm how long YouTube lets us keep the video duration: its policies limit stored API data to 30 days unless refreshed.
+**Decided:** lessons stay open (Q1), the player is `youtube_player` (Q3), and the video length is not stored because YouTube limits stored data to 30 days.
 
 **Done when**
 - Learners see only published courses
 - Videos play in the app, inline and full screen, on a real Android device
 - A lesson is marked watched at 90% of seconds actually played, and skipping ahead does not count
 - Progress survives a restart and is not lost by a short network problem
-- Lesson order follows the Q1 decision
+- Every lesson can be opened, and the next one is highlighted
 - Removed and non-embeddable videos show a clear message
 - Tests prove that drafts are invisible and progress is private
 

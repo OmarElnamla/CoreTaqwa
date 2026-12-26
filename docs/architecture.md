@@ -15,7 +15,7 @@ Versions checked on pub.dev and flutter.dev on 2026-12-26. Check again when addi
 | Saved settings | `shared_preferences` | 2.5.6 | 1 |
 | Linting | `flutter_lints` | 6.0.0 | 1 |
 | Test fakes | `mocktail` | 1.0.5 | 1 |
-| Video | `youtube_player` 4.0.3 or `youtube_player_iframe` 6.0.4 (Q3) | | 2 |
+| Video | `youtube_player` 4.0.3 | | 2 |
 
 **About the video package (Q3).** The author of `youtube_player_iframe` marked it as no longer maintained and replaced it with `youtube_player`. Both use the official YouTube IFrame player. The replacement needs Flutter 3.50 and its current form was released in November 2026, so it is new. Only one widget in our app will touch the package, so swapping it stays cheap.
 
