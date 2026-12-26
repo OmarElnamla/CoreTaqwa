@@ -1,0 +1,192 @@
+# Requirements
+
+Version 1 of a bilingual (Arabic and English) learning app. Creators build courses from YouTube links. Learners watch lessons and take a quiz under each video.
+
+Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end of this file.
+
+## 1. User types
+
+| Type | What it is |
+|---|---|
+| Guest | Uses the app without signing up. Has a Supabase anonymous session, so progress is saved. |
+| Registered user | A guest who added an email and password. Same user ID, same progress. Can create courses. |
+| Creator | A registered user who has at least one course. Not a separate account type. |
+| Admin | A registered user listed in the admin table. Reviews courses and reports. |
+
+"Learner" means anyone taking a course: guest or registered.
+
+## 2. Functional requirements
+
+### Access and accounts
+- **FR-01** A new user enters the app as a guest without signing up.
+- **FR-02** The guest session is restored on later launches. A new guest is created only on first launch, or when the user chooses "Continue as guest" after logging out.
+- **FR-03** A guest can add an email and password and keeps the same user ID and progress.
+- **FR-04** Email addresses are verified with a 6-digit code typed in the app, not a link.
+- **FR-05** A registered user can log in, log out and reset a forgotten password with a 6-digit code.
+- **FR-06** A registered user chooses a unique nickname and can change it.
+- **FR-07** Before a guest logs in to an existing account, or resets that account's password, the app warns that guest progress on this device will not transfer.
+- **FR-08** Before a guest leaves the guest session, the app warns that progress will be lost.
+- **FR-09** Wherever email is requested or shown, the app says "Your email is hidden from other users". It never says "completely anonymous".
+
+### Languages
+- **FR-10** All app text is available in Arabic and English, with right-to-left layout for Arabic.
+- **FR-11** First launch follows the device language. If the device uses neither language, the app uses English.
+- **FR-12** The user can switch language in Settings. The choice is remembered.
+- **FR-13** Each course has its own language (Arabic or English), independent of the app language. Course text is laid out in the course's direction.
+
+### Courses and lessons
+- **FR-14** Home lists published courses, except those by creators the user has blocked.
+- **FR-15** A course contains ordered sections. A section contains ordered lessons. Each lesson has one YouTube video.
+- **FR-16** Videos play inside the app in the official embedded YouTube player.
+- **FR-17** A lesson counts as watched when at least 90% of the video's seconds were actually played. Skipped parts do not count. Watching the same part twice counts once.
+- **FR-18** A lesson is complete when it is watched and its quiz, if any, is passed. Completion is permanent.
+- **FR-19** The next lesson unlocks when the current one is complete. **[Q1]**
+- **FR-20** My Learning lists the courses the user has started, with progress.
+
+### Quizzes
+- **FR-21** A lesson may have a quiz, shown below the video. It never covers the player.
+- **FR-22** Question types are multiple choice (2 to 6 choices, one correct) and true/false.
+- **FR-23** Quizzes are graded on the server. The app never receives the correct answers of a quiz it is taking.
+- **FR-24** The default pass mark is 70%. The creator can change it per lesson. Retries are unlimited.
+- **FR-25** After an attempt, the learner sees the score and which questions were right or wrong, but not the correct choice.
+
+### Creating courses
+- **FR-26** A registered user with a nickname can create courses and edit only their own. Guests see a sign-up prompt.
+- **FR-27** A creator adds, edits, reorders and deletes sections, lessons and quizzes while the course is `draft` or `rejected`.
+- **FR-28** A creator submits a course for review. The course cannot be edited while it is waiting. The creator can withdraw it.
+- **FR-29** A course can be submitted only if it has at least one section, no empty sections, and every question has a correct answer.
+- **FR-30** To change a published course, the creator takes it back to `draft`. It leaves Home and needs approval again. Learner progress is kept. **[Q2]**
+
+### Moderation
+- **FR-31** A course becomes public only after an admin approves it. A rejection includes a reason the creator can read.
+- **FR-32** Any learner, including a guest, can report a published course with a reason.
+- **FR-33** Any learner can block a creator. That creator's courses disappear for that learner only. Blocks can be undone in Settings.
+- **FR-34** An admin can review reports, dismiss them, or remove a published course with a reason.
+- **FR-35** An admin can see a creator's email when reviewing. Nobody else can.
+
+## 3. Non-functional requirements
+
+- **NFR-01 Security** Every table has Row Level Security (RLS). The server enforces every permission; hiding a button is never the only protection. See [security.md](security.md).
+- **NFR-02 Privacy** Emails never appear in public tables, public queries, logs or error messages.
+- **NFR-03 Secrets** The app contains only the Supabase URL and publishable key. Secret and `service_role` keys never enter the app or the repository.
+- **NFR-04 Localization** No hardcoded UI text. Layout uses start/end, never left/right.
+- **NFR-05 Accessibility** Touch targets are at least 48x48 dp, text contrast is at least 4.5:1, layouts survive 200% text size, and icon buttons have screen reader labels.
+- **NFR-06 Reliability** Every screen that loads data has loading, empty, offline and error states. Being offline never creates a new guest or logs the user out.
+- **NFR-07 Performance** Lists load in pages of 20.
+- **NFR-08 Platforms** Android first. No Android-only code without an iOS plan.
+- **NFR-09 Quality** `flutter analyze` reports no issues and all tests pass before a phase is finished.
+- **NFR-10 YouTube rules** The player is never covered, modified or played in the background, and is at least 200x200 px. Videos are never downloaded or cached.
+
+## 4. User stories and acceptance criteria
+
+### Guest
+
+**G1. As a guest, I want to start without signing up, so that I can learn immediately.** (Phase 1)
+- Given a first launch, when I finish onboarding, then I reach Home without entering any personal data.
+- Given I close and reopen the app, then I have the same user ID.
+- Given I am offline on first launch, then I see an offline message with Retry, and no broken Home screen.
+
+**G2. As a guest, I want to use the app in my language.** (Phase 1)
+- Given my device is in Arabic, when I first open the app, then it is in Arabic and right to left.
+- Given I switch language, then all text and layout change immediately, and the choice survives a restart.
+
+**G3. As a guest, I want to create an account without losing progress.** (Phase 1)
+- Given I enter an email, the correct 6-digit code and a password, then I am registered with the same user ID.
+- Given a wrong or expired code, then I see a clear message and can request a new code after a countdown.
+- Given the email already has an account, then I am offered login, with the progress warning.
+- Given the app closes after the code step but before the password step, when I reopen it, then I am asked to set the password.
+
+**G4. As a guest, I want a warning before I lose progress.** (Phase 1)
+- Given I log in to an existing account, reset its password, or leave the guest session, then I must confirm a warning first.
+- Given I cancel, then nothing changes.
+
+**G5. As a learner, I want to browse and open courses.** (Phase 2)
+- Given published courses exist, then Home shows title, creator nickname and course language.
+- Drafts, pending and rejected courses never appear.
+
+**G6. As a learner, I want to watch lessons and have my progress saved.** (Phase 2)
+- Given I play 90% of the video's seconds, then the lesson is marked watched.
+- Given I jump from the start to the end, then it is not marked watched.
+- Given I return later, then my progress is still there.
+
+**G7. As a learner, I want to take a quiz under the video.** (Phase 3)
+- Given I score at or above the pass mark, then the quiz is passed.
+- Given I score below it, then I see my score, which questions were wrong, and Retry.
+- Given I inspect network traffic, then I never find the correct answers before submitting.
+
+**G8. As a learner, I want to report a course or block a creator.** (Phase 4)
+- Given I report a course, then I get a confirmation and cannot open a second report for it while the first is open.
+- Given I block a creator, then their courses disappear from Home and My Learning until I unblock them.
+
+### Creator (registered user)
+
+**C1. As a registered user, I want to log out, log back in and reset my password.** (Phase 1)
+- Given correct details, then I am logged in with my progress.
+- Given wrong details, then the message does not say whether the email or the password was wrong.
+- Given I request a reset, then the message is the same whether or not the email has an account.
+
+**C2. As a registered user, I want a unique nickname.** (Phase 1)
+- Given a nickname that is taken, including with different letter case or a different form of alef, then I see "already taken".
+- Given an invalid nickname, then I see the rule I broke.
+- My email is never shown to another user.
+
+**C3. As a creator, I want to build a course from YouTube links.** (Phase 4)
+- Given a valid YouTube link, then I see a preview before saving.
+- Given an invalid link, or a video that does not allow embedding, then I see why it cannot be used.
+- Given another creator's course, then I cannot edit it, even by calling the API directly.
+
+**C4. As a creator, I want to add a quiz to a lesson.** (Phase 4)
+- Given a question without a correct answer, then I cannot save the quiz.
+
+**C5. As a creator, I want to submit my course and know the result.** (Phase 4)
+- Given I submit, then the status is `pending_review` and editing is locked.
+- Given it is rejected, then I see the reason and can edit and resubmit.
+- I cannot publish it myself, even by calling the API directly.
+
+### Admin
+
+**A1. As an admin, I want to review submitted courses.** (Phase 4)
+- Given the review queue, then the oldest submission is first, and I can watch lessons and see quizzes with answers.
+- Given I approve, then the course appears on Home. Given I reject, then a reason is required.
+
+**A2. As an admin, I want to handle reports.** (Phase 4)
+- Given an open report, then I can dismiss it, or remove the course with a reason. Removing it closes all its open reports.
+
+**A3. As an admin, I want admin tools to be unavailable to everyone else.** (Phases 1 and 4)
+- Given I am not an admin, then admin screens are hidden and every admin operation is refused by the server.
+- Given any user, then there is no way in the app or API to become admin.
+
+## 5. Out of scope
+
+Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons, payments, certificates, notifications, website. Do not build these or add tables for them.
+
+Also not requested, so not planned: search, categories, ratings, course cover uploads, social login, transferring guest progress into an existing account.
+
+## 6. Assumptions
+
+- The app is not directed at children under 13. If it is, Google Play and YouTube apply stricter rules and the design must be reviewed.
+- "Blocking a creator" is a personal choice by one learner. It is not an admin ban.
+
+## 7. Open questions
+
+| ID | Question | Recommended | Needed by |
+|---|---|---|---|
+| Q1 | YouTube's rules conflict with locked lessons (details below). | Keep every lesson open | Phase 2 |
+| Q2 | What happens when a creator edits a published course? | Back to draft and re-approval | Phase 4 |
+| Q3 | `youtube_player_iframe` is no longer maintained. Use its replacement, `youtube_player`? | Yes | Phase 2 |
+| Q4 | Add privacy policy consent at onboarding, and account deletion in the app? | Yes to both | Consent: Phase 1. Deletion: Phase 5 |
+| Q5 | App name, application ID, and email sending service? | See the Phase 1 setup in [roadmap.md](roadmap.md) | Phase 1 |
+
+### Q1 in detail
+
+The [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) (section on playback integrity) say an app must not "gate access to a video by requiring a user to take an action other than clicking the play button", and must not offer rewards for viewing content. Login and age checks are allowed.
+
+Our reading, which is not legal advice: requiring 90% of video A before video B opens is likely to break this rule. Requiring only a quiz is less clear.
+
+| Option | Behaviour | Risk |
+|---|---|---|
+| A (recommended) | All lessons open. Completion still needs 90% watched and the quiz passed. The app highlights the next lesson. | Low |
+| B | Passing the quiz unlocks the next lesson. Watching is tracked but not required. | Unclear |
+| C | Locking exactly as specified. | YouTube could block the app's player access |
+
+The database design is the same for all three. Only one server function and the lesson list change.

@@ -1,0 +1,88 @@
+# Roadmap
+
+Each phase ends with a stop for approval. Open questions Q1 to Q5 are in [requirements.md](requirements.md).
+
+Every phase is finished only when:
+- `flutter analyze` reports no issues and all tests pass
+- new tables have RLS and permission tests
+- new text exists in Arabic and English, and new screens were checked right to left
+- what could not be tested is written down
+
+## Phase 1: Foundation
+
+Project setup, languages, theme, guest session, accounts, nickname, navigation with placeholders. Tables: `profiles`, `private.admins`.
+
+**Needed from you before or during this phase**
+
+| What | Why |
+|---|---|
+| App name and application ID, such as `com.yourname.appname` | The ID cannot change after publishing on Google Play |
+| Docker Desktop running | Runs Supabase locally for development and permission tests |
+| A Supabase project | For real devices. Step-by-step instructions will be given |
+| An email sending (SMTP) service | See below |
+
+**Why an email service is needed.** With its built-in email service, Supabase sends only 2 emails per hour, and only to members of your Supabase team. Free projects created since 3 June 2026 also cannot edit email templates with it, and the template must be edited to show the 6-digit code. Connecting your own SMTP service removes these limits and works on the free plan. Most services ask you to own a domain name.
+
+This does not block development: locally, templates can be edited and emails arrive in a test inbox.
+
+**Done when**
+- A new user opens the app and enters as a guest without signing up
+- Closing and reopening keeps the same guest session, also offline
+- A guest can create an account with a 6-digit code and keeps the same user ID
+- A registered user can log out, log back in and reset the password
+- Nicknames are unique and can be changed
+- The guest warnings appear before progress can be lost
+- The whole app works in Arabic (right to left) and English, in light and dark
+- Tests prove that a user cannot edit another profile, read another user's email or become admin
+
+## Phase 2: Courses and video
+
+Home, course details, lesson player, watch tracking, My Learning. Tables: `courses`, `sections`, `lessons`, `lesson_progress`. Courses come from a seed file, because creator tools arrive in Phase 4.
+
+**Decide first:** Q1 and Q3. Also confirm how long YouTube lets us keep the video duration: its policies limit stored API data to 30 days unless refreshed.
+
+**Done when**
+- Learners see only published courses
+- Videos play in the app, inline and full screen, on a real Android device
+- A lesson is marked watched at 90% of seconds actually played, and skipping ahead does not count
+- Progress survives a restart and is not lost by a short network problem
+- Lesson order follows the Q1 decision
+- Removed and non-embeddable videos show a clear message
+- Tests prove that drafts are invisible and progress is private
+
+## Phase 3: Quizzes
+
+Quiz under the video, server grading, retries. Tables: `questions`, `answer_choices`, `answer_keys`, `quiz_attempts`.
+
+**Done when**
+- Multiple choice and true/false work in both languages
+- Grading happens on the server with the lesson's pass mark
+- A lesson with a quiz completes only when it is watched and passed
+- Tests prove that a learner cannot read `answer_keys` or write their own score
+
+## Phase 4: Creator tools and moderation
+
+My courses, editors, submission, admin review, reports, blocking. Tables: `reports`, `blocked_creators`.
+
+**Decide first:** Q2.
+
+**Done when**
+- A registered user can build, submit, withdraw and resubmit a course on a phone
+- A course is public only after approval, and rejection shows a reason
+- Pending and published courses cannot be edited
+- Learners can report a course, and block and unblock a creator
+- Admins can handle the queue and reports in the app
+- Tests prove that guests cannot create courses, creators cannot edit others' courses or publish their own, and non-admins cannot use admin functions
+
+## Phase 5: Launch
+
+Policies, store release and operations. No new learning features.
+
+**Done when**
+- Privacy policy and terms are published, linked in the app, and mention YouTube as its policies require
+- Account deletion works in the app, and a web link for deletion requests exists (Q4). [Google Play requires both](https://support.google.com/googleplay/android-developer/answer/13327111) for apps with accounts. The link can be a simple hosted form, so it does not need a full website
+- Google Play's [user-generated content rules](https://support.google.com/googleplay/android-developer/answer/9876937) are checked against reporting and blocking
+- Guest sign-in limits, CAPTCHA and clean-up of old guests are decided
+- The Supabase plan is chosen. Free projects may be paused after 7 days of low activity and have no downloadable backups
+- Accessibility, slow network and low-end device checks are done
+- A signed release build passes the full manual checklist and Google Play testing
