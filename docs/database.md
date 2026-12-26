@@ -57,7 +57,6 @@ erDiagram
         uuid section_id FK
         text title
         text youtube_video_id
-        int duration_seconds
         int pass_percent
         int position
     }
@@ -204,15 +203,14 @@ Unique `(course_id, position)`, deferrable so items can swap places in one trans
 | section_id | uuid | FK to `sections(id)` on delete cascade |
 | title | text | 1 to 100 characters |
 | youtube_video_id | text | check `^[A-Za-z0-9_-]{11}$` |
-| duration_seconds | int | check > 0 |
-| pass_percent | smallint | default 70, check 1 to 100 |
+| pass_percent | smallint | default 70, check 1 to 100. Added in Phase 3 |
 | position | int | check >= 0 |
 | created_at, updated_at | timestamptz | |
 
 Unique `(section_id, position)`, deferrable.
 
 - We store only the video ID, never the full link.
-- `duration_seconds` is read from the embedded player when the creator previews the video, so no YouTube API key is needed.
+- The video length is not stored. YouTube's [developer policies](https://developers.google.com/youtube/terms/developer-policies) (III.E.4) limit stored data to 30 days unless it is refreshed. The player reports the length each time a lesson is watched, so no YouTube API key is needed either.
 - A quiz is simply the questions of a lesson, so there is no `quizzes` table. `pass_percent` is ignored when the lesson has no questions.
 
 ### `public.questions` (Phase 3)
@@ -258,7 +256,7 @@ Composite FK `(question_id, choice_id)` to `answer_choices(question_id, id)` on 
 | user_id | uuid | PK part, FK to `profiles(id)` on delete cascade |
 | lesson_id | uuid | PK part, FK to `lessons(id)` on delete cascade |
 | watched | int4multirange | default `'{}'` |
-| watched_seconds | int | default 0, check >= 0 |
+| watched_seconds | int | calculated by the database from `watched` |
 | completed_at | timestamptz | nullable, never cleared once set |
 | started_at, last_saved_at | timestamptz | default `now()` |
 
@@ -308,6 +306,10 @@ Unique `(course_id, reporter_id) where status = 'open'`: one open report per use
 
 Check `user_id <> creator_id`. Index: `(creator_id)`.
 
+## View for Home
+
+`course_cards` has one row per published course: title, language, creator nickname, lesson count and the first lesson's video ID. It uses `security_invoker`, so it obeys the same permissions as the tables behind it.
+
 ## Server functions
 
 Operations that need a rule checked run as Postgres functions, called with `supabase.rpc(...)`. Think of them as stored procedures.
@@ -316,7 +318,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 |---|---|---|---|
 | `am_i_admin()` | 1 | Anyone signed in | Returns true or false for the caller only |
 | `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title |
-| `save_watch_progress(lesson_id, ranges)` | 2 | Learner | Merges played ranges, recalculates seconds, sets completion |
+| `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets completion at 90%, returns `watched_seconds`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
 | `submit_quiz(lesson_id, answers)` | 3 | Learner | Grades, stores the attempt, sets completion, returns the score and right/wrong per question |
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
@@ -329,7 +331,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 
 ### How far watch tracking can be trusted
 
-The phone reports which seconds were played, so a skilled user could send false data. The server limits this: ranges must fit inside the video, and new seconds cannot exceed twice the real time since the last save (YouTube allows 2x speed), plus a small tolerance. Cheating only affects the cheater's own progress, and version 1 has no certificates, so this is enough.
+The phone reports which seconds were played, so a skilled user could send false data. The server limits this: ranges must fit inside the video, and new seconds cannot exceed twice the real time since the last save (YouTube allows 2x speed), plus 10 seconds. If more arrive, `accepted` is false and the app sends them again later. The video length also comes from the phone, because we may not store it. Cheating only affects the cheater's own progress, and version 1 has no certificates, so this is enough.
 
 ## What was tested
 

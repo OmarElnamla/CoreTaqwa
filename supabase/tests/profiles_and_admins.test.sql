@@ -11,7 +11,7 @@ insert into auth.users (id, email, is_anonymous) values
   ('00000000-0000-0000-0000-00000000000c', null, true),
   ('00000000-0000-0000-0000-00000000000d', 'boss@example.com', false);
 insert into private.admins (user_id) values ('00000000-0000-0000-0000-00000000000d');
-update public.profiles set nickname = 'Badr'
+update public.profiles set nickname = 'Test_Badr'
   where id = '00000000-0000-0000-0000-00000000000b';
 
 create function pg_temp.login(user_id text, guest boolean default false)
@@ -23,7 +23,8 @@ end $$;
 
 -- ------------------------------------------------------------ structure
 select is(
-  (select count(*)::int from public.profiles), 4,
+  (select count(*)::int from public.profiles
+   where id::text like '00000000-0000-0000-0000-00000000000_'), 4,
   'every new auth user gets a profile, guests included');
 select is(
   (select count(*)::int from pg_tables
@@ -52,10 +53,10 @@ select pg_temp.login('00000000-0000-0000-0000-00000000000a');
 set local role authenticated;
 
 select lives_ok(
-  $$update public.profiles set nickname = 'Amal_1' where id = auth.uid()$$,
+  $$update public.profiles set nickname = 'Test_Amal' where id = auth.uid()$$,
   'a registered user can set a nickname');
 select is(
-  (select nickname from public.profiles where id = auth.uid()), 'Amal_1',
+  (select nickname from public.profiles where id = auth.uid()), 'Test_Amal',
   'the nickname was saved');
 select is(
   (select count(*)::int from public.profiles
@@ -110,14 +111,14 @@ select throws_ok(pg_temp.set_nickname('الإدارة'), '23514', null,
   'reserved Arabic word');
 select throws_ok(pg_temp.set_nickname(null), '42501', null,
   'a nickname cannot be removed');
-select throws_ok(pg_temp.set_nickname('bADR'), '23505', null,
+select throws_ok(pg_temp.set_nickname('tEST_bADR'), '23505', null,
   'taken, ignoring letter case');
-select lives_ok(pg_temp.set_nickname('أحمد'), 'Arabic nicknames are allowed');
+select lives_ok(pg_temp.set_nickname('أحمد_تجربة'), 'Arabic nicknames are allowed');
 reset role;
 
 select pg_temp.login('00000000-0000-0000-0000-00000000000b');
 set local role authenticated;
-select throws_ok(pg_temp.set_nickname('احمد'), '23505', null,
+select throws_ok(pg_temp.set_nickname('احمد_تجربه'), '23505', null,
   'taken, ignoring the form of alef');
 reset role;
 
