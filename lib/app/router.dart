@@ -1,0 +1,113 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/settings/settings_store.dart';
+import '../features/auth/presentation/auth_controller.dart';
+import '../features/auth/presentation/code_screen.dart';
+import '../features/auth/presentation/email_screen.dart';
+import '../features/auth/presentation/log_in_screen.dart';
+import '../features/auth/presentation/set_password_screen.dart';
+import '../features/auth/presentation/splash_screen.dart';
+import '../features/auth/presentation/welcome_screen.dart';
+import '../features/create/presentation/create_screen.dart';
+import '../features/home/presentation/home_screen.dart';
+import '../features/learning/presentation/learning_screen.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/profile/presentation/nickname_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import '../features/settings/presentation/legal_screen.dart';
+import 'app_shell.dart';
+import 'routes.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Re-checks the redirect whenever the user's status changes.
+  final statusChanged = ValueNotifier(0);
+  ref.listen(authControllerProvider, (_, _) => statusChanged.value++);
+
+  final rootKey = GlobalKey<NavigatorState>();
+  final router = GoRouter(
+    navigatorKey: rootKey,
+    initialLocation: Routes.splash,
+    refreshListenable: statusChanged,
+    redirect: (_, state) => redirectFor(
+      status: ref.read(authControllerProvider),
+      onboardingDone:
+          ref.read(settingsStoreProvider).read(SettingKey.onboardingDone) !=
+          null,
+      path: state.uri.path,
+    ),
+    routes: _routes(ref, rootKey),
+  );
+  ref.onDispose(() {
+    router.dispose();
+    statusChanged.dispose();
+  });
+  return router;
+});
+
+List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
+  GoRoute page(
+    String path,
+    Widget screen, [
+    List<RouteBase> routes = const [],
+  ]) => GoRoute(
+    path: path,
+    parentNavigatorKey: rootKey,
+    builder: (_, _) => screen,
+    routes: routes,
+  );
+
+  GoRoute codeRoute() => GoRoute(
+    path: Routes.code,
+    parentNavigatorKey: rootKey,
+    // Without a sent code there is nothing to type: go back one step.
+    redirect: (_, state) => ref.read(pendingCodeProvider) == null
+        ? state.uri.path.replaceFirst('/${Routes.code}', '')
+        : null,
+    builder: (_, _) => CodeScreen(pending: ref.read(pendingCodeProvider)!),
+  );
+
+  GoRoute logInRoute() => page(Routes.logIn, const LogInScreen(), [
+    page(
+      Routes.forgotPassword,
+      const EmailScreen(purpose: CodePurpose.resetPassword),
+      [codeRoute()],
+    ),
+  ]);
+
+  StatefulShellBranch tab(
+    String path,
+    Widget screen, [
+    List<RouteBase> routes = const [],
+  ]) => StatefulShellBranch(
+    routes: [GoRoute(path: path, builder: (_, _) => screen, routes: routes)],
+  );
+
+  return [
+    page(Routes.splash, const SplashScreen()),
+    page(Routes.onboarding, const OnboardingScreen(), [
+      logInRoute(),
+      page(Routes.legal, const LegalScreen()),
+    ]),
+    page(Routes.welcome, const WelcomeScreen(), [logInRoute()]),
+    page(Routes.setPassword, const SetPasswordScreen()),
+    StatefulShellRoute.indexedStack(
+      parentNavigatorKey: rootKey,
+      builder: (_, _, shell) => AppShell(shell: shell),
+      branches: [
+        tab(Routes.home, const HomeScreen()),
+        tab(Routes.learning, const LearningScreen()),
+        tab(Routes.create, const CreateScreen()),
+        tab(Routes.profile, const ProfileScreen(), [
+          logInRoute(),
+          page(Routes.signUp, const EmailScreen(purpose: CodePurpose.signUp), [
+            codeRoute(),
+          ]),
+          page('nickname', const NicknameScreen()),
+          page(Routes.legal, const LegalScreen()),
+        ]),
+      ],
+    ),
+  ];
+}

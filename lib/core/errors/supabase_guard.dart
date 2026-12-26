@@ -34,9 +34,8 @@ AppFailure mapSupabaseError(Object error) => switch (error) {
 };
 
 AppFailure _mapAuth(AuthException error) => switch (error.code) {
-  'email_exists' || 'user_already_exists' => const ValidationFailure(
-    ValidationReason.emailTaken,
-  ),
+  'email_exists' ||
+  'user_already_exists' => const ValidationFailure(ValidationReason.emailTaken),
   // Supabase uses one code for both wrong and expired codes.
   'otp_expired' => const ValidationFailure(ValidationReason.invalidCode),
   'invalid_credentials' => const ValidationFailure(

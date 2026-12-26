@@ -1,0 +1,65 @@
+import '../features/auth/domain/auth_status.dart';
+
+/// Every address in the app.
+abstract final class Routes {
+  static const splash = '/splash';
+  static const onboarding = '/onboarding';
+  static const welcome = '/welcome';
+  static const setPassword = '/set-password';
+
+  static const home = '/home';
+  static const learning = '/learning';
+  static const create = '/create';
+  static const profile = '/profile';
+
+  // Relative segments, reused under several parents so Back works everywhere.
+  static const logIn = 'log-in';
+  static const forgotPassword = 'forgot-password';
+  static const signUp = 'sign-up';
+  static const code = 'code';
+  static const legal = 'legal';
+
+  static const onboardingLogIn = '$onboarding/$logIn';
+  static const onboardingLegal = '$onboarding/$legal';
+  static const welcomeLogIn = '$welcome/$logIn';
+  static const profileLogIn = '$profile/$logIn';
+  static const profileSignUp = '$profile/$signUp';
+  static const profileLegal = '$profile/$legal';
+  static const nickname = '$profile/nickname';
+}
+
+/// Decides where the user belongs. Returns null to stay on [path].
+String? redirectFor({
+  required AuthStatus status,
+  required bool onboardingDone,
+  required String path,
+}) {
+  bool under(String parent) => path == parent || path.startsWith('$parent/');
+
+  switch (status) {
+    case Restoring():
+      return path == Routes.splash ? null : Routes.splash;
+    case NoSession():
+      final start = onboardingDone ? Routes.welcome : Routes.onboarding;
+      return under(start) ? null : start;
+    case PasswordPending():
+      return path == Routes.setPassword ? null : Routes.setPassword;
+    case Guest():
+      if (path == Routes.nickname) return Routes.profile;
+      final entering =
+          under(Routes.splash) ||
+          under(Routes.onboarding) ||
+          under(Routes.welcome) ||
+          under(Routes.setPassword);
+      return entering ? Routes.home : null;
+    case Registered():
+      // The password screen continues to the nickname screen by itself.
+      final leaving =
+          under(Routes.splash) ||
+          under(Routes.onboarding) ||
+          under(Routes.welcome) ||
+          under(Routes.profileLogIn) ||
+          under(Routes.profileSignUp);
+      return leaving ? Routes.home : null;
+  }
+}
