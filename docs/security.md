@@ -1,0 +1,124 @@
+# Security design
+
+The app runs on the user's phone, so anyone can read its code and call the Supabase API directly. **All real protection is in the database.** App checks exist only for a better experience.
+
+## How Postgres decides
+
+Every request passes two checks:
+1. **Grants**: may this role perform this operation on this table and these columns?
+2. **RLS policies**: which rows does it apply to? Think of an automatic `WHERE` clause.
+
+Every migration that creates a table must, in the same file: enable RLS, revoke all grants from `anon` and `authenticated`, then grant back only what is needed. New functions are executable by everyone by default, so `execute` is also revoked and granted explicitly.
+
+## Roles
+
+| Role | Postgres role | How it is recognised |
+|---|---|---|
+| No session | `anon` | No access to any table |
+| Guest | `authenticated` | `auth.users.is_anonymous` is true |
+| Registered | `authenticated` | `private.is_permanent_user()` |
+| Owner | `authenticated` | Registered, and `creator_id = auth.uid()` |
+| Admin | `authenticated` | `private.is_admin()` |
+
+## Who can do what
+
+"fn" means only through a server function that checks the rules. "-" means refused. Admins also have the rights of a registered user.
+
+| Table | Read | Create | Update | Delete |
+|---|---|---|---|---|
+| `profiles` | Everyone signed in: rows with a nickname. Self: own row. Admin: all | Trigger only | Registered: own `nickname` only | - (removed with the account) |
+| `private.admins` | - | - (project owner, SQL editor) | - (project owner) | - (project owner) |
+| `courses` | Learners: `published`, not by a creator they blocked. Owner: own. Admin: all | Registered with a nickname: `title`, `description`, `language` | Owner: the same 3 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
+| `sections` | Same as the course | Owner, while editable | Owner: `title`, while editable. Order: fn | Owner, while editable |
+| `lessons` | Same as the course | Owner, while editable | Owner: content columns, while editable. Order: fn | Owner, while editable |
+| `questions` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
+| `answer_choices` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
+| `answer_keys` | **Owner and admin only** | Owner: fn | Owner: fn | Owner: fn |
+| `lesson_progress` | Own rows | Learner: fn | Learner: fn | - |
+| `quiz_attempts` | Own rows | Learner: fn | - | - |
+| `reports` | Admin: all. Learner: own | Guest or registered: for a published course | Admin: fn | - |
+| `blocked_creators` | Own rows | Guest or registered: own rows | - | Own rows |
+
+"Editable" means the course status is `draft` or `rejected`.
+
+## Required protections
+
+### 1. Guests are also `authenticated`
+
+A Supabase anonymous user has the same `authenticated` role as a registered user. A policy written "for authenticated" therefore includes guests.
+
+- Every creator permission checks `private.is_permanent_user()`, which reads the current value from `auth.users`.
+- We do not check the `is_anonymous` claim in the login token. It stays out of date after an upgrade until the token refreshes.
+- After an upgrade, the app also refreshes the session.
+- On `courses` insert, the check is a **restrictive** policy. Ordinary policies combine with OR, so a careless later policy could bypass it. Restrictive policies combine with AND.
+
+### 2. Users cannot make themselves admin
+
+- Admin status lives in `private.admins`, in a schema the API does not expose, with no grants for app users.
+- No function adds an admin.
+- Admin status is never read from `user_metadata`, which users can edit themselves.
+- The app calls `am_i_admin()` only to decide which screens to show. Each admin function checks again on the server.
+- A guest can never be an admin, even if listed by mistake.
+
+### 3. Creators cannot publish their own course
+
+- App users have no insert or update grant on `status`, `published_at` or the other review columns.
+- `submit_course` can only set `pending_review`. Only `review_course` sets `published`, and it requires an admin.
+- Content is locked while a course is `pending_review` or `published`. Otherwise a creator could get approval and then swap the videos.
+
+### 4. Emails are never exposed
+
+- Emails exist only in `auth.users`, which the API does not expose.
+- `profiles` has no email column, and the nickname is never generated from the email.
+- No view may select from `auth.users`.
+- `get_creator_email` checks for an admin and returns one address at a time.
+- Login and password reset messages do not reveal whether an email is registered. The sign-up form does ("this email already has an account"), because the user must be sent to login. Supabase rate limits slow down guessing.
+- The app never logs emails, codes, passwords or tokens.
+
+### 5. Correct answers stay on the server
+
+- Answers are in `answer_keys`, which learners cannot read. `answer_choices` contains no hint.
+- `submit_quiz` returns only the score and right/wrong per question.
+
+## Rules for privileged functions
+
+A `security definer` function runs with its owner's rights and ignores RLS, so:
+- It lives in the `private` schema. The API sees a thin `public` wrapper without special rights.
+- It sets `search_path = ''` and uses full names such as `public.courses`.
+- It takes the user from `auth.uid()`, never from a parameter.
+- It checks permission first, before reading or changing anything.
+
+## Keys and sessions
+
+- The app contains the Supabase URL and the **publishable** key (`sb_publishable_...`). It is safe to ship, because it only allows what RLS allows.
+- The **secret** key (`sb_secret_...`) and the old `service_role` key bypass RLS. They never go into the app, the repository or chat.
+- The config file is git-ignored. `--dart-define-from-file` keeps values out of git but does not hide them inside the app, so it must never contain a secret.
+- Android backup is turned off for the app, so an old session is not restored to another device.
+
+## Known limits
+
+| Limit | Plan |
+|---|---|
+| Bots can create many guests | Supabase limits this to 30 guest sign-ins per hour per IP address. Consider CAPTCHA in Phase 5 |
+| That same limit can block a classroom on one Wi-Fi network | Raise the limit in the dashboard before launch |
+| Old guest accounts are never removed automatically | Choose a clean-up rule in Phase 5 |
+| Watch progress is reported by the phone | Limited by server checks, see [database.md](database.md) |
+
+## Tests
+
+Phase 1, run against a local Supabase database:
+- A user cannot edit another user's profile.
+- A user cannot read another user's email.
+- A user cannot read or join `private.admins`, and `am_i_admin()` returns false for them.
+- A guest cannot set a nickname.
+- A request without a session reads nothing.
+- Every table in `public` has RLS enabled.
+
+Each later phase adds tests for its own rows in the table above.
+
+## Sources
+
+- [Supabase: anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) and [restricting guests](https://supabase.com/docs/guides/auth/auth-anonymous/access-control)
+- [Supabase: Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Supabase: securing the API](https://supabase.com/docs/guides/api/securing-your-api) and [API keys](https://supabase.com/docs/guides/api/api-keys)
+- [Supabase: auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)

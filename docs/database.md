@@ -1,0 +1,342 @@
+# Database design
+
+Postgres on Supabase. This is the design for all of version 1. Each phase creates only the tables it needs, through migrations in `/supabase/migrations`.
+
+Permissions are in [security.md](security.md).
+
+## ER diagram
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "has"
+    PROFILES ||--o| ADMINS : "may be"
+    PROFILES ||--o{ COURSES : "creates"
+    COURSES ||--o{ SECTIONS : "contains"
+    SECTIONS ||--o{ LESSONS : "contains"
+    LESSONS ||--o{ QUESTIONS : "has"
+    QUESTIONS ||--|{ ANSWER_CHOICES : "offers"
+    QUESTIONS ||--|| ANSWER_KEYS : "graded by"
+    ANSWER_CHOICES ||--o| ANSWER_KEYS : "is correct in"
+    PROFILES ||--o{ LESSON_PROGRESS : "makes"
+    LESSONS ||--o{ LESSON_PROGRESS : "tracked in"
+    PROFILES ||--o{ QUIZ_ATTEMPTS : "submits"
+    LESSONS ||--o{ QUIZ_ATTEMPTS : "attempted in"
+    PROFILES |o--o{ REPORTS : "files"
+    COURSES ||--o{ REPORTS : "receives"
+    PROFILES ||--o{ BLOCKED_CREATORS : "blocks"
+    PROFILES ||--o{ BLOCKED_CREATORS : "is blocked in"
+
+    AUTH_USERS {
+        uuid id PK
+        text email "private, managed by Supabase"
+        boolean is_anonymous
+    }
+    PROFILES {
+        uuid id PK, FK
+        text nickname "null for guests"
+        text nickname_key UK "generated"
+    }
+    ADMINS {
+        uuid user_id PK, FK
+    }
+    COURSES {
+        uuid id PK
+        uuid creator_id FK
+        text title
+        text language "ar or en"
+        course_status status
+    }
+    SECTIONS {
+        uuid id PK
+        uuid course_id FK
+        text title
+        int position
+    }
+    LESSONS {
+        uuid id PK
+        uuid section_id FK
+        text title
+        text youtube_video_id
+        int duration_seconds
+        int pass_percent
+        int position
+    }
+    QUESTIONS {
+        uuid id PK
+        uuid lesson_id FK
+        question_type type
+        text prompt
+        int position
+    }
+    ANSWER_CHOICES {
+        uuid id PK
+        uuid question_id FK
+        text label
+        int position
+    }
+    ANSWER_KEYS {
+        uuid question_id PK, FK
+        uuid choice_id FK
+    }
+    LESSON_PROGRESS {
+        uuid user_id PK, FK
+        uuid lesson_id PK, FK
+        int4multirange watched
+        int watched_seconds
+        timestamptz completed_at
+    }
+    QUIZ_ATTEMPTS {
+        uuid id PK
+        uuid user_id FK
+        uuid lesson_id FK
+        int score_percent
+        boolean passed
+    }
+    REPORTS {
+        uuid id PK
+        uuid course_id FK
+        uuid reporter_id FK
+        text reason
+        report_status status
+    }
+    BLOCKED_CREATORS {
+        uuid user_id PK, FK
+        uuid creator_id PK, FK
+    }
+```
+
+## Conventions
+
+- Primary keys are `uuid default gen_random_uuid()` unless stated otherwise.
+- Times are `timestamptz`, stored in UTC. `created_at` defaults to `now()`. `updated_at` is set by a trigger.
+- Columns are `not null` unless marked "nullable".
+- Text limits are `check` constraints on the trimmed length, so blank text is refused.
+- Two schemas: `public` is reachable through the Supabase API. `private` is not; it holds the admin table and the privileged functions.
+
+Enums:
+
+| Name | Values |
+|---|---|
+| `course_status` | `draft`, `pending_review`, `published`, `rejected` |
+| `question_type` | `multiple_choice`, `true_false` |
+| `report_status` | `open`, `resolved`, `dismissed` |
+
+## Tables
+
+### `public.profiles` (Phase 1)
+
+Everything in this table can be read by other users. **Never add an email or any private data here.**
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK, FK to `auth.users(id)` on delete cascade |
+| nickname | text | nullable (guests have none), check format, check not reserved |
+| nickname_key | text | generated from `nickname`, unique |
+| created_at, updated_at | timestamptz | |
+
+A trigger on `auth.users` creates the row, with an empty nickname. It never copies the email.
+
+Nickname rules:
+- 3 to 20 characters: English letters, Arabic letters, digits and `_`. No spaces, `@`, diacritics or tatweel.
+- `nickname_key` is a normalized copy used only to check uniqueness. It ignores letter case, treats أ إ آ as ا, ى as ي, ة as ه, and Arabic digits as 0-9. So `Ahmad` and `ahmad` clash, and so do `أحمد` and `احمد`.
+- Reserved words such as `admin`, `support` and `مشرف` are refused.
+
+Indexes: PK, unique on `nickname_key`.
+
+### `private.admins` (Phase 1)
+
+The admin flag. It is a separate, unexposed table and not a column on `profiles`, so there is no column for a user to attack and nobody can list the admins.
+
+| Column | Type | Constraints |
+|---|---|---|
+| user_id | uuid | PK, FK to `profiles(id)` on delete cascade |
+| created_at | timestamptz | |
+
+Rows are added only by the project owner in the Supabase SQL editor.
+
+### `public.courses` (Phase 2)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| creator_id | uuid | default `auth.uid()`, FK to `profiles(id)` on delete cascade |
+| title | text | 3 to 100 characters |
+| description | text | default `''`, up to 2000 characters |
+| language | text | check in (`ar`, `en`) |
+| status | course_status | default `draft` |
+| rejection_reason | text | nullable, up to 1000 characters, required when `rejected` |
+| submitted_at, reviewed_at, published_at | timestamptz | nullable |
+| created_at, updated_at | timestamptz | |
+
+Indexes: `(creator_id)`; `(published_at desc) where status = 'published'` for Home; `(submitted_at) where status = 'pending_review'` for the review queue.
+
+Status changes happen only through server functions:
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft : creator creates
+    draft --> pending_review : creator submits
+    rejected --> pending_review : creator resubmits
+    pending_review --> draft : creator withdraws
+    pending_review --> published : admin approves
+    pending_review --> rejected : admin rejects
+    published --> draft : creator edits (Q2)
+    published --> rejected : admin removes
+```
+
+### `public.sections` (Phase 2)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| course_id | uuid | FK to `courses(id)` on delete cascade |
+| title | text | 1 to 100 characters |
+| position | int | check >= 0 |
+| created_at, updated_at | timestamptz | |
+
+Unique `(course_id, position)`, deferrable so items can swap places in one transaction. This also serves as the index.
+
+### `public.lessons` (Phase 2)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| section_id | uuid | FK to `sections(id)` on delete cascade |
+| title | text | 1 to 100 characters |
+| youtube_video_id | text | check `^[A-Za-z0-9_-]{11}$` |
+| duration_seconds | int | check > 0 |
+| pass_percent | smallint | default 70, check 1 to 100 |
+| position | int | check >= 0 |
+| created_at, updated_at | timestamptz | |
+
+Unique `(section_id, position)`, deferrable.
+
+- We store only the video ID, never the full link.
+- `duration_seconds` is read from the embedded player when the creator previews the video, so no YouTube API key is needed.
+- A quiz is simply the questions of a lesson, so there is no `quizzes` table. `pass_percent` is ignored when the lesson has no questions.
+
+### `public.questions` (Phase 3)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| lesson_id | uuid | FK to `lessons(id)` on delete cascade |
+| type | question_type | |
+| prompt | text | 1 to 500 characters |
+| position | int | check >= 0 |
+
+Unique `(lesson_id, position)`.
+
+### `public.answer_choices` (Phase 3)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| question_id | uuid | FK to `questions(id)` on delete cascade |
+| label | text | 1 to 200 characters |
+| position | int | check >= 0 |
+
+Unique `(question_id, position)`. Unique `(question_id, id)`, needed by `answer_keys`.
+
+There is no "is correct" column here, because learners can read this table. True/false questions have two rows, written in the course language, so both types are graded the same way.
+
+### `public.answer_keys` (Phase 3)
+
+**Learners cannot read this table.**
+
+| Column | Type | Constraints |
+|---|---|---|
+| question_id | uuid | PK, FK to `questions(id)` on delete cascade |
+| choice_id | uuid | |
+
+Composite FK `(question_id, choice_id)` to `answer_choices(question_id, id)` on delete cascade. This guarantees that the correct choice belongs to its own question. The PK guarantees one correct answer per question.
+
+### `public.lesson_progress` (Phase 2)
+
+| Column | Type | Constraints |
+|---|---|---|
+| user_id | uuid | PK part, FK to `profiles(id)` on delete cascade |
+| lesson_id | uuid | PK part, FK to `lessons(id)` on delete cascade |
+| watched | int4multirange | default `'{}'` |
+| watched_seconds | int | default 0, check >= 0 |
+| completed_at | timestamptz | nullable, never cleared once set |
+| started_at, last_saved_at | timestamptz | default `now()` |
+
+Index: `(lesson_id)`.
+
+`watched` is the set of seconds actually played, for example `{[0,50),[90,100)}` = 60 seconds. Postgres merges overlapping ranges itself, so rewatching never counts twice and skipped parts are simply missing.
+
+There is no enrolment table. A course appears in My Learning once the user has a progress row for any of its lessons.
+
+### `public.quiz_attempts` (Phase 3)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK to `profiles(id)` on delete cascade |
+| lesson_id | uuid | FK to `lessons(id)` on delete cascade |
+| correct_count | int | check >= 0 |
+| question_count | int | check > 0 |
+| score_percent | smallint | check 0 to 100 |
+| passed | boolean | |
+| created_at | timestamptz | |
+
+Index: `(user_id, lesson_id, created_at desc)`. Rows are never changed after insert.
+
+### `public.reports` (Phase 4)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | uuid | PK |
+| course_id | uuid | FK to `courses(id)` on delete cascade |
+| reporter_id | uuid | nullable, FK to `profiles(id)` on delete set null |
+| reason | text | check in (`inappropriate`, `copyright`, `misleading`, `spam`, `other`) |
+| details | text | default `''`, up to 1000 characters |
+| status | report_status | default `open` |
+| created_at | timestamptz | |
+| resolved_at | timestamptz | nullable |
+
+Unique `(course_id, reporter_id) where status = 'open'`: one open report per user and course. Index: `(created_at) where status = 'open'`.
+
+### `public.blocked_creators` (Phase 4)
+
+| Column | Type | Constraints |
+|---|---|---|
+| user_id | uuid | PK part, default `auth.uid()`, FK to `profiles(id)` on delete cascade |
+| creator_id | uuid | PK part, FK to `profiles(id)` on delete cascade |
+| created_at | timestamptz | |
+
+Check `user_id <> creator_id`. Index: `(creator_id)`.
+
+## Server functions
+
+Operations that need a rule checked run as Postgres functions, called with `supabase.rpc(...)`. Think of them as stored procedures.
+
+| Function | Phase | Who | What it does |
+|---|---|---|---|
+| `am_i_admin()` | 1 | Anyone signed in | Returns true or false for the caller only |
+| `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title |
+| `save_watch_progress(lesson_id, ranges)` | 2 | Learner | Merges played ranges, recalculates seconds, sets completion |
+| `submit_quiz(lesson_id, answers)` | 3 | Learner | Grades, stores the attempt, sets completion, returns the score and right/wrong per question |
+| `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction |
+| `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
+| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review` |
+| `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
+| `review_course(id, approve, reason)` | 4 | Admin | Publishes or rejects |
+| `remove_course(id, reason)` | 4 | Admin | Takes down a published course and resolves its open reports |
+| `dismiss_report(id)` | 4 | Admin | Closes a report |
+| `get_creator_email(user_id)` | 4 | Admin | Returns one creator's email |
+
+### How far watch tracking can be trusted
+
+The phone reports which seconds were played, so a skilled user could send false data. The server limits this: ranges must fit inside the video, and new seconds cannot exceed twice the real time since the last save (YouTube allows 2x speed), plus a small tolerance. Cheating only affects the cheater's own progress, and version 1 has no certificates, so this is enough.
+
+## What was tested
+
+On 2026-12-26 a cut-down version of the riskiest parts ran in an in-memory Postgres (PGlite), not in Supabase. These behaved as designed:
+- nickname format, reserved words, and clashes by case and alef
+- a user editing another profile, reading emails, reading or joining `admins`, publishing their own course
+- a guest creating a course
+- watched-range merging, and an answer key pointing at another question's choice
+
+Phase 1 repeats the Phase 1 checks as permanent tests against real Supabase.
