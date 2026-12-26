@@ -228,6 +228,10 @@ class _WatchProgress extends StatelessWidget {
   final LessonProgress progress;
   final int durationSeconds;
 
+  /// For example 2:05.
+  static String _minutes(int seconds) =>
+      '${seconds ~/ 60}:${'${seconds % 60}'.padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -241,7 +245,7 @@ class _WatchProgress extends StatelessWidget {
         ],
       );
     }
-    // The length is unknown until the player has loaded.
+    // The length is unknown until the video starts.
     final percent = durationSeconds == 0
         ? null
         : min(100, progress.watchedSeconds * 100 ~/ durationSeconds);
@@ -252,6 +256,9 @@ class _WatchProgress extends StatelessWidget {
           Text(l10n.lessonWatched(percent)),
           const SizedBox(height: Spacing.xs),
           LinearProgressIndicator(value: percent / 100),
+          const SizedBox(height: Spacing.sm),
+        ] else if (progress.watchedSeconds > 0) ...[
+          Text(l10n.lessonWatchedTime(_minutes(progress.watchedSeconds))),
           const SizedBox(height: Spacing.sm),
         ],
         Text(l10n.lessonRule, style: theme.textTheme.bodySmall),

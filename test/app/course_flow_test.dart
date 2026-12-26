@@ -64,6 +64,13 @@ void main() {
     expect(app.player.videoId, 'video-e2');
     expect(find.text(app.l10n.lessonCompleted), findsNothing);
 
+    // A lesson opened again shows earlier progress before it plays.
+    app.player.play(0, 5);
+    await tester.pumpAndSettle();
+    await app.back();
+    await app.tap(app.l10n.commonContinue);
+    expect(find.text(app.l10n.lessonWatchedTime('0:05')), findsOneWidget);
+
     // Back to the course, which now continues at the second lesson.
     await app.back();
     expect(find.text(app.l10n.lessonCompleted), findsOneWidget);

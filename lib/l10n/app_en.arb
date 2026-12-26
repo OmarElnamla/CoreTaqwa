@@ -82,6 +82,14 @@
       }
     }
   },
+  "lessonWatchedTime": "Watched so far: {time}",
+  "@lessonWatchedTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "lessonRule": "Watch 90% of the video to complete the lesson. Skipped parts don't count.",
   "lessonNotSaved": "Your latest progress isn't saved yet. We'll keep trying.",
   "lessonVideoUnavailable": "This video was removed, or its owner doesn't allow it to play in other apps.",
