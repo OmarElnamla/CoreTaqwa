@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/errors/app_failure.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/auth_status.dart';
@@ -68,6 +69,8 @@ class _CodeScreenState extends ConsumerState<CodeScreen> with SubmitState {
       }
     }
     await submit(() => auth.verifyCode(widget.pending, _code.text));
+    // Lets the user retype at once instead of deleting six digits.
+    if (failure is ValidationFailure) _code.clear();
   }
 
   Future<void> _resend() async {

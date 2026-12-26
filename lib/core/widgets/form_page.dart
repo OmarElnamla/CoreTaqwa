@@ -17,7 +17,8 @@ class FormPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title)),
     body: SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: Sizes.maxFormWidth),
           // Not a ListView: it drops rows that scroll out of view, and a dropped

@@ -85,6 +85,7 @@ void main() {
     await app.type(app.l10n.authCode, '000000');
     await app.tap(app.l10n.authVerify);
     expect(find.text(app.l10n.authInvalidCode), findsOneWidget);
+    expect(find.text('000000'), findsNothing);
 
     await app.type(app.l10n.authCode, '١٢٣٤٥٦');
     await app.tap(app.l10n.authVerify);
