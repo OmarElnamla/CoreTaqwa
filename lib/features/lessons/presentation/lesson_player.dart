@@ -104,6 +104,14 @@ class _YoutubeLessonPlayerState extends State<YoutubeLessonPlayer> {
 
   void _report(YoutubePlayerController controller) {
     if (!mounted) return;
+    // The player also suggests other videos. Those do not count.
+    final playingId = controller.videoData.videoId;
+    if (playingId.isNotEmpty && playingId != widget.videoId) {
+      widget.onReading(
+        const PlayerReading(position: 0, duration: 0, isPlaying: false),
+      );
+      return;
+    }
     widget.onReading(
       PlayerReading(
         position: controller.currentTime,
