@@ -1,0 +1,76 @@
+import 'package:coretaqwa/app/app.dart';
+import 'package:coretaqwa/core/settings/language.dart';
+import 'package:coretaqwa/core/settings/settings_store.dart';
+import 'package:coretaqwa/features/auth/data/auth_repository.dart';
+import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/profile/data/profile_repository.dart';
+import 'package:coretaqwa/l10n/generated/app_localizations.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fakes.dart';
+
+/// The whole app, with fake repositories instead of Supabase.
+class TestApp {
+  TestApp(this.tester, this.language, {AuthStatus status = const NoSession()})
+    : auth = FakeAuthRepository(status);
+
+  final WidgetTester tester;
+  final AppLanguage language;
+  final FakeAuthRepository auth;
+  final profiles = FakeProfileRepository();
+  final settings = FakeSettingsStore();
+
+  AppLocalizations get l10n => lookupAppLocalizations(language.locale);
+
+  Future<void> start({bool onboardingDone = true}) async {
+    if (onboardingDone) settings.values[SettingKey.onboardingDone] = 'true';
+    // The size of a small phone.
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsStoreProvider.overrideWithValue(settings),
+          deviceLocalesProvider.overrideWithValue([language.locale]),
+          authRepositoryProvider.overrideWithValue(auth),
+          profileRepositoryProvider.overrideWithValue(profiles),
+        ],
+        retry: (_, _) => null,
+        child: const CoreTaqwaApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(String text) async {
+    final target = find.text(text).last;
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> type(String label, String value) async {
+    await tester.enterText(find.widgetWithText(TextFormField, label), value);
+    await tester.pump();
+  }
+
+  TextDirection directionOf(Finder finder) =>
+      Directionality.of(tester.element(finder.first));
+}
+
+/// Runs a widget test once in Arabic and once in English.
+void testInBothLanguages(
+  String description,
+  Future<void> Function(WidgetTester tester, AppLanguage language) body,
+) {
+  for (final language in AppLanguage.values) {
+    testWidgets('$description (${language.name})', (tester) async {
+      await body(tester, language);
+    });
+  }
+}
