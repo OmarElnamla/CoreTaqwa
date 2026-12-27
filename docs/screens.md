@@ -117,7 +117,7 @@ Dialogs:
 | **S17 Course editor** | Title, description, language, sections and lessons with reorder, Submit, Withdraw, Delete | Locked while pending. Submit refused: list of what is missing. Published: confirm it will leave Home (Q2) | Owner |
 | **S18 Lesson editor** | Title, YouTube link, preview, pass mark, Edit quiz | Bad link. Video not embeddable. Unsaved changes warning | Owner |
 | **S19 Quiz editor** | Questions, choices, correct answer, reorder | Missing correct answer. Unsaved changes warning | Owner |
-| **S20 Report course** | Reason, optional details, Send. The same menu offers Block creator | Already reported | All, except the owner |
+| **S20 Report course** | Reason (one is about the creator), optional details, Send. The same menu offers Block creator | Already reported | All, except the owner |
 | **S21 Blocked creators** | List with Unblock | Empty | All |
 | **S22 Review queue** | Pending courses, oldest first | Empty: "Nothing to review" | Admin |
 | **S23 Review course** | Lessons, quizzes with answers, creator nickname and email, Approve, Reject. For a published course: Remove | Reason required. Already handled by another admin | Admin |
@@ -127,7 +127,7 @@ Dialogs:
 
 | Screen | Purpose and elements | Access |
 |---|---|---|
-| **S25 About and legal** | Privacy policy, terms, YouTube Terms of Service link, open-source licenses, version | All |
+| **S25 About and legal** | Privacy policy, terms, YouTube Terms of Service and Google Privacy Policy links, open-source licenses, version, "Developed with YouTube" logo. Opens before the first guest is created. The policy and terms also open offline | All |
 | **S26 Delete account** (Q4) | What will be deleted, confirmation with password. Then S03 with a short message. Wrong password, offline | Registered |
 
 ## Right-to-left rules

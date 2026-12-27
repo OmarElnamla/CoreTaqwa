@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Values passed at build time with `--dart-define-from-file=config/env.json`.
 ///
 /// They end up inside the app, so they must never contain a secret.
@@ -7,10 +9,18 @@ abstract final class Env {
     'SUPABASE_PUBLISHABLE_KEY',
   );
 
+  /// The public contact address in the privacy policy and terms.
+  static const supportEmail = String.fromEnvironment('SUPPORT_EMAIL');
+
+  /// Shown in test builds until the owner has chosen an address.
+  static const missingSupportEmail = 'support-email-not-set@example.invalid';
+
   /// Stops the app early when the config is missing or holds the wrong key.
   static void validate({
     String url = supabaseUrl,
     String key = supabasePublishableKey,
+    String email = supportEmail,
+    bool isRelease = kReleaseMode,
   }) {
     if (url.isEmpty || key.isEmpty) {
       throw StateError(
@@ -21,6 +31,14 @@ abstract final class Env {
     // Refuses secret and old service_role keys, which bypass all security.
     if (!key.startsWith('sb_publishable_')) {
       throw StateError('SUPABASE_PUBLISHABLE_KEY must be a publishable key.');
+    }
+    if (!isRelease) return;
+    if (!url.startsWith('https://')) {
+      throw StateError('A release build needs the hosted https SUPABASE_URL.');
+    }
+    if (!RegExp(r'^\S+@\S+\.\S+$').hasMatch(email) ||
+        RegExp(r'[@.](example|invalid|test)\b').hasMatch(email)) {
+      throw StateError('A release build needs a real SUPPORT_EMAIL.');
     }
   }
 }

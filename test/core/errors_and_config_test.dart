@@ -64,16 +64,32 @@ void main() {
   });
 
   group('Env', () {
-    const url = 'https://example.supabase.co';
+    const hosted = 'https://example.supabase.co';
     test('accepts a publishable key', () {
       expect(
-        () => Env.validate(url: url, key: 'sb_publishable_x'),
+        () => Env.validate(url: hosted, key: 'sb_publishable_x'),
         returnsNormally,
       );
     });
     test('refuses secret, legacy and missing keys', () {
       for (final key in ['sb_secret_x', 'eyJhbGciOi', '']) {
-        expect(() => Env.validate(url: url, key: key), throwsStateError);
+        expect(() => Env.validate(url: hosted, key: key), throwsStateError);
+      }
+    });
+    test('a release needs https and a real support address', () {
+      void release({
+        String url = hosted,
+        String email = 'help@some-domain.com',
+      }) => Env.validate(
+        url: url,
+        key: 'sb_publishable_x',
+        email: email,
+        isRelease: true,
+      );
+      expect(release, returnsNormally);
+      expect(() => release(url: 'http://10.0.2.2:54321'), throwsStateError);
+      for (final email in ['', 'support', Env.missingSupportEmail]) {
+        expect(() => release(email: email), throwsStateError, reason: email);
       }
     });
   });

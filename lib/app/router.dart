@@ -28,6 +28,7 @@ import '../features/moderation/presentation/review_queue_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/profile/presentation/nickname_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/settings/presentation/legal_document_screen.dart';
 import '../features/settings/presentation/legal_screen.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -86,6 +87,11 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
       const EmailScreen(purpose: CodePurpose.resetPassword),
       [codeRoute()],
     ),
+  ]);
+
+  GoRoute legalRoute() => page(Routes.legal, const LegalScreen(), [
+    page(Routes.privacy, const LegalDocumentScreen(page: LegalPage.privacy)),
+    page(Routes.terms, const LegalDocumentScreen(page: LegalPage.terms)),
   ]);
 
   GoRoute courseRoute() => GoRoute(
@@ -176,7 +182,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
     page(Routes.splash, const SplashScreen()),
     page(Routes.onboarding, const OnboardingScreen(), [
       logInRoute(),
-      page(Routes.legal, const LegalScreen()),
+      legalRoute(),
     ]),
     page(Routes.welcome, const WelcomeScreen(), [logInRoute()]),
     page(Routes.setPassword, const SetPasswordScreen()),
@@ -202,7 +208,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
             reviewRoute(Routes.reviewQueue),
           ]),
           page('reports', const ReportsScreen(), [reviewRoute(Routes.reports)]),
-          page(Routes.legal, const LegalScreen()),
+          legalRoute(),
         ]),
       ],
     ),

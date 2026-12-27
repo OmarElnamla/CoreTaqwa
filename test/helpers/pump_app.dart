@@ -1,4 +1,5 @@
 import 'package:coretaqwa/app/app.dart';
+import 'package:coretaqwa/core/links/links.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
@@ -10,6 +11,7 @@ import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
+import 'package:coretaqwa/features/settings/presentation/legal_screen.dart';
 import 'package:coretaqwa/l10n/generated/app_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +37,10 @@ class TestApp {
   late final moderation = FakeModerationRepository(creator, courses);
   final player = FakePlayer();
 
+  /// Addresses opened outside the app.
+  final openedLinks = <Uri>[];
+  var canOpenLinks = true;
+
   AppLocalizations get l10n => lookupAppLocalizations(language.locale);
 
   Future<void> start({bool onboardingDone = true}) async {
@@ -56,6 +62,11 @@ class TestApp {
           creatorRepositoryProvider.overrideWithValue(creator),
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
+          appVersionProvider.overrideWith((ref) => '1.0.0 (1)'),
+          linkOpenerProvider.overrideWithValue((address) async {
+            openedLinks.add(address);
+            return canOpenLinks;
+          }),
         ],
         retry: (_, _) => null,
         child: const CoreTaqwaApp(),

@@ -148,6 +148,17 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
                 alignLabelWithHint: true,
               ),
             ),
+            if (widget.courseId == null) ...[
+              Text(l10n.creatorTermsIntro),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  // On top of this form, so nothing typed is lost.
+                  onPressed: () => context.push(Routes.profileTerms),
+                  child: Text(l10n.creatorTermsRead),
+                ),
+              ),
+            ],
             if (failure case final failure?) FailureText(failure),
             BusyButton(label: l10n.commonSave, busy: busy, onPressed: _save),
           ],

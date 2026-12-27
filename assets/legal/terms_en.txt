@@ -1,0 +1,50 @@
+Last updated: 27 December 2026
+
+These terms apply when you use CoreTaqwa. If you do not agree with them, please do not use the app. "We" means the developer of CoreTaqwa, named on its Google Play page.
+
+# The app
+CoreTaqwa is a free learning app. Creators build courses from YouTube videos. Learners watch them and take quizzes. You must be at least 13 years old.
+
+# YouTube
+CoreTaqwa plays videos with YouTube API Services. By using CoreTaqwa, you also agree to be bound by the YouTube Terms of Service.
+[YouTube Terms of Service](https://www.youtube.com/t/terms)
+
+# Your account
+- Keep your password secret. You are responsible for what happens in your account.
+- Your nickname must not insult anyone or pretend to be someone else.
+- You can delete your account in the app at any time.
+
+# What is not allowed
+In courses, quizzes, nicknames and reports you must not:
+- insult, threaten, bully or harass anyone
+- spread hate against people because of their religion, origin, colour, sex, disability or age
+- show sexual content, or anything that harms or exploits children
+- encourage violence, terrorism, self-harm or dangerous acts
+- encourage or explain illegal acts
+- lie to people or cheat them, for example with false medical or financial claims
+- share private information about other people
+- use content you have no right to use
+- post spam or advertising
+
+You must also not attack the app, avoid its limits, or create many accounts or guests with a script.
+
+# If you create courses
+- Your texts and quizzes stay yours. You allow us to store them and show them to the users of the app, for as long as they are in the app.
+- Videos stay on YouTube and belong to their owners. Use only videos that YouTube allows other apps to show.
+- An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
+- We can reject or remove a course that breaks these terms, and we tell you the reason in the app.
+
+# Reports and blocking
+- You can report a course or its creator from the menu of the course page.
+- You can block a creator, so you no longer see their courses.
+- We look at reports and remove what breaks these terms. We can close the account of someone who breaks them seriously or repeatedly.
+- If a course uses your work without permission, report it or write to us with a link to your work.
+
+# What we do not promise
+Courses are made by users, not by us. They are for learning and do not replace advice from a doctor, a lawyer or another expert. We try to keep the app working and your progress safe, but we cannot promise that it always works, has no errors, or that a video stays available. Nothing here limits rights that the law gives you.
+
+# Changes
+We can change the app and these terms. We update the terms here and change the date at the top. If you keep using the app after that, the new terms apply.
+
+# Contact
+[{support}](mailto:{support})

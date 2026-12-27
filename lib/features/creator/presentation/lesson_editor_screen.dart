@@ -8,6 +8,7 @@ import '../../../app/routes.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/text_limit.dart';
+import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/domain/auth_validation.dart';
 import '../../lessons/presentation/lesson_player.dart';
@@ -184,7 +185,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
                   ? l10n.creatorLinkInvalid
                   : null,
             ),
-            if (_previewId case final videoId?)
+            if (_previewId case final videoId?) ...[
               LayoutBuilder(
                 builder: (context, constraints) => SizedBox(
                   // YouTube requires at least 200.
@@ -201,6 +202,8 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
                   ),
                 ),
               ),
+              YouTubeLogo(videoId: videoId),
+            ],
             if (_problem case final problem?)
               Semantics(
                 liveRegion: true,

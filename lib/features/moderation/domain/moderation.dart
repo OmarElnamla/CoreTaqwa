@@ -4,6 +4,9 @@ enum ReportReason {
   copyright,
   misleading,
   spam,
+
+  /// About the person, such as an insulting nickname, not about the course.
+  creator,
   other;
 
   static const maxDetails = 1000;

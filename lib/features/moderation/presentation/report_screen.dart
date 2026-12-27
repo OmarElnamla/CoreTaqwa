@@ -97,5 +97,6 @@ String reportReasonText(ReportReason reason, AppLocalizations l10n) =>
       ReportReason.copyright => l10n.reportCopyright,
       ReportReason.misleading => l10n.reportMisleading,
       ReportReason.spam => l10n.reportSpam,
+      ReportReason.creator => l10n.reportCreator,
       ReportReason.other => l10n.reportOther,
     };

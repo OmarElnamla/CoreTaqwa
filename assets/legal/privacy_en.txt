@@ -1,0 +1,70 @@
+Last updated: 27 December 2026
+
+This policy explains what CoreTaqwa knows about you, why, and how you can delete it. "We" means the developer of CoreTaqwa, named on its Google Play page.
+
+# In short
+- You can learn as a guest, without giving a name or an email.
+- We have no ads of our own, no tracking for advertising, and we never sell your data.
+- Your email is hidden from other users.
+- You can delete everything in the app at any time.
+
+# What we store
+For everyone, including guests:
+- a random user ID
+- the parts of each lesson you watched, and which lessons you completed
+- your quiz scores and when you took each quiz. The answers you choose are checked and not kept
+- the reports you send and the creators you block
+- technical sign-in data: IP address, type of device and app, and the times you signed in
+
+If you create an account, also:
+- your email address
+- your password in a protected form that nobody can read
+- the nickname you choose
+- the courses, lessons and quizzes you make
+
+On your phone the app keeps your language, your theme, your sign-in and progress that was not sent yet.
+
+# Why we use it
+- to save your progress and show it on every phone where you log in
+- to check quizzes and show results
+- to send codes when you create an account or reset your password
+- to review courses and handle reports
+- to protect the app against misuse
+
+# Who can see it
+- Other users see only your nickname and your published courses.
+- Only you can see your progress, your quiz results and your blocked creators in the app.
+- Admins see the courses you submit and the reports. A report does not show them who sent it. When they review your course, they can also see your email.
+- Supabase stores the data for us, and an email service delivers our codes. They may use servers in other countries, and may use the data only to provide their service to us.
+- We share data with others only if the law requires it.
+
+# YouTube
+CoreTaqwa uses YouTube API Services to play videos. When you see a video or its picture, your phone connects to YouTube, which belongs to Google. Google then receives data such as your IP address, your device and what you watch, may keep cookies or similar data on your phone, and may show ads in the player. Google's own policy applies to this.
+[Google Privacy Policy](http://www.google.com/policies/privacy)
+We do not ask for access to your YouTube or Google account, and we send Google nothing about your CoreTaqwa account.
+
+# How long we keep it
+- Account data: until you delete the account.
+- Guest data: until you leave the guest session, or until the guest was not used for 180 days.
+- Reports you sent stay after you delete your account, without a link to you.
+- Copies in our backups disappear within 30 days.
+
+# Delete your data
+- Account: open Profile, then "Delete account". Your data is deleted at once.
+- Guest: open Profile, then "Leave guest session".
+- Without the app: write to us from the email address of your account. We delete the account within 7 days.
+
+Deleting your data here does not change what Google keeps about videos you watched on YouTube.
+
+# Your rights
+You can ask us for a copy of your data, or ask us to correct or delete it. Depending on where you live, you can also complain to your data protection authority.
+
+# Children
+CoreTaqwa is for people aged 13 and over. If you believe a younger child gave us their data, write to us and we will delete it.
+
+# Changes
+If we change this policy, we update it here and change the date at the top.
+
+# Contact
+Questions or complaints about privacy:
+[{support}](mailto:{support})

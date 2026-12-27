@@ -41,7 +41,11 @@ bilingual_learning_app/
 ├── config/
 │   ├── env.example.json        committed, with fake values
 │   └── env.json                git-ignored
-├── assets/fonts/
+├── assets/
+│   ├── fonts/
+│   ├── legal/                  privacy policy and terms, the only source for app and web
+│   └── youtube/                official logo, never edit these files
+├── tool/                       legal_pages.dart writes the public web pages
 ├── supabase/
 │   ├── config.jsonc            local Supabase settings
 │   ├── migrations/
@@ -54,6 +58,7 @@ bilingual_learning_app/
 │   │   ├── config/             reads the env values
 │   │   ├── settings/           language, theme and the settings store
 │   │   ├── errors/             AppFailure and mapping
+│   │   ├── links/              web addresses and opening them
 │   │   ├── theme/              colors, spacing, text styles
 │   │   └── widgets/            state views, paged lists, dialogs
 │   ├── l10n/                   app_en.arb, app_ar.arb
@@ -64,7 +69,7 @@ bilingual_learning_app/
 │       │   └── presentation/   screens, widgets, notifiers
 │       ├── onboarding/
 │       ├── profile/
-│       ├── settings/           language and theme controls, legal page
+│       ├── settings/           language and theme controls, about and legal pages
 │       ├── courses/            course data and the course page
 │       ├── lessons/            video player, watch tracking, lesson page with its quiz
 │       ├── quizzes/            quiz data, answers and results

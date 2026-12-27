@@ -9,6 +9,7 @@ import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
@@ -195,7 +196,7 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
                     isArabic: widget.course.isArabic,
                     style: theme.textTheme.titleLarge,
                   ),
-                  const SizedBox(height: Spacing.md),
+                  YouTubeLogo(videoId: lesson.videoId),
                   _WatchProgress(
                     progress: progress,
                     durationSeconds: _durationSeconds,

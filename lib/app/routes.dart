@@ -18,6 +18,8 @@ abstract final class Routes {
   static const signUp = 'sign-up';
   static const code = 'code';
   static const legal = 'legal';
+  static const privacy = 'privacy';
+  static const terms = 'terms';
 
   static const onboardingLogIn = '$onboarding/$logIn';
   static const onboardingLegal = '$onboarding/$legal';
@@ -25,6 +27,7 @@ abstract final class Routes {
   static const profileLogIn = '$profile/$logIn';
   static const profileSignUp = '$profile/$signUp';
   static const profileLegal = '$profile/$legal';
+  static const profileTerms = '$profileLegal/$terms';
   static const nickname = '$profile/nickname';
   static const deleteAccount = '$profile/delete-account';
 

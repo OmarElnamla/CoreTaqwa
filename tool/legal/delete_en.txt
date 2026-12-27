@@ -1,0 +1,23 @@
+This page is for users of the CoreTaqwa app, made by the developer named on its Google Play page. You can delete your account in the app, or ask us to do it.
+
+# In the app
+- Open CoreTaqwa and tap Profile.
+- Tap "Delete account".
+- Enter your password and confirm. Your account is deleted at once.
+
+Guests: tap Profile, then "Leave guest session". This deletes the guest and all progress.
+
+# Without the app
+Write to us from the email address of your account, with the subject "Delete my account". Do not send your password. We delete the account within 7 days and confirm by email.
+[{support}](mailto:{support}?subject=Delete%20my%20account)
+
+We cannot recognise a guest by email. Guests that were not used for 180 days are deleted automatically.
+
+# What is deleted
+- your email, password and nickname
+- your progress, quiz results and blocked creators
+- the courses you made, including the progress of the people learning them
+
+# What is kept
+- Reports you sent stay, without a link to you.
+- Copies in our backups disappear within 30 days.

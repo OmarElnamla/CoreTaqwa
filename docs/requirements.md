@@ -60,7 +60,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ### Moderation
 - **FR-31** A course becomes public only after an admin approves it. A rejection includes a reason the creator can read.
-- **FR-32** Any learner, including a guest, can report a published course with a reason.
+- **FR-32** Any learner, including a guest, can report a published course or its creator with a reason.
 - **FR-33** Any learner can block a creator. That creator's courses disappear for that learner only. Blocks can be undone in Settings.
 - **FR-34** An admin can review reports, dismiss them, or remove a published course with a reason.
 - **FR-35** An admin can see a creator's email when reviewing. Nobody else can.

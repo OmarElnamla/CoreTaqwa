@@ -10,6 +10,7 @@ import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../creator/domain/managed_course.dart';
@@ -253,6 +254,7 @@ class _LessonReview extends ConsumerWidget {
                 child: _ReviewPlayer(videoId: lesson.details.videoId),
               ),
             ),
+            YouTubeLogo(videoId: lesson.details.videoId),
             if (lesson.quiz.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.all(Spacing.md),
