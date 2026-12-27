@@ -39,7 +39,7 @@ Log in as the admin and open Profile, Review queue.
 
 - Run on an Android 36 emulator on 2026-12-27. In English: building a course with a quiz, a missing video, a refused and an accepted submission, review and approval. In Arabic with the dark theme: moving a section, submit, withdraw, an outdated approval, rejecting (also offline), returning a published course to draft, report, dismissing a report, block, unblock, and removing a course. The report form was also checked with 200% text.
 - Checked only by automated tests: moving lessons and questions, the limit on quiz attempts, and a video that changes after learners watched it.
-- A real phone, iOS and hosted Supabase are untested. Hosted Supabase needs `npx supabase db push` first.
+- A real phone, iOS and hosted Supabase are untested. Hosted Supabase needs `npx supabase db push --remote` first.
 - If a creator changes the video of a lesson, learners who have not completed it start it again.
 - Deleting a course, section or lesson also deletes the learners' progress in it. The app says so before deleting.
 - An admin can approve their own course. The owner accepted this on 2026-12-27, see [security.md](security.md).

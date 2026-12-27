@@ -91,12 +91,17 @@ Type a plain `|` in the subject. New accounts use the **Change email address** t
    ```
 
 ### 7. Make yourself an admin
-The admin tools are in Profile: Review queue and Reports. For the local database, run the same SQL in the local Studio (`npx supabase status` shows its address).
+The admin tools are in Profile: Review queue and Reports. 
 1. Create an account in the app.
 2. Open the SQL editor in the dashboard and run, with your own email:
    ```sql
    insert into private.admins (user_id)
    select id from auth.users where email = 'YOUR_EMAIL';
    ```
+
+For the local database, run this in Git Bash instead:
+```bash
+docker exec supabase_db_coretaqwa psql -U postgres -c "insert into private.admins (user_id) select id from auth.users where email = 'YOUR_EMAIL'"
+```
 
 Never add the `private` schema to the exposed schemas in the API settings.

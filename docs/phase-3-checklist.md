@@ -32,7 +32,7 @@ Open "The first YouTube video". It has 3 questions and a pass mark of 70%, so al
 ## Known issues and limits
 
 - Run on an Android 36 emulator in English on 2026-12-27: watching the video, a failed and a passed quiz, submitting offline and again online, and completing the lesson. In Arabic with the dark theme: leaving and reopening a quiz, and closing the app while watching offline. A real phone and iOS are untested.
-- Hosted Supabase is untested. It needs `npx supabase db push` before the Phase 3 app works with it.
+- Hosted Supabase is untested. It needs `npx supabase db push --remote` before the Phase 3 app works with it.
 - Answers that were not submitted are kept until the app is closed.
 - A patient learner can find the answers by trying. This is by design (FR-24, FR-25). 30 attempts per hour is the limit.
 - If a creator changes a quiz while a learner has it open, submitting says so and loads the new questions.

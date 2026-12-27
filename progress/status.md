@@ -14,7 +14,7 @@ Last updated: 2026-12-27
 ## Waiting for the owner
 
 - Test Phases 3 and 4 on a real phone, with the [Phase 3](../docs/phase-3-checklist.md) and [Phase 4](../docs/phase-4-checklist.md) checklists.
-- Run `npx supabase db push` before using this version with hosted Supabase.
+- Run `npx supabase db push --remote` before using this version with hosted Supabase.
 - Phase 2 was closed by the owner, but its checklist is not ticked. A real phone and hosted Supabase are untested.
 
 ## Before Phase 5
