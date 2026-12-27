@@ -70,6 +70,9 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
   /// One lesson is open at a time, so only one video player exists.
   String? _openLessonId;
 
+  /// Kept when sending fails, so that it need not be typed again.
+  var _reason = '';
+
   ManagedCourse get _course => widget.course;
 
   Future<void> _decide(
@@ -114,8 +117,10 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
       confirm: isPublished ? l10n.reviewRemove : l10n.reviewReject,
       maxLength: maxDecisionReason,
       maxLines: 6,
+      initial: _reason,
     );
     if (reason == null || !mounted) return;
+    _reason = reason;
     await _decide(
       (repository) => isPublished
           ? repository.remove(_course.id, reason)

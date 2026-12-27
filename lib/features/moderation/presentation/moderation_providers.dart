@@ -8,11 +8,13 @@ import '../data/moderation_repository.dart';
 import '../domain/moderation.dart';
 
 /// Decides which screens to show. The server checks every admin action again.
+///
+/// Nothing on screen says that this failed, so it tries again by itself.
 final isAdminProvider = FutureProvider<bool>((ref) async {
   // Guests are never admins, so the server is not asked.
   if (ref.watch(authControllerProvider) is! Registered) return false;
   return ref.watch(moderationRepositoryProvider).isAdmin();
-});
+}, retry: (_, _) => const Duration(seconds: 10));
 
 final creatorEmailProvider = FutureProvider.autoDispose.family<String?, String>(
   (ref, creatorId) =>

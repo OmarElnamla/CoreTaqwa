@@ -1,3 +1,4 @@
+import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
@@ -134,7 +135,10 @@ void main() {
     await app.tap('Lesson one');
     expect(app.player.videoId, 'jNQXAC9IVRw');
     expect(find.text('Which one?'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(l10n.reviewCorrectChoice)), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(l10n.reviewCorrectChoice)),
+      findsOneWidget,
+    );
     await app.tap(l10n.reviewApprove);
     expect(only(app).status, CourseStatus.published);
     expect(find.text(l10n.reviewQueueEmpty), findsOneWidget);
@@ -197,5 +201,43 @@ void main() {
     await app.tap(l10n.reviewRemove);
     expect(only(app).rejectionReason, 'Copyright');
     expect(find.text(l10n.reportsEmpty), findsOneWidget);
+  });
+
+  testInBothLanguages('admin tools appear after starting offline', (
+    tester,
+    language,
+  ) async {
+    final app = TestApp(
+      tester,
+      language,
+      status: const Registered('admin-id', email: 'admin@example.com'),
+    );
+    app.moderation
+      ..admin = true
+      ..nextFailure = const OfflineFailure();
+    await app.start();
+    await app.tap(app.l10n.navProfile);
+    expect(find.text(app.l10n.reviewQueue), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.text(app.l10n.reviewQueue), findsOneWidget);
+  });
+
+  testInBothLanguages('a reason is kept when sending fails', (
+    tester,
+    language,
+  ) async {
+    final app = await openAsAdmin(tester, language);
+    final l10n = app.l10n;
+    await app.tap(l10n.reviewQueue);
+    await app.tap('Waiting course');
+    await app.tap(l10n.reviewReject);
+    await app.type(l10n.reviewReason, 'A long explanation');
+    app.moderation.nextFailure = const OfflineFailure();
+    await app.tap(l10n.reviewReject);
+    expect(find.text(l10n.errorOffline), findsOneWidget);
+    await app.tap(l10n.reviewReject);
+    await app.tap(l10n.reviewReject);
+    expect(only(app).rejectionReason, 'A long explanation');
   });
 }
