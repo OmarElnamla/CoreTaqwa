@@ -101,9 +101,9 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 
 | Limit | Plan |
 |---|---|
-| Bots can create many guests | Supabase limits this to 30 guest sign-ins per hour per IP address. Consider CAPTCHA in Phase 5 |
+| Bots can create many guests | Supabase limits guest sign-ins per hour per IP address. The owner chose no CAPTCHA at launch (2026-12-27). Add one if bots appear |
 | That same limit can block a classroom on one Wi-Fi network | Raise the limit in the dashboard before launch |
-| Old guest accounts are never removed automatically | Choose a clean-up rule in Phase 5 |
+| A guest who logs in to another account, or removes the app, leaves the old guest behind | A nightly job deletes guests that were not used for 180 days |
 | An admin can approve their own course | Accepted by the owner on 2026-12-27, because there may be only one admin. Decide again when there are more |
 | Watch progress is reported by the phone | Limited by server checks, see [database.md](database.md) |
 
@@ -141,6 +141,11 @@ Phase 4, run against a local Supabase database:
 After Phase 4, run against a local Supabase database:
 - The 31st quiz attempt within an hour is refused in every lesson and not stored. Other users are not affected.
 - Changing the video of a lesson clears the watched time of unfinished learners, and never undoes a completed lesson.
+
+Phase 5, run against a local Supabase database:
+- Users can delete only themselves. Registered users need a login from the last 5 minutes, and the session of someone else does not count.
+- Deleting removes the email, profile, progress and courses. Reports stay without a name.
+- The clean-up removes only guests that were unused for 180 days, and app users cannot start it.
 
 Checked by hand with two connections, because one test cannot do it: adding a lesson and submitting the same course wait for each other.
 

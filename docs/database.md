@@ -294,7 +294,7 @@ Indexes: `(user_id, lesson_id, created_at desc)`; `(lesson_id)`. Rows are never 
 | id | uuid | PK |
 | course_id | uuid | FK to `courses(id)` on delete cascade |
 | reporter_id | uuid | nullable, default `auth.uid()`, FK to `profiles(id)` on delete set null |
-| reason | text | check in (`inappropriate`, `copyright`, `misleading`, `spam`, `other`) |
+| reason | text | check in (`inappropriate`, `copyright`, `misleading`, `spam`, `creator`, `other`). `creator` is about the person, not the course |
 | details | text | default `''`, up to 1000 characters |
 | status | report_status | default `open` |
 | created_at | timestamptz | |
@@ -332,6 +332,8 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
 | `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see |
 | `remove_course(id, reason)` | 4 | Admin | Takes down a published course and resolves its open reports |
+| `delete_my_account()` | 5 | Any user, own account | Deletes the user with their profile, progress, attempts, blocks and courses. Their reports stay without a name. A registered user must have logged in during the last 5 minutes, otherwise it refuses with `CT003` |
+| `private.delete_old_guests()` | 5 | `pg_cron`, every night | Deletes guests that were not used for 180 days |
 | `dismiss_report(id)` | 4 | Admin | Closes a report |
 | `get_creator_email(user_id)` | 4 | Admin | Returns one creator's email |
 
