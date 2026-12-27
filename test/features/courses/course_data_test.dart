@@ -1,4 +1,5 @@
 import 'package:coretaqwa/core/errors/app_failure.dart';
+import 'package:coretaqwa/core/widgets/paged_list.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/auth/presentation/auth_controller.dart';
@@ -82,9 +83,10 @@ void main() {
       sections: const [],
     );
 
-    Future<CourseList> load() =>
+    Future<PagedList<CourseSummary>> load() =>
         container.read(publishedCoursesProvider.future);
-    CourseList list() => container.read(publishedCoursesProvider).requireValue;
+    PagedList<CourseSummary> list() =>
+        container.read(publishedCoursesProvider).requireValue;
 
     setUp(() async {
       courses = FakeCourseRepository(FakeProgressRepository())

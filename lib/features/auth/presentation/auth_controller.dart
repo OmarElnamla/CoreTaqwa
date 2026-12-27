@@ -91,3 +91,8 @@ class PendingCodeNotifier extends Notifier<PendingCode?> {
 
   void set(PendingCode pending) => state = pending;
 }
+
+/// Watching this reloads data when another user logs in.
+final currentUserIdProvider = Provider<String?>(
+  (ref) => ref.watch(authControllerProvider.select((status) => status.userId)),
+);
