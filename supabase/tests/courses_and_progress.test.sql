@@ -60,6 +60,14 @@ end $$;
 create function pg_temp.wait_an_hour() returns void language sql security definer as $$
   update public.lesson_progress set last_saved_at = now() - interval '1 hour';
 $$;
+-- How many rows a statement changes. RLS hides rows instead of raising an error.
+create function pg_temp.changed(sql text) returns int language plpgsql as $$
+declare n int;
+begin
+  execute sql;
+  get diagnostics n = row_count;
+  return n;
+end $$;
 grant execute on all functions in schema pg_temp to anon, authenticated;
 
 -- ------------------------------------------------------------ constraints
@@ -99,9 +107,9 @@ select results_eq(
 select throws_ok(
   $$insert into public.courses (title, language) values ('Mine', 'en')$$,
   '42501', null, 'a guest cannot create a course');
-select throws_ok(
-  $$update public.courses set title = 'Hacked'$$, '42501', null, 'cannot edit courses');
-select throws_ok('delete from public.lessons', '42501', null, 'cannot delete lessons');
+select is(pg_temp.changed($$update public.courses set title = 'Hacked'$$), 0,
+  'a guest cannot edit courses');
+select is(pg_temp.changed('delete from public.lessons'), 0, 'or delete lessons');
 
 -- Watch tracking.
 select results_eq(pg_temp.save(1, '[]'), 'values (0, false, true)',

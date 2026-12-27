@@ -291,7 +291,7 @@ Indexes: `(user_id, lesson_id, created_at desc)`; `(lesson_id)`. Rows are never 
 |---|---|---|
 | id | uuid | PK |
 | course_id | uuid | FK to `courses(id)` on delete cascade |
-| reporter_id | uuid | nullable, FK to `profiles(id)` on delete set null |
+| reporter_id | uuid | nullable, default `auth.uid()`, FK to `profiles(id)` on delete set null |
 | reason | text | check in (`inappropriate`, `copyright`, `misleading`, `spam`, `other`) |
 | details | text | default `''`, up to 1000 characters |
 | status | report_status | default `open` |
@@ -324,14 +324,18 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title |
 | `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets `watched_at` at 90%, and completes the lesson if its quiz, if any, was passed. Returns `watched_seconds`, `is_watched`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
 | `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson |
-| `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction |
+| `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
-| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review` |
+| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `missing_answer`. An empty list means submitted |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
-| `review_course(id, approve, reason)` | 4 | Admin | Publishes or rejects |
+| `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see |
 | `remove_course(id, reason)` | 4 | Admin | Takes down a published course and resolves its open reports |
 | `dismiss_report(id)` | 4 | Admin | Closes a report |
 | `get_creator_email(user_id)` | 4 | Admin | Returns one creator's email |
+
+New sections and lessons go to the end: a trigger sets `position`, which app users cannot write.
+
+If a creator removes a quiz, learners who had already watched that lesson complete it when the course is approved again. A course that is approved again keeps its first `published_at`, so editing does not move it to the top of Home.
 
 ### How far watch tracking can be trusted
 

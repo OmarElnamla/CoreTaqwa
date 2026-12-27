@@ -64,6 +64,8 @@ A Supabase anonymous user has the same `authenticated` role as a registered user
 - App users have no insert or update grant on `status`, `published_at` or the other review columns.
 - `submit_course` can only set `pending_review`. Only `review_course` sets `published`, and it requires an admin.
 - Content is locked while a course is `pending_review` or `published`. Otherwise a creator could get approval and then swap the videos.
+- A change to a section, lesson or quiz locks the course row (`private.can_edit_course`), so it cannot slip in while the course is being submitted.
+- `review_course` needs the `submitted_at` the admin looked at. Withdrawing, swapping a video and resubmitting makes the old approval fail.
 
 ### 4. Emails are never exposed
 
@@ -127,6 +129,15 @@ Phase 3, run against a local Supabase database:
 - Missing, extra, malformed or foreign answers are refused and not stored as an attempt.
 - The lesson's own pass mark is used, and a lesson completes only when watched and passed, in either order.
 - Attempts are visible to their owner only, not to the creator or an admin.
+
+Phase 4, run against a local Supabase database:
+- Guests, and registered users without a nickname, cannot create courses. Creators cannot edit, order, submit or delete the courses of others.
+- Nobody can write a status, a review date, an owner or a position directly, and creators cannot approve their own course.
+- Waiting and published courses are locked, including their quizzes, and an outdated approval is refused.
+- Admin functions refuse everyone else, including `get_creator_email`.
+- Reports are visible to their author and admins. Blocks are visible to their owner only, and hide the creator from Home and My Learning.
+
+Checked by hand with two connections, because one test cannot do it: adding a lesson and submitting the same course wait for each other.
 
 Each later phase adds tests for its own rows in the table above.
 
