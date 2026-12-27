@@ -1,0 +1,57 @@
+/// Why a learner reports a course.
+enum ReportReason {
+  inappropriate,
+  copyright,
+  misleading,
+  spam,
+  other;
+
+  static const maxDetails = 1000;
+
+  /// The database uses the same names.
+  factory ReportReason.fromCode(String code) => values.byName(code);
+}
+
+/// An open report, as an admin sees it. It does not say who sent it.
+class Report {
+  const Report({
+    required this.id,
+    required this.courseId,
+    required this.courseTitle,
+    required this.isArabic,
+    required this.reason,
+    required this.details,
+  });
+
+  final String id;
+  final String courseId;
+  final String courseTitle;
+  final bool isArabic;
+  final ReportReason reason;
+  final String details;
+}
+
+/// A course that waits for an admin.
+class PendingCourse {
+  const PendingCourse({
+    required this.id,
+    required this.title,
+    required this.isArabic,
+    required this.creatorNickname,
+  });
+
+  final String id;
+  final String title;
+  final bool isArabic;
+  final String creatorNickname;
+}
+
+class BlockedCreator {
+  const BlockedCreator({required this.id, required this.nickname});
+
+  final String id;
+  final String nickname;
+}
+
+/// The longest reason an admin can give a creator.
+const maxDecisionReason = 1000;

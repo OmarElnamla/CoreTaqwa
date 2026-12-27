@@ -42,4 +42,11 @@ enum ValidationReason {
   nicknameTaken,
   nicknameReserved,
   nicknameInvalid,
+  alreadyReported,
+
+  /// The course was resubmitted, or another admin decided first.
+  courseChanged,
+
+  /// The creator changed the quiz while the learner had it open.
+  quizChanged,
 }

@@ -11,10 +11,19 @@ import '../features/auth/presentation/set_password_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/courses/presentation/course_screen.dart';
-import '../features/create/presentation/create_screen.dart';
+import '../features/creator/presentation/course_editor_screen.dart';
+import '../features/creator/presentation/course_form_screen.dart';
+import '../features/creator/presentation/create_screen.dart';
+import '../features/creator/presentation/lesson_editor_screen.dart';
+import '../features/creator/presentation/quiz_editor_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/learning/presentation/learning_screen.dart';
 import '../features/lessons/presentation/lesson_screen.dart';
+import '../features/moderation/presentation/blocked_creators_screen.dart';
+import '../features/moderation/presentation/report_screen.dart';
+import '../features/moderation/presentation/reports_screen.dart';
+import '../features/moderation/presentation/review_course_screen.dart';
+import '../features/moderation/presentation/review_queue_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/profile/presentation/nickname_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -95,7 +104,63 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
           courseLocation: state.matchedLocation.split('/lesson/').first,
         ),
       ),
+      GoRoute(
+        path: 'report',
+        parentNavigatorKey: rootKey,
+        builder: (_, state) => ReportScreen(
+          courseId: state.pathParameters['courseId']!,
+          courseLocation: state.matchedLocation.replaceFirst('/report', ''),
+        ),
+      ),
     ],
+  );
+
+  /// A page that needs IDs from the address.
+  GoRoute idPage(
+    String path,
+    Widget Function(Map<String, String> ids) screen, [
+    List<RouteBase> routes = const [],
+  ]) => GoRoute(
+    path: path,
+    parentNavigatorKey: rootKey,
+    builder: (_, state) => screen(state.pathParameters),
+    routes: routes,
+  );
+
+  GoRoute editorRoute() => idPage(
+    Routes.courseSegment,
+    (ids) => CourseEditorScreen(courseId: ids['courseId']!),
+    [
+      idPage('details', (ids) => CourseFormScreen(courseId: ids['courseId'])),
+      idPage(
+        'section/:sectionId/new-lesson',
+        (ids) => LessonEditorScreen.create(
+          courseId: ids['courseId']!,
+          sectionId: ids['sectionId']!,
+        ),
+      ),
+      idPage(
+        Routes.lessonSegment,
+        (ids) => LessonEditorScreen.edit(
+          courseId: ids['courseId']!,
+          lessonId: ids['lessonId']!,
+        ),
+        [
+          idPage(
+            'quiz',
+            (ids) => QuizEditorScreen(
+              courseId: ids['courseId']!,
+              lessonId: ids['lessonId']!,
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+
+  GoRoute reviewRoute(String list) => idPage(
+    Routes.courseSegment,
+    (ids) => ReviewCourseScreen(courseId: ids['courseId']!, listLocation: list),
   );
 
   StatefulShellBranch tab(
@@ -120,13 +185,21 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
       branches: [
         tab(Routes.home, const HomeScreen(), [courseRoute()]),
         tab(Routes.learning, const LearningScreen(), [courseRoute()]),
-        tab(Routes.create, const CreateScreen()),
+        tab(Routes.create, const CreateScreen(), [
+          page('new', const CourseFormScreen()),
+          editorRoute(),
+        ]),
         tab(Routes.profile, const ProfileScreen(), [
           logInRoute(),
           page(Routes.signUp, const EmailScreen(purpose: CodePurpose.signUp), [
             codeRoute(),
           ]),
           page('nickname', const NicknameScreen()),
+          page('blocked', const BlockedCreatorsScreen()),
+          page('review', const ReviewQueueScreen(), [
+            reviewRoute(Routes.reviewQueue),
+          ]),
+          page('reports', const ReportsScreen(), [reviewRoute(Routes.reports)]),
           page(Routes.legal, const LegalScreen()),
         ]),
       ],

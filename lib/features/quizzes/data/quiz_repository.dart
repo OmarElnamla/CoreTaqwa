@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
 import '../domain/quiz.dart';
 
@@ -15,6 +16,7 @@ abstract interface class QuizRepository {
   Future<Quiz?> fetchQuiz(String lessonId);
 
   /// Grades [answers], which map each question ID to the chosen choice ID.
+  /// Fails with [ValidationReason.quizChanged] if the quiz was edited.
   Future<QuizResult> submit({
     required String lessonId,
     required Map<String, String> answers,
@@ -46,12 +48,20 @@ class SupabaseQuizRepository implements QuizRepository {
     required String lessonId,
     required Map<String, String> answers,
   }) => guardSupabase(() async {
-    final row = await _client
-        .rpc<dynamic>(
-          'submit_quiz',
-          params: {'p_lesson_id': lessonId, 'p_answers': answers},
-        )
-        .single();
+    final Map<String, dynamic> row;
+    try {
+      row = await _client
+          .rpc<dynamic>(
+            'submit_quiz',
+            params: {'p_lesson_id': lessonId, 'p_answers': answers},
+          )
+          .single();
+    } on PostgrestException catch (error) {
+      // The app always answers every question it loaded, so the quiz itself
+      // must be different now.
+      if (error.code != '22023') rethrow;
+      throw const ValidationFailure(ValidationReason.quizChanged);
+    }
     return QuizResult(
       scorePercent: row['score_percent'] as int,
       isPassed: row['passed'] as bool,

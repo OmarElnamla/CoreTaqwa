@@ -1,0 +1,109 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/widgets/paged_list.dart';
+import '../../auth/domain/auth_status.dart';
+import '../../auth/presentation/auth_controller.dart';
+import '../../courses/presentation/course_providers.dart';
+import '../data/moderation_repository.dart';
+import '../domain/moderation.dart';
+
+/// Decides which screens to show. The server checks every admin action again.
+final isAdminProvider = FutureProvider<bool>((ref) async {
+  // Guests are never admins, so the server is not asked.
+  if (ref.watch(authControllerProvider) is! Registered) return false;
+  return ref.watch(moderationRepositoryProvider).isAdmin();
+});
+
+final creatorEmailProvider = FutureProvider.autoDispose.family<String?, String>(
+  (ref, creatorId) =>
+      ref.watch(moderationRepositoryProvider).fetchCreatorEmail(creatorId),
+);
+
+final blockedCreatorsProvider =
+    AsyncNotifierProvider.autoDispose<
+      BlockedCreators,
+      PagedList<BlockedCreator>
+    >(BlockedCreators.new);
+
+class BlockedCreators extends PagedNotifier<BlockedCreator> {
+  @override
+  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+
+  @override
+  Future<List<BlockedCreator>> fetchPage({
+    required int offset,
+    required int limit,
+  }) => ref
+      .read(moderationRepositoryProvider)
+      .fetchBlocked(offset: offset, limit: limit);
+
+  @override
+  String idOf(BlockedCreator item) => item.id;
+
+  Future<void> block(String creatorId) =>
+      _change((repository) => repository.block(creatorId));
+
+  Future<void> unblock(String creatorId) =>
+      _change((repository) => repository.unblock(creatorId));
+
+  Future<void> _change(
+    Future<void> Function(ModerationRepository repository) change,
+  ) async {
+    final link = ref.keepAlive();
+    try {
+      await change(ref.read(moderationRepositoryProvider));
+      if (!ref.mounted) return;
+      ref
+        ..invalidate(publishedCoursesProvider)
+        ..invalidate(startedCoursesProvider)
+        ..invalidateSelf();
+    } finally {
+      link.close();
+    }
+  }
+}
+
+final reviewQueueProvider =
+    AsyncNotifierProvider.autoDispose<ReviewQueue, PagedList<PendingCourse>>(
+      ReviewQueue.new,
+    );
+
+class ReviewQueue extends PagedNotifier<PendingCourse> {
+  @override
+  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+
+  @override
+  Future<List<PendingCourse>> fetchPage({
+    required int offset,
+    required int limit,
+  }) => ref
+      .read(moderationRepositoryProvider)
+      .fetchQueue(offset: offset, limit: limit);
+
+  @override
+  String idOf(PendingCourse item) => item.id;
+}
+
+final openReportsProvider =
+    AsyncNotifierProvider.autoDispose<OpenReports, PagedList<Report>>(
+      OpenReports.new,
+    );
+
+class OpenReports extends PagedNotifier<Report> {
+  @override
+  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+
+  @override
+  Future<List<Report>> fetchPage({required int offset, required int limit}) =>
+      ref
+          .read(moderationRepositoryProvider)
+          .fetchReports(offset: offset, limit: limit);
+
+  @override
+  String idOf(Report item) => item.id;
+
+  Future<void> dismiss(String id) async {
+    await ref.read(moderationRepositoryProvider).dismissReport(id);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+}

@@ -104,8 +104,26 @@ class QuizController extends AsyncNotifier<QuizState?> {
           failure: failure,
         ),
       );
+      if (failure case ValidationFailure(
+        reason: ValidationReason.quizChanged,
+      )) {
+        await _loadChangedQuiz(failure);
+      }
     } finally {
       link.close();
+    }
+  }
+
+  /// Shows the new questions, and why the answers are gone.
+  Future<void> _loadChangedQuiz(AppFailure reason) async {
+    try {
+      final quiz = await ref.read(quizRepositoryProvider).fetchQuiz(lessonId);
+      if (!ref.mounted) return;
+      state = AsyncData(
+        quiz == null ? null : QuizState(quiz: quiz, failure: reason),
+      );
+    } on AppFailure {
+      // The old questions stay. Submitting again tries again.
     }
   }
 

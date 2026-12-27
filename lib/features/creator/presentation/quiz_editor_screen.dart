@@ -1,0 +1,345 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/routes.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/dialogs.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../domain/managed_course.dart';
+import 'course_status_view.dart';
+import 'creator_providers.dart';
+
+/// The questions of one lesson, saved all together.
+class QuizEditorScreen extends StatelessWidget {
+  const QuizEditorScreen({
+    required this.courseId,
+    required this.lessonId,
+    super.key,
+  });
+
+  final String courseId;
+  final String lessonId;
+
+  @override
+  Widget build(BuildContext context) => EditableCourseLoader(
+    courseId: courseId,
+    title: AppLocalizations.of(context).quizTitle,
+    builder: (course) => switch (course.lesson(lessonId)) {
+      final lesson? => _QuizForm(course: course, lesson: lesson),
+      null => null,
+    },
+  );
+}
+
+/// The text fields of one question.
+class _QuestionFields {
+  _QuestionFields(QuestionDraft draft)
+    : isTrueFalse = draft.isTrueFalse,
+      prompt = TextEditingController(text: draft.prompt),
+      choices = [
+        if (!draft.isTrueFalse)
+          for (final choice in draft.choices)
+            TextEditingController(text: choice),
+      ],
+      correct = draft.correct;
+
+  final bool isTrueFalse;
+  final TextEditingController prompt;
+  final List<TextEditingController> choices;
+  int? correct;
+
+  QuestionDraft get draft => QuestionDraft(
+    isTrueFalse: isTrueFalse,
+    prompt: prompt.text,
+    choices: [for (final choice in choices) choice.text],
+    correct: correct,
+  );
+
+  void removeChoice(int index) {
+    choices.removeAt(index).dispose();
+    correct = switch (correct) {
+      null => null,
+      final value when value == index => null,
+      final value when value > index => value - 1,
+      final value => value,
+    };
+  }
+
+  void dispose() {
+    prompt.dispose();
+    for (final choice in choices) {
+      choice.dispose();
+    }
+  }
+}
+
+class _QuizForm extends ConsumerStatefulWidget {
+  const _QuizForm({required this.course, required this.lesson});
+
+  final ManagedCourse course;
+  final ManagedLesson lesson;
+
+  @override
+  ConsumerState<_QuizForm> createState() => _QuizFormState();
+}
+
+class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
+  late final _questions = [
+    for (final question in widget.lesson.quiz) _QuestionFields(question),
+  ];
+  var _isDirty = false;
+
+  /// Problems are shown only after the first try to save.
+  var _showProblems = false;
+
+  @override
+  void dispose() {
+    for (final question in _questions) {
+      question.dispose();
+    }
+    super.dispose();
+  }
+
+  void _change([VoidCallback? change]) => setState(() {
+    change?.call();
+    _isDirty = true;
+  });
+
+  void _add({required bool isTrueFalse}) => _change(
+    () => _questions.add(
+      _QuestionFields(QuestionDraft(isTrueFalse: isTrueFalse)),
+    ),
+  );
+
+  void _remove(_QuestionFields question) {
+    _change(() => _questions.remove(question));
+    // Its text fields are still on screen until the next frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => question.dispose());
+  }
+
+  void _move(int from, int to) =>
+      _change(() => _questions.insert(to, _questions.removeAt(from)));
+
+  Future<void> _save() async {
+    final drafts = [for (final question in _questions) question.draft];
+    if (drafts.any((draft) => draft.problem != null)) {
+      setState(() => _showProblems = true);
+      return;
+    }
+    final saved = await submit(
+      () => ref
+          .read(managedCourseProvider(widget.course.id).notifier)
+          .run((repository) => repository.saveQuiz(widget.lesson.id, drafts)),
+    );
+    if (saved && mounted) {
+      context.go(Routes.editLesson(widget.course.id, widget.lesson.id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final canAdd = !busy && _questions.length < QuestionDraft.maxQuestions;
+    final hasProblems =
+        _showProblems &&
+        _questions.any((question) => question.draft.problem != null);
+    return UnsavedGuard(
+      isDirty: _isDirty,
+      child: FormPage(
+        title: l10n.quizTitle,
+        children: [
+          Text(
+            _questions.isEmpty ? l10n.creatorQuizEmpty : l10n.creatorQuizIntro,
+          ),
+          for (final (index, question) in _questions.indexed)
+            _QuestionEditor(
+              key: ObjectKey(question),
+              question: question,
+              number: index + 1,
+              total: _questions.length,
+              isArabic: widget.course.isArabic,
+              showProblem: _showProblems,
+              onChanged: _change,
+              onDelete: () => _remove(question),
+              onMoveUp: index == 0 ? null : () => _move(index, index - 1),
+              onMoveDown: index == _questions.length - 1
+                  ? null
+                  : () => _move(index, index + 1),
+            ),
+          OutlinedButton.icon(
+            onPressed: canAdd ? () => _add(isTrueFalse: false) : null,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.creatorAddMultipleChoice),
+          ),
+          OutlinedButton.icon(
+            onPressed: canAdd ? () => _add(isTrueFalse: true) : null,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.creatorAddTrueFalse),
+          ),
+          if (hasProblems)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.creatorQuizIncomplete,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          if (failure case final failure?) FailureText(failure),
+          BusyButton(label: l10n.commonSave, busy: busy, onPressed: _save),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuestionEditor extends StatelessWidget {
+  const _QuestionEditor({
+    required this.question,
+    required this.number,
+    required this.total,
+    required this.isArabic,
+    required this.showProblem,
+    required this.onChanged,
+    required this.onDelete,
+    required this.onMoveUp,
+    required this.onMoveDown,
+    super.key,
+  });
+
+  final _QuestionFields question;
+  final int number;
+  final int total;
+
+  /// The language of the course.
+  final bool isArabic;
+  final bool showProblem;
+  final void Function([VoidCallback? change]) onChanged;
+  final VoidCallback onDelete;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final direction = isArabic ? TextDirection.rtl : TextDirection.ltr;
+    // Learners see these two in the language of the course.
+    final courseL10n = lookupAppLocalizations(Locale(isArabic ? 'ar' : 'en'));
+    final choices = question.choices;
+    final problem = showProblem ? question.draft.problem : null;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Spacing.sm,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(l10n.quizQuestionNumber(number, total))),
+                IconButton(
+                  onPressed: onMoveUp,
+                  tooltip: l10n.creatorMoveUp,
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+                IconButton(
+                  onPressed: onMoveDown,
+                  tooltip: l10n.creatorMoveDown,
+                  icon: const Icon(Icons.arrow_downward),
+                ),
+                IconButton(
+                  onPressed: onDelete,
+                  tooltip: l10n.commonDelete,
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ],
+            ),
+            TextField(
+              controller: question.prompt,
+              textDirection: direction,
+              maxLength: QuestionDraft.maxPrompt,
+              minLines: 1,
+              maxLines: 4,
+              decoration: InputDecoration(labelText: l10n.creatorQuestion),
+              onChanged: (_) => onChanged(),
+            ),
+            Text(l10n.creatorChooseCorrect),
+            RadioGroup<int>(
+              groupValue: question.correct,
+              onChanged: (value) => onChanged(() => question.correct = value),
+              child: Column(
+                spacing: Spacing.sm,
+                children: question.isTrueFalse
+                    ? [
+                        for (final (index, label) in [
+                          courseL10n.quizTrue,
+                          courseL10n.quizFalse,
+                        ].indexed)
+                          RadioListTile<int>(
+                            value: index,
+                            title: Text(label),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                      ]
+                    : [
+                        for (final (index, choice) in choices.indexed)
+                          Row(
+                            key: ObjectKey(choice),
+                            children: [
+                              Semantics(
+                                label: l10n.creatorCorrectChoice(index + 1),
+                                child: Radio<int>(value: index),
+                              ),
+                              Expanded(
+                                child: TextField(
+                                  controller: choice,
+                                  textDirection: direction,
+                                  maxLength: QuestionDraft.maxChoice,
+                                  decoration: InputDecoration(
+                                    labelText: l10n.creatorChoice(index + 1),
+                                    // Six counters would only be noise.
+                                    counterText: '',
+                                  ),
+                                  onChanged: (_) => onChanged(),
+                                ),
+                              ),
+                              if (choices.length > QuestionDraft.minChoices)
+                                IconButton(
+                                  onPressed: () => onChanged(
+                                    () => question.removeChoice(index),
+                                  ),
+                                  tooltip: l10n.creatorRemoveChoice(index + 1),
+                                  icon: const Icon(Icons.close),
+                                ),
+                            ],
+                          ),
+                      ],
+              ),
+            ),
+            if (!question.isTrueFalse &&
+                choices.length < QuestionDraft.maxChoices)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () =>
+                      onChanged(() => choices.add(TextEditingController())),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.creatorAddChoice),
+                ),
+              ),
+            if (problem != null)
+              Text(switch (problem) {
+                QuestionProblem.noPrompt => l10n.creatorQuestionNoPrompt,
+                QuestionProblem.emptyChoice => l10n.creatorQuestionEmptyChoice,
+                QuestionProblem.noCorrectAnswer =>
+                  l10n.creatorQuestionNoCorrect,
+              }, style: TextStyle(color: colors.error)),
+          ],
+        ),
+      ),
+    );
+  }
+}

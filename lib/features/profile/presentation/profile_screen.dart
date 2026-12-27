@@ -12,6 +12,7 @@ import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../auth/presentation/auth_dialogs.dart';
 import '../../auth/presentation/auth_fields.dart';
+import '../../moderation/presentation/moderation_providers.dart';
 import '../../settings/presentation/settings_controls.dart';
 import 'nickname_controller.dart';
 
@@ -60,6 +61,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         Text(l10n.settingsTheme, style: titleStyle),
         const ThemeSelector(),
         const Divider(),
+        // The server refuses everyone else, even if they open these screens.
+        if (ref.watch(isAdminProvider).value ?? false) ...[
+          ListTile(
+            leading: const Icon(Icons.rate_review_outlined),
+            title: Text(l10n.reviewQueue),
+            onTap: () => context.go(Routes.reviewQueue),
+          ),
+          ListTile(
+            leading: const Icon(Icons.flag_outlined),
+            title: Text(l10n.reportsTitle),
+            onTap: () => context.go(Routes.reports),
+          ),
+        ],
+        ListTile(
+          leading: const Icon(Icons.person_off_outlined),
+          title: Text(l10n.blockedTitle),
+          onTap: () => context.go(Routes.blocked),
+        ),
         ListTile(
           leading: const Icon(Icons.privacy_tip_outlined),
           title: Text(l10n.legalTitle),

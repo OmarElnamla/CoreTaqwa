@@ -4,8 +4,10 @@ import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
+import 'package:coretaqwa/features/creator/data/creator_repository.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
+import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/l10n/generated/app_localizations.dart';
@@ -29,6 +31,8 @@ class TestApp {
   final progress = FakeProgressRepository();
   late final courses = FakeCourseRepository(progress);
   late final quizzes = FakeQuizRepository(progress);
+  final creator = FakeCreatorRepository();
+  late final moderation = FakeModerationRepository(creator, courses);
   final player = FakePlayer();
 
   AppLocalizations get l10n => lookupAppLocalizations(language.locale);
@@ -49,6 +53,8 @@ class TestApp {
           courseRepositoryProvider.overrideWithValue(courses),
           progressRepositoryProvider.overrideWithValue(progress),
           quizRepositoryProvider.overrideWithValue(quizzes),
+          creatorRepositoryProvider.overrideWithValue(creator),
+          moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
         ],
         retry: (_, _) => null,

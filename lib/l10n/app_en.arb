@@ -25,7 +25,7 @@
   "onboardingHaveAccount": "I already have an account",
   "legalTitle": "Privacy and terms",
   "legalDraftNotice": "This is a test version of the app. The full privacy policy and terms will be published before launch.",
-  "legalStored": "What is stored now: a random user ID, which parts of each lesson you watched, your quiz scores and, if you create an account, your email, an encrypted form of your password and your nickname.",
+  "legalStored": "What is stored now: a random user ID, which parts of each lesson you watched, your quiz scores, the reports you send and the creators you block. If you create an account: also your email, an encrypted form of your password, your nickname and the courses you make.",
   "legalYouTube": "Lessons use YouTube videos, so the YouTube Terms of Service also apply.",
   "welcomeTitle": "Welcome back",
   "welcomeBody": "Log in to continue with your account, or continue as a guest.",
@@ -137,7 +137,6 @@
   "quizRetry": "Take the quiz again",
   "createGuestTitle": "Create your own courses",
   "createGuestBody": "You need an account to create courses. Your progress as a guest stays with you.",
-  "createPlaceholder": "Course creation is coming soon.",
   "authCreateAccount": "Create account",
   "authLogIn": "Log in",
   "authLogOut": "Log out",
@@ -201,5 +200,179 @@
   "nicknameSaved": "Nickname saved.",
   "nicknameTaken": "This nickname is already taken.",
   "nicknameReserved": "This nickname can't be used.",
-  "nicknameInvalid": "Use 3 to 20 letters, digits or _, without spaces."
+  "nicknameInvalid": "Use 3 to 20 letters, digits or _, without spaces.",
+  "commonDelete": "Delete",
+  "commonRequired": "This is required.",
+  "unsavedTitle": "Leave without saving?",
+  "unsavedBody": "Your changes will be lost.",
+  "unsavedDiscard": "Discard changes",
+  "quizTrue": "True",
+  "quizFalse": "False",
+  "quizChanged": "This quiz was changed. Please answer the new questions.",
+  "creatorMyCourses": "My courses",
+  "creatorNewCourse": "New course",
+  "creatorEmpty": "Create your first course.",
+  "creatorNeedsNickname": "Choose a nickname first. Learners see it on your courses.",
+  "creatorEditCourse": "Edit course",
+  "creatorDetails": "Course details",
+  "creatorEditDetails": "Edit details",
+  "creatorCourseLanguage": "Course language",
+  "creatorTitle": "Title",
+  "creatorTitleTooShort": "Use at least 3 characters.",
+  "creatorDescription": "Description",
+  "creatorAddSection": "Add section",
+  "creatorAddLesson": "Add lesson",
+  "creatorSectionEmpty": "No lessons yet.",
+  "creatorOptionsFor": "Options for {name}",
+  "@creatorOptionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorRename": "Rename",
+  "creatorMoveUp": "Move up",
+  "creatorMoveDown": "Move down",
+  "creatorDeleteSectionTitle": "Delete this section?",
+  "creatorDeleteSectionBody": "Its lessons and quizzes, and the progress learners made in them, will be deleted too.",
+  "creatorDeleteLessonTitle": "Delete this lesson?",
+  "creatorDeleteLessonBody": "Its quiz, and the progress learners made in it, will be deleted too.",
+  "creatorDeleteCourse": "Delete course",
+  "creatorDeleteCourseTitle": "Delete this course?",
+  "creatorDeleteCourseBody": "All its lessons and quizzes, and the progress learners made, will be deleted. This can't be undone.",
+  "creatorQuestionCount": "{count, plural, =0{No quiz} =1{Quiz: 1 question} other{Quiz: {count} questions}}",
+  "@creatorQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusDraft": "Draft",
+  "statusPending": "Waiting for review",
+  "statusPublished": "Published",
+  "statusRejected": "Not approved",
+  "creatorRejectionReason": "Reason: {reason}",
+  "@creatorRejectionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorSubmit": "Submit for review",
+  "creatorWithdraw": "Withdraw",
+  "creatorPendingBody": "An admin is reviewing this course, so it can't be changed. Withdraw it to edit it.",
+  "creatorPublishedBody": "Learners can see this course.",
+  "creatorReopen": "Take back to edit",
+  "creatorReopenTitle": "Take the course back?",
+  "creatorReopenBody": "Learners won't see it until you submit it and an admin approves it again. Their progress is kept.",
+  "creatorLocked": "This course can't be changed now.",
+  "creatorNotSubmitted": "The course is not ready yet:",
+  "creatorNoSections": "Add at least one section.",
+  "creatorEmptySection": "Every section needs a lesson.",
+  "creatorMissingAnswer": "Every question needs a correct answer.",
+  "creatorLink": "YouTube link",
+  "creatorLinkHelp": "For example: https://youtu.be/...",
+  "creatorLinkInvalid": "This is not a link to a YouTube video.",
+  "creatorPassMark": "Pass mark (%)",
+  "creatorPassMarkHelp": "Used when the lesson has a quiz.",
+  "creatorPassMarkInvalid": "Enter a number from 1 to 100.",
+  "creatorEditQuiz": "Edit quiz",
+  "creatorQuizLater": "You can add a quiz after saving the lesson.",
+  "creatorQuizEmpty": "This lesson has no quiz. Add a question to make one.",
+  "creatorQuizIntro": "Learners never see which choice is correct.",
+  "creatorAddMultipleChoice": "Add multiple choice",
+  "creatorAddTrueFalse": "Add true or false",
+  "creatorQuestion": "Question",
+  "creatorChooseCorrect": "Mark the correct answer.",
+  "creatorChoice": "Choice {number}",
+  "@creatorChoice": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorCorrectChoice": "Choice {number} is correct",
+  "@creatorCorrectChoice": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorRemoveChoice": "Remove choice {number}",
+  "@creatorRemoveChoice": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorAddChoice": "Add choice",
+  "creatorQuizIncomplete": "Some questions are not finished.",
+  "creatorQuestionNoPrompt": "Write the question.",
+  "creatorQuestionEmptyChoice": "Fill in or remove empty choices.",
+  "creatorQuestionNoCorrect": "No answer is marked as correct yet.",
+  "courseOptions": "Course options",
+  "reportCourse": "Report course",
+  "reportIntro": "What is wrong with this course? Its creator will not know who reported it.",
+  "reportInappropriate": "Harmful or inappropriate",
+  "reportCopyright": "Uses content without permission",
+  "reportMisleading": "Wrong or misleading",
+  "reportSpam": "Spam or advertising",
+  "reportOther": "Something else",
+  "reportDetails": "Details (optional)",
+  "reportSend": "Send report",
+  "reportSent": "Thank you. We will look at your report.",
+  "reportAlready": "You have already reported this course. We will look at it.",
+  "blockConfirm": "Block creator",
+  "blockTitle": "Block {nickname}?",
+  "@blockTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBody": "You will no longer see their courses. You can undo this in your profile.",
+  "blockDone": "{nickname} is blocked.",
+  "@blockDone": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "blockUndo": "Unblock",
+  "blockUndone": "{nickname} is no longer blocked.",
+  "@blockUndone": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedTitle": "Blocked creators",
+  "blockedEmpty": "You haven't blocked anyone.",
+  "reviewQueue": "Review queue",
+  "reviewQueueEmpty": "Nothing to review.",
+  "reviewTitle": "Review course",
+  "reviewApprove": "Approve",
+  "reviewReject": "Reject",
+  "reviewRemove": "Remove course",
+  "reviewReason": "Reason for the creator",
+  "reviewApproved": "The course is published.",
+  "reviewRejected": "The course was rejected.",
+  "reviewRemoved": "The course was removed.",
+  "reviewChanged": "This course changed since you opened it. Please look at it again.",
+  "reviewNotWaiting": "This course is not waiting for a decision.",
+  "reviewCorrectChoice": "Correct answer",
+  "reviewEmailRetry": "The email couldn't load. Try again",
+  "reportsTitle": "Reports",
+  "reportsEmpty": "No open reports.",
+  "reportOpenCourse": "Open course",
+  "reportDismiss": "Dismiss"
 }

@@ -31,6 +31,26 @@ abstract final class Routes {
   static const courseSegment = 'course/:courseId';
   static const lessonSegment = 'lesson/:lessonId';
 
+  static const newCourse = '$create/new';
+  static const reviewQueue = '$profile/review';
+  static const reports = '$profile/reports';
+  static const blocked = '$profile/blocked';
+
+  static String editCourse(String courseId) => '$create/course/$courseId';
+  static String courseDetails(String courseId) =>
+      '${editCourse(courseId)}/details';
+  static String newLesson(String courseId, String sectionId) =>
+      '${editCourse(courseId)}/section/$sectionId/new-lesson';
+  static String editLesson(String courseId, String lessonId) =>
+      '${editCourse(courseId)}/lesson/$lessonId';
+  static String editQuiz(String courseId, String lessonId) =>
+      '${editLesson(courseId, lessonId)}/quiz';
+
+  /// [list] is [reviewQueue] or [reports], so Back returns to the same list.
+  static String review(String list, String courseId) =>
+      '$list/course/$courseId';
+
+  static String report(String courseLocation) => '$courseLocation/report';
   static String course(String tab, String courseId) => '$tab/course/$courseId';
   static String lesson(String courseLocation, String lessonId) =>
       '$courseLocation/lesson/$lessonId';
@@ -53,7 +73,13 @@ String? redirectFor({
     case PasswordPending():
       return path == Routes.setPassword ? null : Routes.setPassword;
     case Guest():
-      if (path == Routes.nickname) return Routes.profile;
+      if (path == Routes.nickname ||
+          under(Routes.reviewQueue) ||
+          under(Routes.reports)) {
+        return Routes.profile;
+      }
+      // The tab itself explains why an account is needed.
+      if (path.startsWith('${Routes.create}/')) return Routes.create;
       final entering =
           under(Routes.splash) ||
           under(Routes.onboarding) ||

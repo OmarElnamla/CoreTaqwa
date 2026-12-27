@@ -1,0 +1,94 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/widgets/paged_list.dart';
+import '../../auth/presentation/auth_controller.dart';
+import '../../courses/presentation/course_providers.dart';
+import '../data/creator_repository.dart';
+import '../domain/managed_course.dart';
+
+final ownCoursesProvider =
+    AsyncNotifierProvider.autoDispose<OwnCourses, PagedList<OwnCourse>>(
+      OwnCourses.new,
+    );
+
+/// The list in the Create tab.
+class OwnCourses extends PagedNotifier<OwnCourse> {
+  @override
+  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+
+  @override
+  Future<List<OwnCourse>> fetchPage({
+    required int offset,
+    required int limit,
+  }) => ref
+      .read(creatorRepositoryProvider)
+      .fetchOwn(ref.read(currentUserIdProvider)!, offset: offset, limit: limit);
+
+  @override
+  String idOf(OwnCourse item) => item.id;
+
+  /// Returns the ID of the new course.
+  Future<String> create(CourseDetails details) async {
+    final id = await ref.read(creatorRepositoryProvider).createCourse(details);
+    if (ref.mounted) ref.invalidateSelf();
+    return id;
+  }
+}
+
+/// One course for its creator or an admin. Null when it is not available.
+final managedCourseProvider = AsyncNotifierProvider.autoDispose
+    .family<ManagedCourseController, ManagedCourse?, String>(
+      ManagedCourseController.new,
+    );
+
+/// Loads a course for editing and runs every change to it.
+class ManagedCourseController extends AsyncNotifier<ManagedCourse?> {
+  ManagedCourseController(this.courseId);
+
+  final String courseId;
+
+  CreatorRepository get _repository => ref.read(creatorRepositoryProvider);
+
+  @override
+  Future<ManagedCourse?> build() async {
+    if (ref.watch(currentUserIdProvider) == null) return null;
+    return ref.watch(creatorRepositoryProvider).fetchCourse(courseId);
+  }
+
+  /// Runs [change], then loads the course again to show what was saved.
+  Future<void> run(
+    Future<void> Function(CreatorRepository repository) change,
+  ) async {
+    // Leaving the screen must not interrupt the reload.
+    final link = ref.keepAlive();
+    try {
+      await change(_repository);
+      if (!ref.mounted) return;
+      ref.invalidate(ownCoursesProvider);
+      final course = await _repository.fetchCourse(courseId);
+      if (ref.mounted) state = AsyncData(course);
+    } finally {
+      link.close();
+    }
+  }
+
+  /// Returns what is missing. Empty means the course was submitted.
+  Future<List<CourseProblem>> submit() async {
+    var problems = const <CourseProblem>[];
+    await run(
+      (repository) async => problems = await repository.submit(courseId),
+    );
+    return problems;
+  }
+
+  Future<void> returnToDraft() async {
+    await run((repository) => repository.returnToDraft(courseId));
+    // A published course has just left Home.
+    if (ref.mounted) ref.invalidate(publishedCoursesProvider);
+  }
+
+  Future<void> delete() async {
+    await _repository.deleteCourse(courseId);
+    if (ref.mounted) ref.invalidate(ownCoursesProvider);
+  }
+}

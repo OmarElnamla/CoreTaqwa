@@ -1,0 +1,216 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/errors/app_failure.dart';
+import '../../../core/errors/supabase_guard.dart';
+import '../domain/moderation.dart';
+
+final moderationRepositoryProvider = Provider<ModerationRepository>(
+  (ref) => SupabaseModerationRepository(),
+);
+
+/// Every method throws an [AppFailure] when it fails.
+abstract interface class ModerationRepository {
+  // For every learner.
+
+  Future<void> report(String courseId, ReportReason reason, String details);
+  Future<void> block(String creatorId);
+  Future<void> unblock(String creatorId);
+  Future<List<BlockedCreator>> fetchBlocked({
+    required int offset,
+    required int limit,
+  });
+
+  // For admins. The server refuses everyone else.
+
+  /// Only decides which screens to show.
+  Future<bool> isAdmin();
+
+  /// Oldest submission first.
+  Future<List<PendingCourse>> fetchQueue({
+    required int offset,
+    required int limit,
+  });
+
+  /// Open reports, with those of one course together.
+  Future<List<Report>> fetchReports({required int offset, required int limit});
+
+  /// [submittedAt] is the submission the admin looked at. Fails with
+  /// [ValidationReason.courseChanged] if it is no longer the current one.
+  Future<void> approve(String courseId, {required String submittedAt});
+  Future<void> reject(
+    String courseId, {
+    required String submittedAt,
+    required String reason,
+  });
+
+  /// Takes down a published course and closes its open reports.
+  Future<void> remove(String courseId, String reason);
+  Future<void> dismissReport(String id);
+  Future<String?> fetchCreatorEmail(String creatorId);
+}
+
+class SupabaseModerationRepository implements ModerationRepository {
+  SupabaseClient get _client => Supabase.instance.client;
+
+  @override
+  Future<void> report(String courseId, ReportReason reason, String details) =>
+      guardSupabase(() async {
+        try {
+          await _client.from('reports').insert({
+            'course_id': courseId,
+            'reason': reason.name,
+            'details': details.trim(),
+          });
+        } on PostgrestException catch (error) {
+          if (error.code != '23505') rethrow;
+          throw const ValidationFailure(ValidationReason.alreadyReported);
+        }
+      });
+
+  @override
+  Future<void> block(String creatorId) => guardSupabase(() async {
+    try {
+      await _client.from('blocked_creators').insert({'creator_id': creatorId});
+    } on PostgrestException catch (error) {
+      // Already blocked is what the user wanted.
+      if (error.code != '23505') rethrow;
+    }
+  });
+
+  @override
+  Future<void> unblock(String creatorId) => guardSupabase(
+    // RLS limits this to the user's own blocks.
+    () => _client.from('blocked_creators').delete().eq('creator_id', creatorId),
+  );
+
+  @override
+  Future<List<BlockedCreator>> fetchBlocked({
+    required int offset,
+    required int limit,
+  }) => guardSupabase(() async {
+    final rows = await _client
+        .from('blocked_creators')
+        // Two columns point to profiles, so the right one is named.
+        .select(
+          'creator_id, '
+          'creator:profiles!blocked_creators_creator_id_fkey(nickname)',
+        )
+        .order('created_at', ascending: false)
+        .order('creator_id', ascending: true)
+        .range(offset, offset + limit - 1);
+    return [
+      for (final row in rows)
+        BlockedCreator(
+          id: row['creator_id'] as String,
+          nickname: _nickname(row['creator']),
+        ),
+    ];
+  });
+
+  @override
+  Future<bool> isAdmin() =>
+      guardSupabase(() => _client.rpc<bool>('am_i_admin'));
+
+  @override
+  Future<List<PendingCourse>> fetchQueue({
+    required int offset,
+    required int limit,
+  }) => guardSupabase(() async {
+    final rows = await _client
+        .from('courses')
+        .select('id, title, language, creator:profiles(nickname)')
+        .eq('status', 'pending_review')
+        .order('submitted_at', ascending: true)
+        .order('id', ascending: true)
+        .range(offset, offset + limit - 1);
+    return [
+      for (final row in rows)
+        PendingCourse(
+          id: row['id'] as String,
+          title: row['title'] as String,
+          isArabic: row['language'] == 'ar',
+          creatorNickname: _nickname(row['creator']),
+        ),
+    ];
+  });
+
+  @override
+  Future<List<Report>> fetchReports({
+    required int offset,
+    required int limit,
+  }) => guardSupabase(() async {
+    final rows = await _client
+        .from('reports')
+        .select(
+          'id, course_id, reason, details, course:courses(title, language)',
+        )
+        .eq('status', 'open')
+        .order('course_id', ascending: true)
+        .order('created_at', ascending: true)
+        .range(offset, offset + limit - 1);
+    return [
+      for (final row in rows)
+        Report(
+          id: row['id'] as String,
+          courseId: row['course_id'] as String,
+          courseTitle:
+              (row['course'] as Map<String, dynamic>)['title'] as String,
+          isArabic: (row['course'] as Map<String, dynamic>)['language'] == 'ar',
+          reason: ReportReason.fromCode(row['reason'] as String),
+          details: row['details'] as String,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> approve(String courseId, {required String submittedAt}) =>
+      _decide('review_course', {
+        'p_course_id': courseId,
+        'p_approve': true,
+        'p_reason': null,
+        'p_submitted_at': submittedAt,
+      });
+
+  @override
+  Future<void> reject(
+    String courseId, {
+    required String submittedAt,
+    required String reason,
+  }) => _decide('review_course', {
+    'p_course_id': courseId,
+    'p_approve': false,
+    'p_reason': reason,
+    'p_submitted_at': submittedAt,
+  });
+
+  @override
+  Future<void> remove(String courseId, String reason) =>
+      _decide('remove_course', {'p_course_id': courseId, 'p_reason': reason});
+
+  @override
+  Future<void> dismissReport(String id) => guardSupabase(
+    () => _client.rpc<void>('dismiss_report', params: {'p_report_id': id}),
+  );
+
+  @override
+  Future<String?> fetchCreatorEmail(String creatorId) => guardSupabase(
+    () => _client.rpc<String?>(
+      'get_creator_email',
+      params: {'p_user_id': creatorId},
+    ),
+  );
+
+  Future<void> _decide(String function, Map<String, dynamic> params) =>
+      guardSupabase(() async {
+        try {
+          await _client.rpc<void>(function, params: params);
+        } on PostgrestException catch (error) {
+          if (error.code != 'CT001') rethrow;
+          throw const ValidationFailure(ValidationReason.courseChanged);
+        }
+      });
+
+  static String _nickname(Object? creator) =>
+      (creator as Map<String, dynamic>?)?['nickname'] as String? ?? '';
+}

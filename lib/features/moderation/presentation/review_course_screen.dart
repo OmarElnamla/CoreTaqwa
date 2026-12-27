@@ -1,0 +1,353 @@
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_failure.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/dialogs.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/state_views.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../courses/presentation/course_providers.dart';
+import '../../creator/domain/managed_course.dart';
+import '../../creator/presentation/creator_providers.dart';
+import '../../lessons/presentation/lesson_player.dart';
+import '../data/moderation_repository.dart';
+import '../domain/moderation.dart';
+import 'moderation_providers.dart';
+
+/// Everything an admin needs to decide about one course.
+class ReviewCourseScreen extends ConsumerWidget {
+  const ReviewCourseScreen({
+    required this.courseId,
+    required this.listLocation,
+    super.key,
+  });
+
+  final String courseId;
+
+  /// The queue or the reports, whichever the course was opened from.
+  final String listLocation;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final value = ref.watch(managedCourseProvider(courseId));
+    if (value.value case final course?) {
+      return _Review(course: course, listLocation: listLocation);
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.reviewTitle)),
+      body: value.hasValue
+          ? MessageView(
+              icon: Icons.visibility_off_outlined,
+              message: l10n.courseUnavailable,
+            )
+          : value.hasError && !value.isLoading
+          ? ErrorView(
+              error: value.error!,
+              onRetry: () => ref.invalidate(managedCourseProvider(courseId)),
+            )
+          : const Center(child: CircularProgressIndicator()),
+    );
+  }
+}
+
+class _Review extends ConsumerStatefulWidget {
+  const _Review({required this.course, required this.listLocation});
+
+  final ManagedCourse course;
+  final String listLocation;
+
+  @override
+  ConsumerState<_Review> createState() => _ReviewState();
+}
+
+class _ReviewState extends ConsumerState<_Review> with SubmitState {
+  /// One lesson is open at a time, so only one video player exists.
+  String? _openLessonId;
+
+  ManagedCourse get _course => widget.course;
+
+  Future<void> _decide(
+    Future<void> Function(ModerationRepository repository) decision,
+    String message,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final done = await submit(
+      () => decision(ref.read(moderationRepositoryProvider)),
+    );
+    if (!mounted) return;
+    if (done) {
+      ref
+        ..invalidate(reviewQueueProvider)
+        ..invalidate(openReportsProvider)
+        ..invalidate(publishedCoursesProvider);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+      context.go(widget.listLocation);
+    } else if (failure case ValidationFailure(
+      reason: ValidationReason.courseChanged,
+    )) {
+      // Show the new version, with the explanation above the buttons.
+      ref
+        ..invalidate(managedCourseProvider(_course.id))
+        ..invalidate(reviewQueueProvider);
+    }
+  }
+
+  Future<void> _approve() => _decide(
+    (repository) =>
+        repository.approve(_course.id, submittedAt: _course.submittedAt!),
+    AppLocalizations.of(context).reviewApproved,
+  );
+
+  Future<void> _rejectOrRemove() async {
+    final l10n = AppLocalizations.of(context);
+    final isPublished = _course.status == CourseStatus.published;
+    final reason = await showTextPrompt(
+      context,
+      title: isPublished ? l10n.reviewRemove : l10n.reviewReject,
+      label: l10n.reviewReason,
+      confirm: isPublished ? l10n.reviewRemove : l10n.reviewReject,
+      maxLength: maxDecisionReason,
+      maxLines: 6,
+    );
+    if (reason == null || !mounted) return;
+    await _decide(
+      (repository) => isPublished
+          ? repository.remove(_course.id, reason)
+          : repository.reject(
+              _course.id,
+              submittedAt: _course.submittedAt!,
+              reason: reason,
+            ),
+      isPublished ? l10n.reviewRemoved : l10n.reviewRejected,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isArabic = _course.isArabic;
+    final email = ref.watch(creatorEmailProvider(_course.creatorId));
+    return FormPage(
+      title: l10n.reviewTitle,
+      children: [
+        CourseText(
+          _course.details.title,
+          isArabic: isArabic,
+          style: theme.textTheme.headlineSmall,
+        ),
+        Text(l10n.courseBy(_course.creatorNickname)),
+        switch (email) {
+          AsyncData(:final value) => Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SelectableText(
+              value ?? '',
+              textDirection: TextDirection.ltr,
+            ),
+          ),
+          AsyncError(isLoading: false) => Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () =>
+                  ref.invalidate(creatorEmailProvider(_course.creatorId)),
+              child: Text(l10n.reviewEmailRetry),
+            ),
+          ),
+          _ => LinearProgressIndicator(semanticsLabel: l10n.commonLoading),
+        },
+        if (_course.details.description.isNotEmpty)
+          CourseText(_course.details.description, isArabic: isArabic),
+        for (final section in _course.sections) ...[
+          CourseText(
+            section.title,
+            isArabic: isArabic,
+            style: theme.textTheme.titleMedium,
+          ),
+          for (final lesson in section.lessons)
+            _LessonReview(
+              lesson: lesson,
+              isArabic: isArabic,
+              isOpen: lesson.id == _openLessonId,
+              onTap: () => setState(
+                () => _openLessonId = lesson.id == _openLessonId
+                    ? null
+                    : lesson.id,
+              ),
+            ),
+        ],
+        if (failure case final failure?) FailureText(failure),
+        ...switch (_course.status) {
+          CourseStatus.pendingReview => [
+            BusyButton(
+              label: l10n.reviewApprove,
+              busy: busy,
+              onPressed: _approve,
+            ),
+            OutlinedButton(
+              onPressed: busy ? null : _rejectOrRemove,
+              child: Text(l10n.reviewReject),
+            ),
+          ],
+          CourseStatus.published => [
+            BusyButton(
+              label: l10n.reviewRemove,
+              busy: busy,
+              onPressed: _rejectOrRemove,
+            ),
+          ],
+          CourseStatus.draft ||
+          CourseStatus.rejected => [Text(l10n.reviewNotWaiting)],
+        },
+      ],
+    );
+  }
+}
+
+class _LessonReview extends ConsumerWidget {
+  const _LessonReview({
+    required this.lesson,
+    required this.isArabic,
+    required this.isOpen,
+    required this.onTap,
+  });
+
+  final ManagedLesson lesson;
+  final bool isArabic;
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            expanded: isOpen,
+            child: ListTile(
+              title: CourseText(lesson.details.title, isArabic: isArabic),
+              subtitle: Text(l10n.creatorQuestionCount(lesson.quiz.length)),
+              trailing: Icon(isOpen ? Icons.expand_less : Icons.expand_more),
+              onTap: onTap,
+            ),
+          ),
+          if (isOpen) ...[
+            LayoutBuilder(
+              builder: (context, constraints) => SizedBox(
+                // YouTube requires at least 200.
+                height: max(200, constraints.maxWidth * 9 / 16),
+                child: _ReviewPlayer(videoId: lesson.details.videoId),
+              ),
+            ),
+            if (lesson.quiz.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(Spacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Spacing.md,
+                  children: [
+                    Text(l10n.quizPassMark(lesson.details.passPercent)),
+                    for (final question in lesson.quiz)
+                      _QuestionReview(question: question, isArabic: isArabic),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The player, or why the video cannot be watched.
+class _ReviewPlayer extends ConsumerStatefulWidget {
+  const _ReviewPlayer({required this.videoId});
+
+  final String videoId;
+
+  @override
+  ConsumerState<_ReviewPlayer> createState() => _ReviewPlayerState();
+}
+
+class _ReviewPlayerState extends ConsumerState<_ReviewPlayer> {
+  PlayerProblem? _problem;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return switch (_problem) {
+      null => ref.watch(lessonPlayerBuilderProvider)(
+        videoId: widget.videoId,
+        onReading: (_) {},
+        onProblem: (problem) {
+          if (mounted) setState(() => _problem = problem);
+        },
+      ),
+      PlayerProblem.unavailable => MessageView(
+        icon: Icons.videocam_off_outlined,
+        message: l10n.lessonVideoUnavailable,
+      ),
+      PlayerProblem.notLoaded => MessageView(
+        icon: Icons.cloud_off_outlined,
+        message: l10n.lessonVideoNotLoaded,
+        actions: [
+          OutlinedButton(
+            onPressed: () => setState(() => _problem = null),
+            child: Text(l10n.commonRetry),
+          ),
+        ],
+      ),
+    };
+  }
+}
+
+class _QuestionReview extends StatelessWidget {
+  const _QuestionReview({required this.question, required this.isArabic});
+
+  final QuestionDraft question;
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.xs,
+      children: [
+        CourseText(
+          question.prompt,
+          isArabic: isArabic,
+          style: theme.textTheme.titleSmall,
+        ),
+        for (final (index, choice) in question.choices.indexed)
+          Row(
+            children: [
+              Icon(
+                index == question.correct
+                    ? Icons.check_circle
+                    : Icons.circle_outlined,
+                color: index == question.correct
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+                semanticLabel: index == question.correct
+                    ? l10n.reviewCorrectChoice
+                    : null,
+              ),
+              const SizedBox(width: Spacing.sm),
+              Expanded(child: CourseText(choice, isArabic: isArabic)),
+            ],
+          ),
+      ],
+    );
+  }
+}

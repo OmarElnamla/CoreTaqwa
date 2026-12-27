@@ -18,5 +18,8 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) =>
         ValidationReason.nicknameTaken => l10n.nicknameTaken,
         ValidationReason.nicknameReserved => l10n.nicknameReserved,
         ValidationReason.nicknameInvalid => l10n.nicknameInvalid,
+        ValidationReason.alreadyReported => l10n.reportAlready,
+        ValidationReason.courseChanged => l10n.reviewChanged,
+        ValidationReason.quizChanged => l10n.quizChanged,
       },
     };

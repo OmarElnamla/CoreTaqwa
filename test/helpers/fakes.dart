@@ -6,9 +6,13 @@ import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/courses/domain/course.dart';
+import 'package:coretaqwa/features/creator/data/creator_repository.dart';
+import 'package:coretaqwa/features/creator/domain/managed_course.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/domain/watch_tracker.dart';
 import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
+import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
+import 'package:coretaqwa/features/moderation/domain/moderation.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
@@ -165,6 +169,9 @@ class FakeCourseRepository implements CourseRepository {
 
   /// Courses that were taken offline.
   final unavailable = <String>{};
+
+  /// Creators the user blocked.
+  final blocked = <String>{};
   AppFailure? nextFailure;
 
   void _maybeFail() {
@@ -186,6 +193,7 @@ class FakeCourseRepository implements CourseRepository {
       for (final course
           in courses
               .where((course) => !unavailable.contains(course.id))
+              .where((course) => !blocked.contains(course.creatorId))
               .skip(offset)
               .take(limit))
         CourseSummary(
@@ -386,6 +394,7 @@ List<Course> sampleCourses() => const [
     title: 'أساسيات البرمجة',
     description: 'دورة للمبتدئين.',
     isArabic: true,
+    creatorId: 'badr-id',
     creatorNickname: 'badr',
     sections: [
       Section(
@@ -399,6 +408,7 @@ List<Course> sampleCourses() => const [
     title: 'Flutter basics',
     description: 'A course for beginners.',
     isArabic: false,
+    creatorId: 'amal-id',
     creatorNickname: 'amal',
     sections: [
       Section(
@@ -444,3 +454,383 @@ Quiz sampleQuiz({required bool isArabic}) => Quiz(
 );
 
 const sampleQuizKey = {'q1': 'q1-right', 'q2': 'q2-right'};
+
+/// Keeps courses in memory and follows the server's rules about status.
+class FakeCreatorRepository implements CreatorRepository {
+  final courses = <String, ManagedCourse>{};
+  AppFailure? nextFailure;
+  var _nextId = 0;
+
+  String _newId(String kind) => '$kind-${_nextId++}';
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  void replace(
+    String id, {
+    CourseDetails? details,
+    CourseStatus? status,
+    String? rejectionReason,
+    List<ManagedSection>? sections,
+  }) {
+    final old = courses[id]!;
+    courses[id] = ManagedCourse(
+      id: id,
+      creatorId: old.creatorId,
+      creatorNickname: old.creatorNickname,
+      details: details ?? old.details,
+      status: status ?? old.status,
+      rejectionReason: rejectionReason,
+      submittedAt: status == CourseStatus.pendingReview
+          ? _newId('time')
+          : old.submittedAt,
+      sections: sections ?? old.sections,
+    );
+  }
+
+  void _edit(
+    bool Function(ManagedCourse course) isIn,
+    List<ManagedSection> Function(ManagedCourse course) change,
+  ) {
+    _maybeFail();
+    final course = courses.values.firstWhere(isIn);
+    if (!course.status.isEditable) throw const PermissionFailure();
+    replace(course.id, sections: change(course));
+  }
+
+  void _editSection(
+    String id,
+    List<ManagedSection> Function(ManagedSection section) change,
+  ) => _edit(
+    (course) => course.sections.any((section) => section.id == id),
+    (course) => [
+      for (final section in course.sections)
+        if (section.id == id) ...change(section) else section,
+    ],
+  );
+
+  void _editLesson(
+    String id,
+    List<ManagedLesson> Function(ManagedLesson lesson) change,
+  ) => _edit(
+    (course) => course.lesson(id) != null,
+    (course) => [
+      for (final section in course.sections)
+        ManagedSection(
+          id: section.id,
+          title: section.title,
+          lessons: [
+            for (final lesson in section.lessons)
+              if (lesson.id == id) ...change(lesson) else lesson,
+          ],
+        ),
+    ],
+  );
+
+  @override
+  Future<List<OwnCourse>> fetchOwn(
+    String userId, {
+    required int offset,
+    required int limit,
+  }) async {
+    _maybeFail();
+    return [
+      for (final course
+          in courses.values
+              .where((course) => course.creatorId == userId)
+              .skip(offset)
+              .take(limit))
+        OwnCourse(
+          id: course.id,
+          title: course.details.title,
+          isArabic: course.isArabic,
+          status: course.status,
+          rejectionReason: course.rejectionReason,
+        ),
+    ];
+  }
+
+  @override
+  Future<ManagedCourse?> fetchCourse(String id) async {
+    _maybeFail();
+    return courses[id];
+  }
+
+  @override
+  Future<String> createCourse(CourseDetails details) async {
+    _maybeFail();
+    final id = _newId('course');
+    courses[id] = ManagedCourse(
+      id: id,
+      creatorId: 'member-id',
+      creatorNickname: 'member',
+      details: details,
+      status: CourseStatus.draft,
+      rejectionReason: null,
+      submittedAt: null,
+      sections: const [],
+    );
+    return id;
+  }
+
+  @override
+  Future<void> updateCourse(String id, CourseDetails details) async {
+    _maybeFail();
+    replace(id, details: details);
+  }
+
+  @override
+  Future<void> deleteCourse(String id) async {
+    _maybeFail();
+    courses.remove(id);
+  }
+
+  @override
+  Future<void> addSection(String courseId, String title) async => _edit(
+    (course) => course.id == courseId,
+    (course) => [
+      ...course.sections,
+      ManagedSection(id: _newId('section'), title: title, lessons: const []),
+    ],
+  );
+
+  @override
+  Future<void> renameSection(String id, String title) async => _editSection(
+    id,
+    (section) => [
+      ManagedSection(id: id, title: title, lessons: section.lessons),
+    ],
+  );
+
+  @override
+  Future<void> deleteSection(String id) async =>
+      _editSection(id, (_) => const []);
+
+  @override
+  Future<void> reorderSections(String courseId, List<String> ids) async =>
+      _edit(
+        (course) => course.id == courseId,
+        (course) => [
+          for (final id in ids)
+            course.sections.firstWhere((section) => section.id == id),
+        ],
+      );
+
+  @override
+  Future<void> addLesson(String sectionId, LessonDetails details) async =>
+      _editSection(
+        sectionId,
+        (section) => [
+          ManagedSection(
+            id: section.id,
+            title: section.title,
+            lessons: [
+              ...section.lessons,
+              ManagedLesson(
+                id: _newId('lesson'),
+                details: details,
+                quiz: const [],
+              ),
+            ],
+          ),
+        ],
+      );
+
+  @override
+  Future<void> updateLesson(String id, LessonDetails details) async =>
+      _editLesson(
+        id,
+        (lesson) => [
+          ManagedLesson(id: id, details: details, quiz: lesson.quiz),
+        ],
+      );
+
+  @override
+  Future<void> deleteLesson(String id) async =>
+      _editLesson(id, (_) => const []);
+
+  @override
+  Future<void> reorderLessons(String sectionId, List<String> ids) async =>
+      _editSection(
+        sectionId,
+        (section) => [
+          ManagedSection(
+            id: section.id,
+            title: section.title,
+            lessons: [
+              for (final id in ids)
+                section.lessons.firstWhere((lesson) => lesson.id == id),
+            ],
+          ),
+        ],
+      );
+
+  @override
+  Future<void> saveQuiz(String lessonId, List<QuestionDraft> questions) async =>
+      _editLesson(
+        lessonId,
+        (lesson) => [
+          ManagedLesson(id: lessonId, details: lesson.details, quiz: questions),
+        ],
+      );
+
+  @override
+  Future<List<CourseProblem>> submit(String courseId) async {
+    _maybeFail();
+    final sections = courses[courseId]!.sections;
+    if (sections.isEmpty) return [CourseProblem.noSections];
+    if (sections.any((section) => section.lessons.isEmpty)) {
+      return [CourseProblem.emptySection];
+    }
+    replace(courseId, status: CourseStatus.pendingReview);
+    return [];
+  }
+
+  @override
+  Future<void> returnToDraft(String courseId) async {
+    _maybeFail();
+    replace(courseId, status: CourseStatus.draft);
+  }
+}
+
+class FakeModerationRepository implements ModerationRepository {
+  FakeModerationRepository(this._creator, this._courses);
+
+  final FakeCreatorRepository _creator;
+  final FakeCourseRepository _courses;
+  final reports = <Report>[];
+  bool admin = false;
+  AppFailure? nextFailure;
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<void> report(
+    String courseId,
+    ReportReason reason,
+    String details,
+  ) async {
+    _maybeFail();
+    if (reports.any((report) => report.courseId == courseId)) {
+      throw const ValidationFailure(ValidationReason.alreadyReported);
+    }
+    reports.add(
+      Report(
+        id: 'report-$courseId',
+        courseId: courseId,
+        courseTitle: courseId,
+        isArabic: false,
+        reason: reason,
+        details: details,
+      ),
+    );
+  }
+
+  @override
+  Future<void> block(String creatorId) async {
+    _maybeFail();
+    _courses.blocked.add(creatorId);
+  }
+
+  @override
+  Future<void> unblock(String creatorId) async {
+    _maybeFail();
+    _courses.blocked.remove(creatorId);
+  }
+
+  @override
+  Future<List<BlockedCreator>> fetchBlocked({
+    required int offset,
+    required int limit,
+  }) async => [
+    for (final id in _courses.blocked.skip(offset).take(limit))
+      BlockedCreator(id: id, nickname: 'nickname of $id'),
+  ];
+
+  @override
+  Future<bool> isAdmin() async => admin;
+
+  @override
+  Future<List<PendingCourse>> fetchQueue({
+    required int offset,
+    required int limit,
+  }) async => [
+    for (final course
+        in _creator.courses.values
+            .where((course) => course.status == CourseStatus.pendingReview)
+            .skip(offset)
+            .take(limit))
+      PendingCourse(
+        id: course.id,
+        title: course.details.title,
+        isArabic: course.isArabic,
+        creatorNickname: course.creatorNickname,
+      ),
+  ];
+
+  @override
+  Future<List<Report>> fetchReports({
+    required int offset,
+    required int limit,
+  }) async => reports.skip(offset).take(limit).toList();
+
+  void _checkSubmission(String courseId, String submittedAt) {
+    final course = _creator.courses[courseId]!;
+    if (course.status != CourseStatus.pendingReview ||
+        course.submittedAt != submittedAt) {
+      throw const ValidationFailure(ValidationReason.courseChanged);
+    }
+  }
+
+  @override
+  Future<void> approve(String courseId, {required String submittedAt}) async {
+    _maybeFail();
+    _checkSubmission(courseId, submittedAt);
+    _creator.replace(courseId, status: CourseStatus.published);
+  }
+
+  @override
+  Future<void> reject(
+    String courseId, {
+    required String submittedAt,
+    required String reason,
+  }) async {
+    _maybeFail();
+    _checkSubmission(courseId, submittedAt);
+    _creator.replace(
+      courseId,
+      status: CourseStatus.rejected,
+      rejectionReason: reason,
+    );
+  }
+
+  @override
+  Future<void> remove(String courseId, String reason) async {
+    _maybeFail();
+    _creator.replace(
+      courseId,
+      status: CourseStatus.rejected,
+      rejectionReason: reason,
+    );
+    reports.removeWhere((report) => report.courseId == courseId);
+  }
+
+  @override
+  Future<void> dismissReport(String id) async {
+    _maybeFail();
+    reports.removeWhere((report) => report.id == id);
+  }
+
+  @override
+  Future<String?> fetchCreatorEmail(String creatorId) async =>
+      '$creatorId@example.com';
+}

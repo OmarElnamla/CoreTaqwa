@@ -49,6 +49,7 @@ class Course {
     required this.title,
     required this.description,
     required this.isArabic,
+    required this.creatorId,
     required this.creatorNickname,
     required this.sections,
   });
@@ -57,6 +58,7 @@ class Course {
   final String title;
   final String description;
   final bool isArabic;
+  final String creatorId;
   final String creatorNickname;
   final List<Section> sections;
 
@@ -82,6 +84,7 @@ class Course {
     title: title,
     description: description,
     isArabic: isArabic,
+    creatorId: creatorId,
     creatorNickname: creatorNickname,
     sections: [
       for (final section in sections)

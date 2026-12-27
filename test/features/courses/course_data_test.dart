@@ -18,6 +18,7 @@ void main() {
       'title': 'T',
       'description': '',
       'language': 'ar',
+      'creator_id': 'badr-id',
       'creator': {'nickname': 'badr'},
       'sections': [
         {'title': 'Second', 'position': 1, 'lessons': <dynamic>[]},
@@ -79,6 +80,7 @@ void main() {
       title: 'Course $n',
       description: '',
       isArabic: false,
+      creatorId: 'amal-id',
       creatorNickname: 'amal',
       sections: const [],
     );

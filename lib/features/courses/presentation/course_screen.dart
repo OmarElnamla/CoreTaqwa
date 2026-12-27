@@ -3,11 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/errors/failure_message.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../lessons/presentation/progress_controller.dart';
+import '../../moderation/presentation/moderation_providers.dart';
 import '../domain/course.dart';
 import 'course_providers.dart';
 
@@ -34,7 +38,15 @@ class CourseScreen extends ConsumerWidget {
     final course = value.value?.withProgress(saved);
     final next = course?.nextLesson;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.courseTitle)),
+      appBar: AppBar(
+        title: Text(l10n.courseTitle),
+        actions: [
+          // Nobody reports or blocks themselves.
+          if (course != null &&
+              course.creatorId != ref.watch(currentUserIdProvider))
+            _ModerationMenu(course: course, location: location),
+        ],
+      ),
       body: switch (value) {
         AsyncValue(hasValue: true) =>
           course == null
@@ -60,6 +72,62 @@ class CourseScreen extends ConsumerWidget {
                 ),
               ),
             ),
+    );
+  }
+}
+
+enum _MenuAction { report, block }
+
+/// Report the course or block its creator.
+class _ModerationMenu extends ConsumerWidget {
+  const _ModerationMenu({required this.course, required this.location});
+
+  final Course course;
+  final String location;
+
+  Future<void> _block(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final confirmed = await showConfirmation(
+      context,
+      title: l10n.blockTitle(course.creatorNickname),
+      body: l10n.blockBody,
+      confirm: l10n.blockConfirm,
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await ref.read(blockedCreatorsProvider.notifier).block(course.creatorId);
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(asFailure(error), l10n))),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.blockDone(course.creatorNickname))),
+    );
+    // The course can no longer be opened: go back to the list.
+    router.go(location.split('/course/').first);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<_MenuAction>(
+      tooltip: l10n.courseOptions,
+      onSelected: (action) => switch (action) {
+        _MenuAction.report => context.go(Routes.report(location)),
+        _MenuAction.block => _block(context, ref),
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: _MenuAction.report,
+          child: Text(l10n.reportCourse),
+        ),
+        PopupMenuItem(value: _MenuAction.block, child: Text(l10n.blockConfirm)),
+      ],
     );
   }
 }

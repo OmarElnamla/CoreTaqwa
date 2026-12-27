@@ -57,7 +57,8 @@ class SupabaseCourseRepository implements CourseRepository {
     final row = await _client
         .from('courses')
         .select(
-          'id, title, description, language, creator:profiles(nickname), '
+          'id, title, description, language, creator_id, '
+          'creator:profiles(nickname), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
           'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
         )
@@ -90,6 +91,7 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
   title: row['title'] as String,
   description: row['description'] as String,
   isArabic: row['language'] == 'ar',
+  creatorId: row['creator_id'] as String,
   creatorNickname:
       (row['creator'] as Map<String, dynamic>?)?['nickname'] as String? ?? '',
   sections: [
