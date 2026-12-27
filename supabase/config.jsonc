@@ -65,6 +65,15 @@
           "content_path": "./supabase/templates/reset_password.html"
         }
       }
+    },
+    // "Continue with Google". The app sends a token from the phone, so no client
+    // secret is needed. See docs/google-sign-in.md for trying it locally.
+    "external": {
+      "google": {
+        "enabled": false,
+        "client_id": "",
+        "secret": ""
+      }
     }
   }
 }

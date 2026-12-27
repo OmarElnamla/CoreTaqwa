@@ -38,6 +38,15 @@ enum ValidationReason {
   emailTaken,
   invalidCode,
   wrongCredentials,
+
+  /// The Google account, or its email, belongs to another user here.
+  googleAccountTaken,
+
+  /// Google gave no answer the app can use.
+  googleFailed,
+
+  /// Not the Google account of the logged-in user.
+  googleAccountWrong,
   weakPassword,
   nicknameTaken,
   nicknameReserved,

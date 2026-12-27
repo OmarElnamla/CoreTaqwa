@@ -46,11 +46,14 @@ class PasswordPending extends AuthStatus {
 }
 
 class Registered extends AuthStatus {
-  const Registered(this.userId, {required this.email});
+  const Registered(this.userId, {required this.email, this.hasPassword = true});
 
   @override
   final String userId;
 
   /// The user's own email. Never shown to anyone else.
   final String email;
+
+  /// False for someone who only uses Google.
+  final bool hasPassword;
 }

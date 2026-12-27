@@ -41,6 +41,12 @@ class FakeAuthRepository implements AuthRepository {
   AuthStatus _status;
   AppFailure? nextFailure;
   final calls = <String>[];
+
+  /// The Google account chosen next. Null closes Google's dialog.
+  String? googleEmail;
+
+  @override
+  var hasGoogle = false;
   final _changes = StreamController<AuthStatus>.broadcast();
   String _pendingEmail = '';
 
@@ -129,12 +135,35 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount({String? password}) async {
+  Future<void> continueWithGoogle({bool leaveGuest = false}) async {
+    _call(leaveGuest ? 'leaveGuestForGoogle' : 'continueWithGoogle');
+    final email = googleEmail;
+    if (email == null) return;
+    final guestId = _status is Guest ? _status.userId : null;
+    if (email == existingEmail) {
+      if (guestId != null && !leaveGuest) {
+        throw const ValidationFailure(ValidationReason.googleAccountTaken);
+      }
+      return emit(Registered('member-id', email: email));
+    }
+    emit(Registered(guestId ?? 'google-id', email: email, hasPassword: false));
+  }
+
+  @override
+  Future<bool> deleteAccount({String? password}) async {
     _call('deleteAccount');
-    if (_status is Registered && password != existingPassword) {
+    if (_status case Registered(hasPassword: true)
+        when password != existingPassword) {
       throw const ValidationFailure(ValidationReason.wrongCredentials);
     }
+    if (_status case Registered(hasPassword: false, :final email)) {
+      if (googleEmail == null) return false;
+      if (googleEmail != email) {
+        throw const ValidationFailure(ValidationReason.googleAccountWrong);
+      }
+    }
     emit(const NoSession());
+    return true;
   }
 
   void _checkCode(String code) {

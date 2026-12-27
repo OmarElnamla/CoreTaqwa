@@ -8,9 +8,10 @@ import '../../../core/config/env.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
 import '../domain/auth_status.dart';
+import 'google_accounts.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  final repository = SupabaseAuthRepository();
+  final repository = SupabaseAuthRepository(ref.watch(googleAccountsProvider));
   ref.onDispose(repository.dispose);
   return repository;
 });
@@ -35,18 +36,39 @@ abstract interface class AuthRepository {
   Future<void> logIn({required String email, required String password});
   Future<void> logOut();
 
+  /// Whether this build can use Google accounts.
+  bool get hasGoogle;
+
+  /// Creates an account or logs in. Does nothing if the user closes Google's
+  /// dialog.
+  ///
+  /// A guest becomes the new account and keeps the progress. If the Google
+  /// account already belongs to another user, this fails with
+  /// [ValidationReason.googleAccountTaken]. Calling it again with [leaveGuest]
+  /// then logs in to that user without asking Google twice.
+  Future<void> continueWithGoogle({bool leaveGuest = false});
+
   /// Deletes the user and everything that belongs to them, then signs out.
-  /// A registered user must give their [password]. Guests have none.
-  Future<void> deleteAccount({String? password});
+  /// Returns false if the user closed Google's dialog.
+  ///
+  /// A registered user confirms with their [password], or with Google if they
+  /// have none. Guests confirm nothing.
+  Future<bool> deleteAccount({String? password});
 }
 
 class SupabaseAuthRepository implements AuthRepository {
+  SupabaseAuthRepository(this._google);
+
+  final GoogleAccounts _google;
   final _changes = StreamController<AuthStatus>.broadcast();
   StreamSubscription<AuthState>? _subscription;
 
   /// Set after a reset code is accepted, until a new password is saved.
   bool _resettingPassword = false;
   bool _expired = false;
+
+  /// The account of a guest who still has to accept losing the progress.
+  GoogleToken? _takenAccount;
 
   GoTrueClient get _auth => Supabase.instance.client.auth;
 
@@ -158,23 +180,99 @@ class SupabaseAuthRepository implements AuthRepository {
     } on OfflineFailure {
       // The session is already removed from this device.
     }
+    await _google.forget();
   }
 
   @override
-  Future<void> deleteAccount({String? password}) async {
+  bool get hasGoogle => _google.isAvailable;
+
+  @override
+  Future<void> continueWithGoogle({bool leaveGuest = false}) async {
+    final token = leaveGuest && _takenAccount != null
+        ? _takenAccount
+        : await _google.choose();
+    _takenAccount = null;
+    if (token == null) return;
+    if (leaveGuest || _auth.currentUser?.isAnonymous != true) {
+      return _logInWithGoogle(token);
+    }
     await guardSupabase(() async {
-      final email = _auth.currentUser?.email;
-      if (password != null && email != null) {
-        // The server only deletes an account that logged in just now.
-        await _auth.signInWithPassword(email: email, password: password);
+      try {
+        // Not signInWithIdToken(): that would create a second user and lose
+        // the progress.
+        await _auth.linkIdentityWithIdToken(
+          provider: OAuthProvider.google,
+          idToken: token.idToken,
+          nonce: token.nonce,
+        );
+      } on AuthException catch (error) {
+        const taken = {'identity_already_exists', 'email_exists'};
+        if (!taken.contains(error.code)) rethrow;
+        _takenAccount = token;
+        throw const ValidationFailure(ValidationReason.googleAccountTaken);
       }
-      await Supabase.instance.client.rpc<void>('delete_my_account');
     });
+  }
+
+  Future<void> _logInWithGoogle(GoogleToken token) => guardSupabase(
+    () => _auth.signInWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: token.idToken,
+      nonce: token.nonce,
+    ),
+  );
+
+  @override
+  Future<bool> deleteAccount({String? password}) async {
+    if (!await _isAlreadyDeleted()) {
+      // The server only deletes an account that logged in just now.
+      if (currentStatus case Registered(:final email)) {
+        if (password != null) {
+          await logIn(email: email, password: password);
+        } else if (!await _confirmWithGoogle()) {
+          return false;
+        }
+      }
+      await guardSupabase(
+        () => Supabase.instance.client.rpc<void>('delete_my_account'),
+      );
+    }
     try {
       await guardSupabase(() => _auth.signOut());
     } on AppFailure {
       // The user is gone and the session is already removed from this device.
     }
+    await _google.forget(revoke: true);
+    return true;
+  }
+
+  /// True when an earlier try worked but its answer never arrived.
+  Future<bool> _isAlreadyDeleted() => guardSupabase(() async {
+    try {
+      await _auth.getUser();
+      return false;
+    } on AuthException catch (error) {
+      if (error.code == 'user_not_found') return true;
+      rethrow;
+    }
+  });
+
+  Future<bool> _confirmWithGoogle() async {
+    final token = await _google.choose();
+    if (token == null) return false;
+    // Logging in with another Google account would switch to that user, and
+    // the wrong account would be deleted.
+    final own = await guardSupabase(_auth.getUserIdentities);
+    final isOwn = own.any(
+      (identity) =>
+          identity.provider == 'google' &&
+          identity.identityData?['sub'] == token.subject,
+    );
+    if (!isOwn) {
+      throw const ValidationFailure(ValidationReason.googleAccountWrong);
+    }
+    await _logInWithGoogle(token);
+    return true;
   }
 
   void dispose() {
@@ -196,8 +294,11 @@ AuthStatus statusForUser(
   if (user == null) return NoSession(expired: expired);
   if (user.isAnonymous) return Guest(user.id);
   if (resettingPassword) return PasswordPending(user.id, isReset: true);
-  if (user.userMetadata?[_passwordSet] != true) {
+  final hasPassword = user.userMetadata?[_passwordSet] == true;
+  final providers = user.appMetadata['providers'];
+  final hasGoogle = providers is List && providers.contains('google');
+  if (!hasPassword && !hasGoogle) {
     return PasswordPending(user.id, isReset: false);
   }
-  return Registered(user.id, email: user.email ?? '');
+  return Registered(user.id, email: user.email ?? '', hasPassword: hasPassword);
 }

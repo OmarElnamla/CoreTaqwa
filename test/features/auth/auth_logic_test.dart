@@ -15,9 +15,13 @@ void main() {
   group('statusForUser', () {
     AuthStatus status(User? user, {bool resetting = false}) =>
         statusForUser(user, resettingPassword: resetting, expired: false);
-    User user({bool anonymous = false, Map<String, dynamic>? metadata}) => User(
+    User user({
+      bool anonymous = false,
+      Map<String, dynamic>? metadata,
+      List<String> providers = const ['email'],
+    }) => User(
       id: 'id',
-      appMetadata: const {},
+      appMetadata: {'providers': providers},
       userMetadata: metadata,
       aud: 'authenticated',
       createdAt: '2026-01-01T00:00:00Z',
@@ -37,6 +41,21 @@ void main() {
     });
     test('complete account is registered', () {
       expect(status(user(metadata: {'password_set': true})), isA<Registered>());
+    });
+    test('a Google account needs no password', () {
+      expect(
+        status(user(providers: ['google'])),
+        isA<Registered>().having((s) => s.hasPassword, 'hasPassword', false),
+      );
+      expect(
+        status(
+          user(
+            providers: ['email', 'google'],
+            metadata: {'password_set': true},
+          ),
+        ),
+        isA<Registered>().having((s) => s.hasPassword, 'hasPassword', true),
+      );
     });
     test('a reset in progress must choose a new password', () {
       expect(

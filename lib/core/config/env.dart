@@ -12,6 +12,12 @@ abstract final class Env {
   /// The public contact address in the privacy policy and terms.
   static const supportEmail = String.fromEnvironment('SUPPORT_EMAIL');
 
+  /// The Google client ID of type "Web application". It is public. Empty hides
+  /// "Continue with Google".
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+
   /// Shown in test builds until the owner has chosen an address.
   static const missingSupportEmail = 'support-email-not-set@example.invalid';
 
@@ -20,6 +26,7 @@ abstract final class Env {
     String url = supabaseUrl,
     String key = supabasePublishableKey,
     String email = supportEmail,
+    String googleClientId = googleWebClientId,
     bool isRelease = kReleaseMode,
   }) {
     if (url.isEmpty || key.isEmpty) {
@@ -31,6 +38,11 @@ abstract final class Env {
     // Refuses secret and old service_role keys, which bypass all security.
     if (!key.startsWith('sb_publishable_')) {
       throw StateError('SUPABASE_PUBLISHABLE_KEY must be a publishable key.');
+    }
+    // Refuses the client secret, which is easily copied by mistake.
+    if (googleClientId.isNotEmpty &&
+        !googleClientId.endsWith('.apps.googleusercontent.com')) {
+      throw StateError('GOOGLE_WEB_CLIENT_ID must be a client ID.');
     }
     if (!isRelease) return;
     if (!url.startsWith('https://')) {

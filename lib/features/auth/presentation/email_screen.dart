@@ -9,6 +9,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/auth_validation.dart';
 import 'auth_controller.dart';
 import 'auth_fields.dart';
+import 'google_button.dart';
 
 /// Asks for an email and sends a code, for a new account or a reset.
 class EmailScreen extends ConsumerStatefulWidget {
@@ -68,6 +69,7 @@ class _EmailScreenState extends ConsumerState<EmailScreen> with SubmitState {
               onPressed: () => context.go(Routes.profileLogIn),
               child: Text(l10n.authLogIn),
             ),
+          if (isSignUp) const GoogleSection(),
         ],
       ),
     );

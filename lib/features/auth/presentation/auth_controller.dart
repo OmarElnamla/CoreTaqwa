@@ -68,9 +68,18 @@ class AuthController extends Notifier<AuthStatus> {
   Future<void> logOut() => _repository.logOut();
 
   /// Also how a guest leaves: nobody could ever open that session again.
-  Future<void> deleteAccount({String? password}) async {
-    await _repository.deleteAccount(password: password);
+  /// Returns false if the user closed Google's dialog.
+  Future<bool> deleteAccount({String? password}) async {
+    if (!await _repository.deleteAccount(password: password)) return false;
     await ref.read(settingsStoreProvider).write(SettingKey.pendingProgress, '');
+    return true;
+  }
+
+  bool get hasGoogle => _repository.hasGoogle;
+
+  Future<void> continueWithGoogle({bool leaveGuest = false}) async {
+    await _repository.continueWithGoogle(leaveGuest: leaveGuest);
+    if (_repository.currentStatus is Registered) await _finishOnboarding();
   }
 
   Future<void> _finishOnboarding() =>

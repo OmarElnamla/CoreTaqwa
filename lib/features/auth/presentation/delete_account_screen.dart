@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../domain/auth_status.dart';
 import 'auth_controller.dart';
 import 'auth_fields.dart';
 
-/// Says what will be deleted and asks for the password.
+/// Says what will be deleted and asks for the password, or for the Google
+/// account of someone who has no password.
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
 
@@ -20,6 +22,12 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
     with SubmitState {
   final _form = GlobalKey<FormState>();
   final _password = TextEditingController();
+
+  // Kept from the start, because the status changes while deleting.
+  late final bool _hasPassword = switch (ref.read(authControllerProvider)) {
+    Registered(:final hasPassword) => hasPassword,
+    _ => true,
+  };
 
   @override
   void dispose() {
@@ -34,7 +42,10 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
     final message = AppLocalizations.of(context).deleteAccountDone;
     final auth = ref.read(authControllerProvider.notifier);
     await submit(() async {
-      await auth.deleteAccount(password: _password.text);
+      final deleted = await auth.deleteAccount(
+        password: _hasPassword ? _password.text : null,
+      );
+      if (!deleted) return;
       messenger.showSnackBar(SnackBar(content: Text(message)));
     });
   }
@@ -53,7 +64,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
             style: Theme.of(context).textTheme.titleMedium,
           ),
           for (final text in [
-            l10n.deleteAccountProfile,
+            _hasPassword
+                ? l10n.deleteAccountProfile
+                : l10n.deleteAccountGoogleProfile,
             l10n.deleteAccountProgress,
             l10n.deleteAccountCourses,
           ])
@@ -66,8 +79,11 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen>
               ],
             ),
           Text(l10n.deleteAccountReports),
-          Text(l10n.deleteAccountPassword),
-          PasswordField(controller: _password, onSubmitted: _delete),
+          if (_hasPassword) ...[
+            Text(l10n.deleteAccountPassword),
+            PasswordField(controller: _password, onSubmitted: _delete),
+          ] else
+            Text(l10n.deleteAccountGoogle),
           if (failure case final failure?) FailureText(failure),
           FilledButtonTheme(
             data: FilledButtonThemeData(

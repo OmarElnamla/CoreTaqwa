@@ -76,6 +76,16 @@ void main() {
         expect(() => Env.validate(url: hosted, key: key), throwsStateError);
       }
     });
+    test('refuses a Google client secret', () {
+      void google(String id) => Env.validate(
+        url: hosted,
+        key: 'sb_publishable_x',
+        googleClientId: id,
+      );
+      expect(() => google('1-a.apps.googleusercontent.com'), returnsNormally);
+      expect(() => google(''), returnsNormally);
+      expect(() => google('GOCSPX-secret'), throwsStateError);
+    });
     test('a release needs https and a real support address', () {
       void release({
         String url = hosted,

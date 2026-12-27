@@ -10,6 +10,7 @@ import '../domain/auth_validation.dart';
 import 'auth_controller.dart';
 import 'auth_dialogs.dart';
 import 'auth_fields.dart';
+import 'google_button.dart';
 
 class LogInScreen extends ConsumerStatefulWidget {
   const LogInScreen({super.key});
@@ -69,6 +70,7 @@ class _LogInScreenState extends ConsumerState<LogInScreen> with SubmitState {
                   : () => context.go('$path/${Routes.forgotPassword}'),
               child: Text(l10n.authForgotPassword),
             ),
+            const GoogleSection(),
           ],
         ),
       ),

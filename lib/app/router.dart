@@ -184,7 +184,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
       logInRoute(),
       legalRoute(),
     ]),
-    page(Routes.welcome, const WelcomeScreen(), [logInRoute()]),
+    page(Routes.welcome, const WelcomeScreen(), [logInRoute(), legalRoute()]),
     page(Routes.setPassword, const SetPasswordScreen()),
     StatefulShellRoute.indexedStack(
       parentNavigatorKey: rootKey,
