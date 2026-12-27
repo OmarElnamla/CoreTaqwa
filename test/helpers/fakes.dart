@@ -128,6 +128,15 @@ class FakeAuthRepository implements AuthRepository {
     emit(const NoSession());
   }
 
+  @override
+  Future<void> deleteAccount({String? password}) async {
+    _call('deleteAccount');
+    if (_status is Registered && password != existingPassword) {
+      throw const ValidationFailure(ValidationReason.wrongCredentials);
+    }
+    emit(const NoSession());
+  }
+
   void _checkCode(String code) {
     if (code != validCode) {
       throw const ValidationFailure(ValidationReason.invalidCode);

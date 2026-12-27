@@ -162,9 +162,45 @@ void main() {
     expect(app.auth.currentStatus, _guest);
 
     await app.tap(app.l10n.profileLeaveGuest);
+    // Offline nothing can be deleted, so the guest stays.
+    app.settings.values[SettingKey.pendingProgress] = 'seconds';
+    app.auth.nextFailure = const OfflineFailure();
+    await app.tap(app.l10n.warnLeaveConfirm);
+    expect(find.text(app.l10n.errorOffline), findsOneWidget);
+    expect(app.auth.currentStatus, _guest);
+    expect(app.settings.values[SettingKey.pendingProgress], 'seconds');
+
+    await app.tap(app.l10n.profileLeaveGuest);
     await app.tap(app.l10n.warnLeaveConfirm);
     expect(find.text(app.l10n.welcomeTitle), findsOneWidget);
+    expect(app.auth.calls, contains('deleteAccount'));
     expect(app.auth.calls, isNot(contains('startGuest')));
+    expect(app.settings.values[SettingKey.pendingProgress], isEmpty);
+  });
+
+  testInBothLanguages('a user deletes the account with the password', (
+    tester,
+    language,
+  ) async {
+    final app = TestApp(tester, language, status: _member);
+    await app.start();
+    await app.tap(app.l10n.navProfile);
+    await app.tap(app.l10n.deleteAccountTitle);
+    expect(find.text(app.l10n.deleteAccountCourses), findsOneWidget);
+
+    await app.tap(app.l10n.deleteAccountConfirm);
+    expect(find.text(app.l10n.authPasswordRequired), findsOneWidget);
+    expect(app.auth.calls, isNot(contains('deleteAccount')));
+
+    await app.type(app.l10n.authPassword, 'wrong');
+    await app.tap(app.l10n.deleteAccountConfirm);
+    expect(find.text(app.l10n.authWrongCredentials), findsOneWidget);
+    expect(app.auth.currentStatus, _member);
+
+    await app.type(app.l10n.authPassword, FakeAuthRepository.existingPassword);
+    await app.tap(app.l10n.deleteAccountConfirm);
+    expect(find.text(app.l10n.welcomeTitle), findsOneWidget);
+    expect(find.text(app.l10n.deleteAccountDone), findsOneWidget);
   });
 
   testInBothLanguages('log out, a wrong password, then log in', (
@@ -298,6 +334,20 @@ void main() {
     await app.tap(app.l10n.profileLeaveGuest);
     // An overflow would have failed the test by itself.
     expect(find.text(app.l10n.warnLeaveTitle), findsOneWidget);
+  });
+
+  testInBothLanguages('deleting an account survives 200% text size', (
+    tester,
+    language,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final app = TestApp(tester, language, status: _member);
+    await app.start();
+    await app.tap(app.l10n.navProfile);
+    await app.tap(app.l10n.deleteAccountTitle);
+    await app.tap(app.l10n.deleteAccountConfirm);
+    expect(find.text(app.l10n.authPasswordRequired), findsOneWidget);
   });
 
   testWidgets('switching language changes text and direction at once', (

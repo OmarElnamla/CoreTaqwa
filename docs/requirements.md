@@ -25,7 +25,8 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-05** A registered user can log in, log out and reset a forgotten password with a 6-digit code.
 - **FR-06** A registered user chooses a unique nickname and can change it.
 - **FR-07** Before a guest logs in to an existing account, or resets that account's password, the app warns that guest progress on this device will not transfer.
-- **FR-08** Before a guest leaves the guest session, the app warns that progress will be lost.
+- **FR-08** Before a guest leaves the guest session, the app warns that progress will be lost. Leaving deletes the guest and their data at once. The server also deletes guests that were not used for 180 days.
+- **FR-36** A registered user can delete the account in the app, after entering the password. This deletes their profile, progress and courses at once. **[Q4]**
 - **FR-09** Wherever email is requested or shown, the app says "Your email is hidden from other users". It never says "completely anonymous".
 
 ### Languages

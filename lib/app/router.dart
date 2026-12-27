@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/settings/settings_store.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/code_screen.dart';
+import '../features/auth/presentation/delete_account_screen.dart';
 import '../features/auth/presentation/email_screen.dart';
 import '../features/auth/presentation/log_in_screen.dart';
 import '../features/auth/presentation/set_password_screen.dart';
@@ -195,6 +196,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
             codeRoute(),
           ]),
           page('nickname', const NicknameScreen()),
+          page('delete-account', const DeleteAccountScreen()),
           page('blocked', const BlockedCreatorsScreen()),
           page('review', const ReviewQueueScreen(), [
             reviewRoute(Routes.reviewQueue),

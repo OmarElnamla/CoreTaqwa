@@ -76,7 +76,7 @@ The tables below list only what is specific to each screen.
 | **S04 Home** | Placeholder in Phase 1. Course list from Phase 2 | Empty: "Courses will appear here soon" | All |
 | **S05 My Learning** | Placeholder in Phase 1. Started courses with progress from Phase 2 | Empty: "You haven't started a course yet", with a link to Home | All |
 | **S06 Create** | Guest: why an account is needed, Create account, Log in. Registered: My courses (Phase 4) | - | All, content differs |
-| **S07 Profile and settings** | Nickname, own email with "Your email is hidden from other users", language, theme (system, light, dark). Guest: Create account, Log in, Leave guest session. Registered: Edit nickname, Log out | No nickname yet: prompt to choose one | All |
+| **S07 Profile and settings** | Nickname, own email with "Your email is hidden from other users", language, theme (system, light, dark). Guest: Create account, Log in, Leave guest session. Registered: Edit nickname, Log out, Delete account | No nickname yet: prompt to choose one | All |
 | **S08 Add email** | Email field, hidden-email note, Continue | Invalid email. Email already registered: offer Log in. Too many requests: wait message | Guest |
 | **S09 Enter code** | 6-digit field, the email it was sent to, Resend with a 60-second countdown, Change email | Wrong code, expired code, too many attempts. Accepts Arabic and English digits. The field is always left to right | Guest, or during a reset |
 | **S10 Set password** | Password with show/hide, rules, Save. Used for new accounts and resets | Weak password. Reopened after an interrupted sign-up | After S09 |
@@ -92,7 +92,7 @@ Dialogs:
 | **D2 Progress will be lost** | A guest leaves the guest session | Create account, Leave and lose progress, Cancel |
 | **D3 Log out** | A registered user logs out | Log out, Cancel |
 
-"Reset the app" and "leave the guest session" are one action. It clears the session and returns to S03.
+"Reset the app" and "leave the guest session" are one action. It deletes the guest and returns to S03. It needs a connection.
 
 ## Phase 2: Courses and video
 
@@ -128,7 +128,7 @@ Dialogs:
 | Screen | Purpose and elements | Access |
 |---|---|---|
 | **S25 About and legal** | Privacy policy, terms, YouTube Terms of Service link, open-source licenses, version | All |
-| **S26 Delete account** (Q4) | What will be deleted, confirmation with password | Registered |
+| **S26 Delete account** (Q4) | What will be deleted, confirmation with password. Then S03 with a short message. Wrong password, offline | Registered |
 
 ## Right-to-left rules
 

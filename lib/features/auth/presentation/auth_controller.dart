@@ -67,6 +67,12 @@ class AuthController extends Notifier<AuthStatus> {
 
   Future<void> logOut() => _repository.logOut();
 
+  /// Also how a guest leaves: nobody could ever open that session again.
+  Future<void> deleteAccount({String? password}) async {
+    await _repository.deleteAccount(password: password);
+    await ref.read(settingsStoreProvider).write(SettingKey.pendingProgress, '');
+  }
+
   Future<void> _finishOnboarding() =>
       ref.read(settingsStoreProvider).write(SettingKey.onboardingDone, 'true');
 }

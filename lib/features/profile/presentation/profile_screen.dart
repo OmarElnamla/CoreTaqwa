@@ -37,7 +37,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       case GuestChoice.createAccount:
         context.go(Routes.profileSignUp);
       case GuestChoice.proceed:
-        await submit(ref.read(authControllerProvider.notifier).logOut);
+        await submit(ref.read(authControllerProvider.notifier).deleteAccount);
       case null:
         break;
     }
@@ -84,14 +84,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           title: Text(l10n.legalTitle),
           onTap: () => context.go(Routes.profileLegal),
         ),
-        if (status is Registered)
+        if (status is Registered) ...[
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.authLogOut),
             enabled: !busy,
             onTap: _logOut,
-          )
-        else
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(l10n.deleteAccountTitle),
+            enabled: !busy,
+            onTap: () => context.go(Routes.deleteAccount),
+          ),
+        ] else
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.profileLeaveGuest),

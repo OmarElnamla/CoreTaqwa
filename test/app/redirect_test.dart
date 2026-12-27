@@ -35,6 +35,7 @@ void main() {
     expect(go(guest, Routes.profileSignUp), isNull);
     expect(go(guest, Routes.profileLogIn), isNull);
     expect(go(guest, Routes.nickname), Routes.profile);
+    expect(go(guest, Routes.deleteAccount), Routes.profile);
   });
 
   test('a registered user leaves the account screens', () {
@@ -42,6 +43,7 @@ void main() {
     expect(go(member, Routes.profileLogIn), Routes.home);
     expect(go(member, '${Routes.profileSignUp}/${Routes.code}'), Routes.home);
     expect(go(member, Routes.nickname), isNull);
+    expect(go(member, Routes.deleteAccount), isNull);
     expect(go(member, Routes.create), isNull);
   });
 }

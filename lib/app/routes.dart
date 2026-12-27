@@ -26,6 +26,7 @@ abstract final class Routes {
   static const profileSignUp = '$profile/$signUp';
   static const profileLegal = '$profile/$legal';
   static const nickname = '$profile/nickname';
+  static const deleteAccount = '$profile/delete-account';
 
   // Courses open under Home or My Learning, so Back returns to the same list.
   static const courseSegment = 'course/:courseId';
@@ -74,6 +75,7 @@ String? redirectFor({
       return path == Routes.setPassword ? null : Routes.setPassword;
     case Guest():
       if (path == Routes.nickname ||
+          path == Routes.deleteAccount ||
           under(Routes.reviewQueue) ||
           under(Routes.reports)) {
         return Routes.profile;

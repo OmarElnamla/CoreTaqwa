@@ -34,6 +34,10 @@ abstract interface class AuthRepository {
   Future<void> setPassword(String password);
   Future<void> logIn({required String email, required String password});
   Future<void> logOut();
+
+  /// Deletes the user and everything that belongs to them, then signs out.
+  /// A registered user must give their [password]. Guests have none.
+  Future<void> deleteAccount({String? password});
 }
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -153,6 +157,23 @@ class SupabaseAuthRepository implements AuthRepository {
       await guardSupabase(() => _auth.signOut());
     } on OfflineFailure {
       // The session is already removed from this device.
+    }
+  }
+
+  @override
+  Future<void> deleteAccount({String? password}) async {
+    await guardSupabase(() async {
+      final email = _auth.currentUser?.email;
+      if (password != null && email != null) {
+        // The server only deletes an account that logged in just now.
+        await _auth.signInWithPassword(email: email, password: password);
+      }
+      await Supabase.instance.client.rpc<void>('delete_my_account');
+    });
+    try {
+      await guardSupabase(() => _auth.signOut());
+    } on AppFailure {
+      // The user is gone and the session is already removed from this device.
     }
   }
 
