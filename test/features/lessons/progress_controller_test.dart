@@ -3,6 +3,7 @@ import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/auth/presentation/auth_controller.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
+import 'package:coretaqwa/features/courses/domain/course.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/domain/watch_tracker.dart';
 import 'package:coretaqwa/features/lessons/presentation/progress_controller.dart';
@@ -101,6 +102,27 @@ void main() {
     await tester.pump(ProgressController.retryDelay * 3);
     expect(progress.calls, hasLength(1));
     expect(state().unsaved, isEmpty);
+  });
+
+  testWidgets('a passed quiz completes a lesson, and nothing undoes it', (
+    tester,
+  ) async {
+    await start(tester);
+    final controller = container.read(progressControllerProvider.notifier);
+    controller.recordQuiz(
+      'lesson',
+      shown: const LessonProgress(watchedSeconds: 95, isWatched: true),
+      isCompleted: true,
+    );
+    expect(state().saved['lesson']!.isCompleted, isTrue);
+    expect(state().saved['lesson']!.watchedSeconds, 95);
+
+    // A save that the server handled before the quiz, but answers after it.
+    progress.openQuizzes.add('lesson');
+    add([(start: 0, end: 30)]);
+    await tester.pump();
+    expect(progress.saved['lesson']!.isCompleted, isFalse);
+    expect(state().saved['lesson']!.isCompleted, isTrue);
   });
 
   testWidgets('never sends one user\'s progress for another user', (

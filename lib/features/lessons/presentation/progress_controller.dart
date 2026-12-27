@@ -54,6 +54,25 @@ class ProgressController extends Notifier<ProgressState> {
     _send();
   }
 
+  /// Records a graded quiz, which may have completed the lesson.
+  ///
+  /// [shown] is used when nothing was saved in this session yet.
+  void recordQuiz(
+    String lessonId, {
+    required LessonProgress shown,
+    required bool isCompleted,
+  }) {
+    final progress = state.saved[lessonId] ?? shown;
+    state = ProgressState(
+      saved: {
+        ...state.saved,
+        lessonId: progress.updated(isCompleted: isCompleted),
+      },
+      unsaved: state.unsaved,
+    );
+    ref.invalidate(startedCoursesProvider);
+  }
+
   void _send() {
     if (_isSending) return;
     _isSending = true;
@@ -90,7 +109,10 @@ class ProgressController extends Notifier<ProgressState> {
               ranges: ranges,
               durationSeconds: pending.durationSeconds,
             );
-        progress = result.progress;
+        // The quiz may have completed the lesson while this was on its way.
+        progress = result.progress.updated(
+          isCompleted: state.saved[lessonId]?.isCompleted ?? false,
+        );
         if (result.accepted) {
           if (pending.ranges.isEmpty) queue.remove(lessonId);
         } else {

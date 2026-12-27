@@ -37,7 +37,11 @@ void main() {
               'youtube_video_id': 'v1',
               'position': 0,
               'lesson_progress': [
-                {'watched_seconds': 90, 'completed_at': '2026-12-26T00:00:00Z'},
+                {
+                  'watched_seconds': 90,
+                  'watched_at': '2026-12-26T00:00:00Z',
+                  'completed_at': '2026-12-26T00:00:00Z',
+                },
               ],
             },
           ],
@@ -48,6 +52,7 @@ void main() {
     expect(course.creatorNickname, 'badr');
     expect(course.sections.map((s) => s.title), ['First', 'Second']);
     expect(course.lessons.map((l) => l.id), ['l1', 'l2']);
+    expect(course.lesson('l1')!.progress.isWatched, isTrue);
     expect(course.lesson('l1')!.progress.isCompleted, isTrue);
     expect(course.nextLesson!.id, 'l2');
   });

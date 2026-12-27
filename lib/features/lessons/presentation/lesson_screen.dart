@@ -12,9 +12,11 @@ import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
+import '../../quizzes/presentation/quiz_controller.dart';
 import '../domain/watch_tracker.dart';
 import 'lesson_player.dart';
 import 'progress_controller.dart';
+import 'quiz_section.dart';
 
 /// Plays one lesson and records what was watched.
 class LessonScreen extends ConsumerWidget {
@@ -156,6 +158,9 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
     final theme = Theme.of(context);
     final lesson = widget.lesson;
     final state = ref.watch(progressControllerProvider);
+    final progress = state.saved[lesson.id] ?? lesson.progress;
+    // Watched here, not only below, so scrolling never clears the answers.
+    final quiz = ref.watch(quizControllerProvider(lesson.id)).value;
     final next = widget.course.lessonAfter(lesson.id);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -191,8 +196,9 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
                   ),
                   const SizedBox(height: Spacing.md),
                   _WatchProgress(
-                    progress: state.saved[lesson.id] ?? lesson.progress,
+                    progress: progress,
                     durationSeconds: _durationSeconds,
+                    hasQuiz: quiz != null,
                   ),
                   if (state.unsaved.contains(lesson.id)) ...[
                     const SizedBox(height: Spacing.sm),
@@ -212,6 +218,11 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
                       child: Text(l10n.lessonOpenNext),
                     ),
                   ],
+                  QuizSection(
+                    lessonId: lesson.id,
+                    isArabic: widget.course.isArabic,
+                    progress: progress,
+                  ),
                 ],
               ),
             ),
@@ -223,10 +234,15 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
 }
 
 class _WatchProgress extends StatelessWidget {
-  const _WatchProgress({required this.progress, required this.durationSeconds});
+  const _WatchProgress({
+    required this.progress,
+    required this.durationSeconds,
+    required this.hasQuiz,
+  });
 
   final LessonProgress progress;
   final int durationSeconds;
+  final bool hasQuiz;
 
   /// For example 2:05.
   static String _minutes(int seconds) =>
@@ -242,6 +258,16 @@ class _WatchProgress extends StatelessWidget {
           Icon(Icons.check_circle, color: theme.colorScheme.primary),
           const SizedBox(width: Spacing.sm),
           Text(l10n.lessonCompleted, style: theme.textTheme.titleMedium),
+        ],
+      );
+    }
+    if (progress.isWatched) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.lessonVideoWatched, style: theme.textTheme.titleMedium),
+          const SizedBox(height: Spacing.xs),
+          Text(l10n.lessonPassQuiz),
         ],
       );
     }
@@ -261,7 +287,10 @@ class _WatchProgress extends StatelessWidget {
           Text(l10n.lessonWatchedTime(_minutes(progress.watchedSeconds))),
           const SizedBox(height: Spacing.sm),
         ],
-        Text(l10n.lessonRule, style: theme.textTheme.bodySmall),
+        Text(
+          hasQuiz ? l10n.lessonRuleQuiz : l10n.lessonRule,
+          style: theme.textTheme.bodySmall,
+        ),
       ],
     );
   }

@@ -10,6 +10,8 @@ import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/domain/watch_tracker.dart';
 import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
+import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
+import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
 import 'package:flutter/widgets.dart';
 
 class FakeSettingsStore implements SettingsStore {
@@ -235,6 +237,9 @@ class FakeProgressRepository implements ProgressRepository {
   final calls = <List<PlayedRange>>[];
   final _watched = <String, List<PlayedRange>>{};
 
+  /// Lessons with a quiz that is not passed yet.
+  final openQuizzes = <String>{};
+
   /// Errors for the next calls, in order.
   final failures = <AppFailure>[];
   bool acceptNext = true;
@@ -257,15 +262,83 @@ class FakeProgressRepository implements ProgressRepository {
     final watched = mergeRanges([...?_watched[lessonId], ...ranges]);
     _watched[lessonId] = watched;
     final seconds = watched.fold(0, (sum, r) => sum + r.end - r.start);
+    final before = saved[lessonId] ?? const LessonProgress();
+    final isWatched = before.isWatched || seconds * 10 >= durationSeconds * 9;
     final progress = LessonProgress(
       watchedSeconds: seconds,
       isStarted: true,
+      isWatched: isWatched,
       isCompleted:
-          (saved[lessonId]?.isCompleted ?? false) ||
-          seconds * 10 >= durationSeconds * 9,
+          before.isCompleted || (isWatched && !openQuizzes.contains(lessonId)),
     );
     saved[lessonId] = progress;
     return (progress: progress, accepted: true);
+  }
+}
+
+/// Grades like the server does.
+class FakeQuizRepository implements QuizRepository {
+  FakeQuizRepository(this._progress);
+
+  final FakeProgressRepository _progress;
+  final _quizzes = <String, Quiz>{};
+  final _keys = <String, Map<String, String>>{};
+  final submitted = <Map<String, String>>[];
+  AppFailure? nextFailure;
+
+  /// When set, the next submit waits for it.
+  Completer<void>? gate;
+
+  /// [key] maps each question ID to its correct choice ID.
+  void add(String lessonId, Quiz quiz, Map<String, String> key) {
+    _quizzes[lessonId] = quiz;
+    _keys[lessonId] = key;
+    _progress.openQuizzes.add(lessonId);
+  }
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<Quiz?> fetchQuiz(String lessonId) async {
+    _maybeFail();
+    final quiz = _quizzes[lessonId];
+    return _progress.openQuizzes.contains(lessonId) ? quiz : quiz?.passed();
+  }
+
+  @override
+  Future<QuizResult> submit({
+    required String lessonId,
+    required Map<String, String> answers,
+  }) async {
+    await gate?.future;
+    _maybeFail();
+    submitted.add(answers);
+    final key = _keys[lessonId]!;
+    final isRight = {
+      for (final MapEntry(key: question, value: choice) in key.entries)
+        question: answers[question] == choice,
+    };
+    final right = isRight.values.where((value) => value).length;
+    final score = right * 100 ~/ key.length;
+    final isPassed = score >= _quizzes[lessonId]!.passPercent;
+    if (isPassed) _progress.openQuizzes.remove(lessonId);
+    final before = _progress.saved[lessonId] ?? const LessonProgress();
+    final after = before.updated(
+      isCompleted:
+          before.isWatched && !_progress.openQuizzes.contains(lessonId),
+    );
+    _progress.saved[lessonId] = after;
+    return QuizResult(
+      scorePercent: score,
+      isPassed: isPassed,
+      isLessonCompleted: after.isCompleted,
+      isRight: isRight,
+    );
   }
 }
 
@@ -342,3 +415,32 @@ List<Course> sampleCourses() => const [
     ],
   ),
 ];
+
+/// Two questions: a multiple choice one and a true/false one.
+Quiz sampleQuiz({required bool isArabic}) => Quiz(
+  passPercent: 70,
+  isPassed: false,
+  questions: [
+    Question(
+      id: 'q1',
+      prompt: isArabic ? 'ما المتغير؟' : 'What is a widget?',
+      choices: [
+        AnswerChoice(id: 'q1-wrong', label: isArabic ? 'لون' : 'A color'),
+        AnswerChoice(
+          id: 'q1-right',
+          label: isArabic ? 'اسم لقيمة' : 'A part of the screen',
+        ),
+      ],
+    ),
+    Question(
+      id: 'q2',
+      prompt: isArabic ? 'يمكن تغيير قيمته.' : 'Widgets can be nested.',
+      choices: [
+        AnswerChoice(id: 'q2-right', label: isArabic ? 'صحيح' : 'True'),
+        AnswerChoice(id: 'q2-wrong', label: isArabic ? 'خطأ' : 'False'),
+      ],
+    ),
+  ],
+);
+
+const sampleQuizKey = {'q1': 'q1-right', 'q2': 'q2-right'};

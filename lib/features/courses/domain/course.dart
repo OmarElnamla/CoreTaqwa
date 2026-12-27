@@ -127,10 +127,24 @@ class LessonProgress {
   const LessonProgress({
     this.watchedSeconds = 0,
     this.isStarted = false,
+    this.isWatched = false,
     this.isCompleted = false,
   });
 
   final int watchedSeconds;
   final bool isStarted;
+
+  /// 90% of the video was played.
+  final bool isWatched;
+
+  /// Watched, and the quiz, if any, is passed. Never undone.
   final bool isCompleted;
+
+  /// The same progress after something else the server reported.
+  LessonProgress updated({required bool isCompleted}) => LessonProgress(
+    watchedSeconds: watchedSeconds,
+    isStarted: true,
+    isWatched: isWatched || isCompleted,
+    isCompleted: this.isCompleted || isCompleted,
+  );
 }

@@ -7,6 +7,7 @@ import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
+import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/l10n/generated/app_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ class TestApp {
   final settings = FakeSettingsStore();
   final progress = FakeProgressRepository();
   late final courses = FakeCourseRepository(progress);
+  late final quizzes = FakeQuizRepository(progress);
   final player = FakePlayer();
 
   AppLocalizations get l10n => lookupAppLocalizations(language.locale);
@@ -46,6 +48,7 @@ class TestApp {
           profileRepositoryProvider.overrideWithValue(profiles),
           courseRepositoryProvider.overrideWithValue(courses),
           progressRepositoryProvider.overrideWithValue(progress),
+          quizRepositoryProvider.overrideWithValue(quizzes),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
         ],
         retry: (_, _) => null,

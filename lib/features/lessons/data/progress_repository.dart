@@ -46,6 +46,7 @@ class SupabaseProgressRepository implements ProgressRepository {
       progress: LessonProgress(
         watchedSeconds: row['watched_seconds'] as int,
         isStarted: true,
+        isWatched: row['is_watched'] as bool,
         isCompleted: row['completed'] as bool,
       ),
       accepted: row['accepted'] as bool,

@@ -59,7 +59,7 @@ class SupabaseCourseRepository implements CourseRepository {
         .select(
           'id, title, description, language, creator:profiles(nickname), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
-          'position, lesson_progress(watched_seconds, completed_at)))',
+          'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
         )
         .eq('id', id)
         .eq('status', 'published')
@@ -119,6 +119,7 @@ LessonProgress _progress(List<dynamic> rows) {
   return LessonProgress(
     watchedSeconds: row['watched_seconds'] as int,
     isStarted: true,
+    isWatched: row['watched_at'] != null,
     isCompleted: row['completed_at'] != null,
   );
 }

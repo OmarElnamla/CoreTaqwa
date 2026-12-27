@@ -25,7 +25,7 @@
   "onboardingHaveAccount": "I already have an account",
   "legalTitle": "Privacy and terms",
   "legalDraftNotice": "This is a test version of the app. The full privacy policy and terms will be published before launch.",
-  "legalStored": "What is stored now: a random user ID, which parts of each lesson you watched and, if you create an account, your email, an encrypted form of your password and your nickname.",
+  "legalStored": "What is stored now: a random user ID, which parts of each lesson you watched, your quiz scores and, if you create an account, your email, an encrypted form of your password and your nickname.",
   "legalYouTube": "Lessons use YouTube videos, so the YouTube Terms of Service also apply.",
   "welcomeTitle": "Welcome back",
   "welcomeBody": "Log in to continue with your account, or continue as a guest.",
@@ -91,9 +91,50 @@
     }
   },
   "lessonRule": "Watch 90% of the video to complete the lesson. Skipped parts don't count.",
+  "lessonRuleQuiz": "Watch 90% of the video and pass the quiz to complete the lesson. Skipped parts don't count.",
+  "lessonVideoWatched": "Video watched",
+  "lessonPassQuiz": "Pass the quiz below to complete the lesson.",
   "lessonNotSaved": "Your latest progress isn't saved yet. We'll keep trying.",
   "lessonVideoUnavailable": "This video was removed, or its owner doesn't allow it to play in other apps.",
   "lessonVideoNotLoaded": "The video couldn't load. Check your connection and try again.",
+  "quizTitle": "Quiz",
+  "quizPassMark": "You need {percent}% to pass.",
+  "@quizPassMark": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "quizQuestionNumber": "Question {number} of {total}",
+  "@quizQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAnswerAll": "Answer every question to submit.",
+  "quizSubmit": "Submit answers",
+  "quizRight": "Right",
+  "quizWrong": "Wrong",
+  "quizScore": "Your score: {percent}%",
+  "@quizScore": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPassed": "You passed the quiz",
+  "quizNotPassed": "Not passed this time",
+  "quizPassedBefore": "You have passed this quiz.",
+  "quizLessonComplete": "This lesson is complete.",
+  "quizNowWatch": "Watch 90% of the video to complete the lesson.",
+  "quizRetry": "Take the quiz again",
   "createGuestTitle": "Create your own courses",
   "createGuestBody": "You need an account to create courses. Your progress as a guest stays with you.",
   "createPlaceholder": "Course creation is coming soon.",
