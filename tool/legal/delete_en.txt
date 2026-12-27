@@ -20,4 +20,4 @@ We cannot recognise a guest by email. Guests that were not used for 180 days are
 
 # What is kept
 - Reports you sent stay, without a link to you.
-- Copies in our backups disappear within 30 days.
+- Copies in our backups and technical logs disappear within 30 days.

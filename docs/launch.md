@@ -10,10 +10,10 @@ Create a separate email address for the app, for example a new Gmail. Everyone c
 ## 2. Hosted Supabase
 1. Follow [setup.md](setup.md), part B. It includes your own email service (SMTP), without which nobody can sign up.
 2. In [Rate Limits](https://supabase.com/dashboard/project/_/auth/rate-limits), raise **anonymous sign-ins** from 30 to 100 per hour. The limit counts per internet address, so 30 would stop a school class on one Wi-Fi. Raise the email limit to what your email service allows.
-3. Check in **Database > Extensions** that `pg_cron` is on, and in **Integrations > Cron** that the job `delete-old-guests` exists.
+3. Check in **Database > Extensions** that `pg_cron` is on, and in **Integrations > Cron** that the jobs `delete-old-guests` and `delete-old-sign-in-log` exist.
 4. Choose the plan. Free is enough for your own tests, but a free project **pauses after 1 week without use** and has no backups to download. Recommended before step 8: the Pro plan, with daily backups kept for 7 days. See [pricing](https://supabase.com/pricing).
 
-If you ever keep backups longer than 30 days, change the privacy policy first.
+If you ever keep backups or logs longer than 30 days, change the privacy policy first.
 
 ## 3. Release settings
 Create `config/release.json`. Git ignores it.
@@ -118,7 +118,7 @@ Skip 2 and 3 only if your account is older than 13 November 2023 or belongs to a
 
 **Every few days**: check the review queue and the reports in the app, and the support inbox.
 
-**Someone asks by email to delete an account.** The message must come from the address of the account. In Supabase open **Authentication > Users**, search for the address, open the user and choose **Delete user**. This deletes everything the app would delete. Answer within 7 days.
+**Someone asks by email to delete an account.** The message must come from the address of the account. In Supabase open **Authentication > Users**, search for the address, open the user and choose **Delete user**. This deletes everything the app would delete. The sign-in log keeps the address for up to 30 more days, as the privacy policy says. Answer within 7 days.
 
 **Someone asks for a copy of their data.** Ask Claude for the SQL. There is no button for it.
 

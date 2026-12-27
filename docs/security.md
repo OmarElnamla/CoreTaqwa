@@ -144,7 +144,7 @@ After Phase 4, run against a local Supabase database:
 
 Phase 5, run against a local Supabase database:
 - Users can delete only themselves. Registered users need a login from the last 5 minutes, and the session of someone else does not count.
-- Deleting removes the email, profile, progress and courses. Reports stay without a name.
+- Deleting removes the email (also from the sign-in log), profile, progress and courses. Reports stay without a name.
 - The clean-up removes only guests that were unused for 180 days, and app users cannot start it.
 
 Checked by hand with two connections, because one test cannot do it: adding a lesson and submitting the same course wait for each other.

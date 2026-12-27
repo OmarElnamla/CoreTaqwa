@@ -47,7 +47,7 @@ We do not ask for access to your YouTube or Google account, and we send Google n
 - Account data: until you delete the account.
 - Guest data: until you leave the guest session, or until the guest was not used for 180 days.
 - Reports you sent stay after you delete your account, without a link to you.
-- Copies in our backups disappear within 30 days.
+- Copies in our backups and technical logs disappear within 30 days.
 
 # Delete your data
 - Account: open Profile, then "Delete account". Your data is deleted at once.

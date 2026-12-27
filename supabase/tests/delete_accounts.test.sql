@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(20);
+select plan(24);
 
 insert into auth.users (id, email, is_anonymous, created_at, last_sign_in_at) values
   ('00000000-0000-0000-0000-0000000000c1', 'creator@test.invalid', false, now(), now()),
@@ -30,6 +30,12 @@ insert into public.lesson_progress (user_id, lesson_id, last_saved_at) values
   ('00000000-0000-0000-0000-0000000000d3', '32000000-0000-0000-0000-000000000001', now() - interval '10 days');
 insert into public.reports (course_id, reporter_id, reason) values
   ('12000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c3', 'creator');
+
+insert into auth.audit_log_entries (instance_id, id, payload, created_at, ip_address) values
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), '{"action":"login","actor_id":"00000000-0000-0000-0000-0000000000c1","actor_username":"creator@test.invalid"}', now(), ''),
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), '{"action":"user_signedup","actor_id":"00000000-0000-0000-0000-000000000000","traits":{"user_id":"00000000-0000-0000-0000-0000000000c1","user_email":"creator@test.invalid"}}', now(), ''),
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), '{"action":"login","actor_id":"00000000-0000-0000-0000-0000000000c2","actor_username":"learner@test.invalid"}', now() - interval '29 days', ''),
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), '{"action":"login","actor_id":"00000000-0000-0000-0000-0000000000c2","actor_username":"older@test.invalid"}', now() - interval '31 days', '');
 
 create function pg_temp.login(who text, guest boolean, session_of text default null)
 returns void language sql as $$
@@ -88,6 +94,11 @@ select is_empty($$select 1 from public.profiles where id = '00000000-0000-0000-0
   union all select 1 from public.courses where id = '12000000-0000-0000-0000-000000000001'$$,
   'with the profile and the courses');
 
+select is_empty($$select 1 from auth.audit_log_entries where payload::text like '%creator@test.invalid%'$$,
+  'the email is also gone from the sign-in log');
+select isnt_empty($$select 1 from auth.audit_log_entries where payload::text like '%learner@test.invalid%'$$,
+  'the entries of others stay');
+
 -- -------------------------------------------------------------- old guests
 insert into public.courses (id, creator_id, title, language, status, published_at) values
   ('12000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000c2', 'Course', 'en', 'published', now());
@@ -103,6 +114,12 @@ select ok(pg_temp.exists_user('d2') and pg_temp.exists_user('d3'),
   'guests who opened the app or watched lately stay');
 select ok(pg_temp.exists_user('d4'), 'also one that is 179 days old');
 select ok(pg_temp.exists_user('d5'), 'registered users are never cleaned up');
+
+select private.delete_old_sign_in_log();
+select results_eq($$select count(*)::int from auth.audit_log_entries where payload::text like any (array['%learner@test.invalid%', '%older@test.invalid%'])$$,
+  'values (1)', 'the sign-in log keeps 30 days');
+select function_privs_are('private', 'delete_old_sign_in_log', '{}'::text[], 'authenticated', '{}'::text[],
+  'app users cannot clear the sign-in log');
 
 select * from finish();
 rollback;
