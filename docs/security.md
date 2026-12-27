@@ -78,6 +78,7 @@ A Supabase anonymous user has the same `authenticated` role as a registered user
 
 - Answers are in `answer_keys`, which learners cannot read. `answer_choices` contains no hint.
 - `submit_quiz` returns only the score and right/wrong per question.
+- Retries are unlimited, so a learner can still find the answers by trying. That is part of the design (FR-24, FR-25).
 
 ## Rules for privileged functions
 
@@ -119,6 +120,13 @@ Phase 2, run against a local Supabase database:
 - Watch progress is visible to its owner only, not even to admins, and cannot be written directly.
 - Skipped, repeated and impossible seconds do not count, and 90% completes a lesson.
 - A course taken offline stays in My Learning without its title or content.
+
+Phase 3, run against a local Supabase database:
+- Learners, including guests, read questions and choices of published courses, and never a row of `answer_keys`. Creators read the keys of their own courses, admins all.
+- Nobody can write a question, a choice, a key, a score or `watched_at` directly.
+- Missing, extra, malformed or foreign answers are refused and not stored as an attempt.
+- The lesson's own pass mark is used, and a lesson completes only when watched and passed, in either order.
+- Attempts are visible to their owner only, not to the creator or an admin.
 
 Each later phase adds tests for its own rows in the table above.
 

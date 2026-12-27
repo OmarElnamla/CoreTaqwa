@@ -44,7 +44,8 @@ $$;
 create function pg_temp.save(lesson int, ranges text, duration int default 100)
 returns text language sql as $$
   select format(
-    'select * from public.save_watch_progress(%L, %L, %s)',
+    'select watched_seconds, completed, accepted
+     from public.save_watch_progress(%L, %L, %s)',
     '30000000-0000-0000-0000-00000000000' || lesson, ranges, duration);
 $$;
 -- Only this test's courses, so sample data does not matter.

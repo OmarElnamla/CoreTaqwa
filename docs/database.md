@@ -82,6 +82,7 @@ erDiagram
         uuid lesson_id PK, FK
         int4multirange watched
         int watched_seconds
+        timestamptz watched_at
         timestamptz completed_at
     }
     QUIZ_ATTEMPTS {
@@ -257,12 +258,15 @@ Composite FK `(question_id, choice_id)` to `answer_choices(question_id, id)` on 
 | lesson_id | uuid | PK part, FK to `lessons(id)` on delete cascade |
 | watched | int4multirange | default `'{}'` |
 | watched_seconds | int | calculated by the database from `watched` |
+| watched_at | timestamptz | nullable, set when 90% of the video was played. Added in Phase 3 |
 | completed_at | timestamptz | nullable, never cleared once set |
 | started_at, last_saved_at | timestamptz | default `now()` |
 
 Index: `(lesson_id)`.
 
 `watched` is the set of seconds actually played, for example `{[0,50),[90,100)}` = 60 seconds. Postgres merges overlapping ranges itself, so rewatching never counts twice and skipped parts are simply missing.
+
+`watched_at` exists because the video length is not stored. Without it, the server could not know that the video was already watched when the quiz is passed later.
 
 There is no enrolment table. A course appears in My Learning once the user has a progress row for any of its lessons.
 
@@ -279,7 +283,7 @@ There is no enrolment table. A course appears in My Learning once the user has a
 | passed | boolean | |
 | created_at | timestamptz | |
 
-Index: `(user_id, lesson_id, created_at desc)`. Rows are never changed after insert.
+Indexes: `(user_id, lesson_id, created_at desc)`; `(lesson_id)`. Rows are never changed after insert.
 
 ### `public.reports` (Phase 4)
 
@@ -318,8 +322,8 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 |---|---|---|---|
 | `am_i_admin()` | 1 | Anyone signed in | Returns true or false for the caller only |
 | `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title |
-| `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets completion at 90%, returns `watched_seconds`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
-| `submit_quiz(lesson_id, answers)` | 3 | Learner | Grades, stores the attempt, sets completion, returns the score and right/wrong per question |
+| `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets `watched_at` at 90%, and completes the lesson if its quiz, if any, was passed. Returns `watched_seconds`, `is_watched`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
+| `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson |
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
 | `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review` |
