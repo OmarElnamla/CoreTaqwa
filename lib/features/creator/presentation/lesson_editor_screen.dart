@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/domain/auth_validation.dart';
 import '../../lessons/presentation/lesson_player.dart';
@@ -162,6 +163,8 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
               controller: _title,
               textDirection: direction,
               maxLength: LessonDetails.maxTitle,
+              inputFormatters: const [TextLimit(LessonDetails.maxTitle)],
+              buildCounter: textLimitCounter(_title, LessonDetails.maxTitle),
               decoration: InputDecoration(labelText: l10n.creatorTitle),
               textInputAction: TextInputAction.next,
               validator: (value) => requiredText(value, l10n),

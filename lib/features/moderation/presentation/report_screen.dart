@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/moderation_repository.dart';
 import '../domain/moderation.dart';
@@ -71,6 +72,8 @@ class _ReportScreenState extends ConsumerState<ReportScreen> with SubmitState {
         TextField(
           controller: _details,
           maxLength: ReportReason.maxDetails,
+          inputFormatters: const [TextLimit(ReportReason.maxDetails)],
+          buildCounter: textLimitCounter(_details, ReportReason.maxDetails),
           minLines: 2,
           maxLines: 6,
           decoration: InputDecoration(

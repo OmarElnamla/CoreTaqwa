@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import 'course_status_view.dart';
@@ -122,6 +123,8 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
               controller: _title,
               textDirection: direction,
               maxLength: CourseDetails.maxTitle,
+              inputFormatters: const [TextLimit(CourseDetails.maxTitle)],
+              buildCounter: textLimitCounter(_title, CourseDetails.maxTitle),
               decoration: InputDecoration(labelText: l10n.creatorTitle),
               textInputAction: TextInputAction.next,
               validator: (value) =>
@@ -133,6 +136,11 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
               controller: _description,
               textDirection: direction,
               maxLength: CourseDetails.maxDescription,
+              inputFormatters: const [TextLimit(CourseDetails.maxDescription)],
+              buildCounter: textLimitCounter(
+                _description,
+                CourseDetails.maxDescription,
+              ),
               minLines: 3,
               maxLines: 8,
               decoration: InputDecoration(

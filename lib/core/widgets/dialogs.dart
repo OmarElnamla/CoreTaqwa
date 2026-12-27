@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../theme/tokens.dart';
+import 'text_limit.dart';
 
 /// Asks before an action that is hard to undo. Returns true to go on.
 Future<bool> showConfirmation(
@@ -107,6 +108,8 @@ class _TextPromptState extends State<_TextPrompt> {
             controller: _text,
             autofocus: true,
             maxLength: widget.maxLength,
+            inputFormatters: [TextLimit(widget.maxLength)],
+            buildCounter: textLimitCounter(_text, widget.maxLength),
             minLines: 1,
             maxLines: widget.maxLines,
             decoration: InputDecoration(labelText: widget.label),

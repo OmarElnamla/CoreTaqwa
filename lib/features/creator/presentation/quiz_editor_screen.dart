@@ -6,6 +6,7 @@ import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import 'course_status_view.dart';
@@ -261,6 +262,11 @@ class _QuestionEditor extends StatelessWidget {
               controller: question.prompt,
               textDirection: direction,
               maxLength: QuestionDraft.maxPrompt,
+              inputFormatters: const [TextLimit(QuestionDraft.maxPrompt)],
+              buildCounter: textLimitCounter(
+                question.prompt,
+                QuestionDraft.maxPrompt,
+              ),
               minLines: 1,
               maxLines: 4,
               decoration: InputDecoration(labelText: l10n.creatorQuestion),
@@ -298,6 +304,9 @@ class _QuestionEditor extends StatelessWidget {
                                   controller: choice,
                                   textDirection: direction,
                                   maxLength: QuestionDraft.maxChoice,
+                                  inputFormatters: const [
+                                    TextLimit(QuestionDraft.maxChoice),
+                                  ],
                                   decoration: InputDecoration(
                                     labelText: l10n.creatorChoice(index + 1),
                                     // Six counters would only be noise.
