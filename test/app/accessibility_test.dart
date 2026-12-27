@@ -1,0 +1,141 @@
+import 'dart:io';
+
+import 'package:coretaqwa/core/settings/settings_store.dart';
+import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/creator/domain/managed_course.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/fakes.dart';
+import '../helpers/pump_app.dart';
+
+/// Flutter's own accessibility checks on the main screens: tap targets of at
+/// least 48 dp, a name on everything that can be tapped, and text contrast.
+void main() {
+  setUpAll(() async {
+    // Contrast is measured on real letters, not on the boxes of the test font.
+    final font = FontLoader('IBMPlexSansArabic');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      final file = File('assets/fonts/IBMPlexSansArabic-$weight.ttf');
+      font.addFont(
+        file.readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+      );
+    }
+    await font.load();
+  });
+
+  /// [contrast] is off where Flutter cannot measure it: it mistakes the border
+  /// and label of a text field, and very short words, for pale text.
+  /// [tapSize] is off for the review page: its email can only be selected by a
+  /// long press, which Flutter counts as a small button.
+  Future<void> check(
+    TestApp app,
+    String screen, {
+    bool contrast = true,
+    bool tapSize = true,
+  }) async {
+    if (tapSize) {
+      await expectLater(
+        app.tester,
+        meetsGuideline(androidTapTargetGuideline),
+        reason: screen,
+      );
+    }
+    await expectLater(
+      app.tester,
+      meetsGuideline(labeledTapTargetGuideline),
+      reason: screen,
+    );
+    if (!contrast) return;
+    await expectLater(
+      app.tester,
+      meetsGuideline(textContrastGuideline),
+      reason: screen,
+    );
+  }
+
+  for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+    testInBothLanguages('learners, ${theme.name}', (tester, language) async {
+      final semantics = tester.ensureSemantics();
+      final app = TestApp(tester, language, status: const NoSession());
+      app.settings.values[SettingKey.themeMode] = theme.name;
+      app.courses.courses.addAll(sampleCourses());
+      app.quizzes.add('a1', sampleQuiz(isArabic: true), sampleQuizKey);
+      await app.start(onboardingDone: false);
+      await check(app, 'onboarding');
+      await app.tap(app.l10n.commonNext);
+      await app.tap(app.l10n.commonNext);
+      await check(app, 'consent');
+      await app.tap(app.l10n.onboardingConsent);
+      await check(app, 'about');
+      await app.back();
+      await app.tap(app.l10n.onboardingStart);
+      await check(app, 'home');
+      await app.tap('أساسيات البرمجة');
+      await check(app, 'course');
+      await app.tap(app.l10n.courseStart);
+      await check(app, 'lesson', contrast: false);
+      await app.tap('لون');
+      await check(app, 'quiz', contrast: false);
+      await app.back();
+      await app.back();
+      await app.tap(app.l10n.navLearning);
+      await check(app, 'my learning');
+      await app.tap(app.l10n.navCreate);
+      await check(app, 'create as a guest');
+      await app.tap(app.l10n.navProfile);
+      await check(app, 'profile of a guest');
+      await app.tap(app.l10n.authLogIn);
+      await check(app, 'log in', contrast: false);
+      semantics.dispose();
+    });
+
+    testInBothLanguages('creators and admins, ${theme.name}', (
+      tester,
+      language,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final app = TestApp(
+        tester,
+        language,
+        status: const Registered('member-id', email: 'member@example.com'),
+      );
+      app.settings.values[SettingKey.themeMode] = theme.name;
+      app.profiles.nicknames['member-id'] = 'boss';
+      app.moderation.admin = true;
+      final id = await app.creator.createCourse(
+        const CourseDetails(title: 'Waiting course', isArabic: false),
+      );
+      await app.creator.addSection(id, 'Section');
+      await app.creator.addLesson(
+        app.creator.courses[id]!.sections.single.id,
+        const LessonDetails(title: 'Lesson one', videoId: 'jNQXAC9IVRw'),
+      );
+      await app.start();
+      await app.tap(app.l10n.navCreate);
+      await check(app, 'my courses');
+      await app.tap('Waiting course');
+      await check(app, 'course editor');
+      await app.tap('Lesson one');
+      await check(app, 'lesson editor', contrast: false);
+      await app.back();
+      await app.back();
+      await app.creator.submit(id);
+      await app.tap(app.l10n.creatorNewCourse);
+      await check(app, 'course form', contrast: false);
+      await app.back();
+      await app.tap(app.l10n.navProfile);
+      await check(app, 'profile');
+      await app.tap(app.l10n.reviewQueue);
+      await check(app, 'review queue');
+      await app.tap('Waiting course');
+      await check(app, 'review', tapSize: false);
+      await app.back();
+      await app.back();
+      await app.tap(app.l10n.deleteAccountTitle);
+      await check(app, 'delete account', contrast: false);
+      semantics.dispose();
+    });
+  }
+}

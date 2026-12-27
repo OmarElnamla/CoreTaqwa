@@ -27,14 +27,18 @@ class YouTubeLogo extends ConsumerWidget {
     };
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: InkWell(
-        onTap: () => openLink(context, ref, address),
-        child: Image.asset(
-          isDark
-              ? 'assets/youtube/developed_with_youtube_on_dark.png'
-              : 'assets/youtube/developed_with_youtube_on_light.png',
-          height: _height,
-          semanticLabel: AppLocalizations.of(context).youtubeLogoLabel,
+      child: Semantics(
+        link: true,
+        label: AppLocalizations.of(context).youtubeLogoLabel,
+        child: InkWell(
+          onTap: () => openLink(context, ref, address),
+          child: Image.asset(
+            isDark
+                ? 'assets/youtube/developed_with_youtube_on_dark.png'
+                : 'assets/youtube/developed_with_youtube_on_light.png',
+            height: _height,
+            excludeFromSemantics: true,
+          ),
         ),
       ),
     );
