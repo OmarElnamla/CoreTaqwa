@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_failure.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../courses/presentation/course_providers.dart';
@@ -65,8 +66,14 @@ class ManagedCourseController extends AsyncNotifier<ManagedCourse?> {
       await change(_repository);
       if (!ref.mounted) return;
       ref.invalidate(ownCoursesProvider);
-      final course = await _repository.fetchCourse(courseId);
-      if (ref.mounted) state = AsyncData(course);
+      try {
+        final course = await _repository.fetchCourse(courseId);
+        if (ref.mounted) state = AsyncData(course);
+      } on AppFailure catch (failure, stackTrace) {
+        // The change itself was saved. Reporting this as a failed save would
+        // make the user save again, and add the same lesson twice.
+        if (ref.mounted) state = AsyncError(failure, stackTrace);
+      }
     } finally {
       link.close();
     }

@@ -268,4 +268,60 @@ void main() {
     expect(find.text(l10n.statusDraft), findsOneWidget);
     expect(find.text(l10n.creatorSubmit), findsOneWidget);
   });
+
+  testInBothLanguages('a saved lesson is not added twice when loading fails', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    final l10n = app.l10n;
+    final course = await addCourse(app);
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await app.tap('My course');
+    await app.tap(l10n.creatorAddLesson);
+    await app.type(l10n.creatorTitle, 'Second lesson');
+    await app.type(l10n.creatorLink, link);
+    await tester.pumpAndSettle();
+    app.creator.nextFetchFailure = const OfflineFailure();
+    await app.tap(l10n.commonSave);
+
+    // Back in the editor, which says that the course could not be loaded.
+    expect(find.text(l10n.creatorEditCourse), findsOneWidget);
+    expect(find.text(l10n.errorOffline), findsOneWidget);
+    await app.tap(l10n.commonRetry);
+    expect(find.text('Second lesson'), findsOneWidget);
+    expect(
+      app.creator.courses[course.id]!.sections.single.lessons,
+      hasLength(2),
+    );
+  });
+
+  testInBothLanguages('a section title is kept when saving fails', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    final l10n = app.l10n;
+    await addCourse(app);
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await app.tap('My course');
+    await app.tap(l10n.creatorAddSection);
+    await app.type(l10n.creatorTitle, 'Typed once');
+    app.creator.nextFailure = const OfflineFailure();
+    await app.tap(l10n.commonSave);
+    expect(find.text(l10n.errorOffline), findsOneWidget);
+    await app.tap(l10n.creatorAddSection);
+    await app.tap(l10n.commonSave);
+    expect(find.text('Typed once'), findsOneWidget);
+  });
 }

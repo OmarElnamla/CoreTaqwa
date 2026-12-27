@@ -24,20 +24,23 @@ class CourseEditorScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final value = ref.watch(managedCourseProvider(courseId));
-    if (value.value case final course?) return _CourseEditor(course: course);
+    // After a failed reload the old content is still there, but outdated.
+    if (value.value case final course? when !value.hasError) {
+      return _CourseEditor(course: course);
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.creatorEditCourse)),
-      body: value.hasValue
-          ? MessageView(
-              icon: Icons.visibility_off_outlined,
-              message: l10n.courseUnavailable,
-            )
-          : value.hasError && !value.isLoading
+      body: value.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : value.hasError
           ? ErrorView(
               error: value.error!,
               onRetry: () => ref.invalidate(managedCourseProvider(courseId)),
             )
-          : const Center(child: CircularProgressIndicator()),
+          : MessageView(
+              icon: Icons.visibility_off_outlined,
+              message: l10n.courseUnavailable,
+            ),
     );
   }
 }
@@ -54,13 +57,16 @@ class _CourseEditor extends ConsumerStatefulWidget {
 class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
   var _problems = const <CourseProblem>[];
 
+  /// Typed for a new section that could not be saved.
+  var _unsavedTitle = '';
+
   ManagedCourse get _course => widget.course;
   ManagedCourseController get _controller =>
       ref.read(managedCourseProvider(_course.id).notifier);
 
-  Future<void> _run(Future<void> Function(CreatorRepository) change) async {
+  Future<bool> _run(Future<void> Function(CreatorRepository) change) {
     setState(() => _problems = const []);
-    await submit(() => _controller.run(change));
+    return submit(() => _controller.run(change));
   }
 
   Future<void> _submitForReview() => submit(() async {
@@ -100,9 +106,12 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
       label: l10n.creatorTitle,
       confirm: l10n.commonSave,
       maxLength: ManagedSection.maxTitle,
+      initial: _unsavedTitle,
     );
-    if (title != null && mounted) {
-      await _run((repository) => repository.addSection(_course.id, title));
+    if (title == null || !mounted) return;
+    _unsavedTitle = title;
+    if (await _run((repository) => repository.addSection(_course.id, title))) {
+      _unsavedTitle = '';
     }
   }
 

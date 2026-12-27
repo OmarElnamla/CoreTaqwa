@@ -459,6 +459,9 @@ const sampleQuizKey = {'q1': 'q1-right', 'q2': 'q2-right'};
 class FakeCreatorRepository implements CreatorRepository {
   final courses = <String, ManagedCourse>{};
   AppFailure? nextFailure;
+
+  /// Only for loading a course, for example after a change was saved.
+  AppFailure? nextFetchFailure;
   var _nextId = 0;
 
   String _newId(String kind) => '$kind-${_nextId++}';
@@ -557,6 +560,10 @@ class FakeCreatorRepository implements CreatorRepository {
   @override
   Future<ManagedCourse?> fetchCourse(String id) async {
     _maybeFail();
+    if (nextFetchFailure case final failure?) {
+      nextFetchFailure = null;
+      throw failure;
+    }
     return courses[id];
   }
 
@@ -757,7 +764,10 @@ class FakeModerationRepository implements ModerationRepository {
   ];
 
   @override
-  Future<bool> isAdmin() async => admin;
+  Future<bool> isAdmin() async {
+    _maybeFail();
+    return admin;
+  }
 
   @override
   Future<List<PendingCourse>> fetchQueue({
