@@ -3,6 +3,10 @@
 Newest first.
 
 ## 2026-12-27
+- Open issues fixed before Phase 5: a limit on quiz attempts, watched time after a video changes, progress lost when closing the app offline, answers lost when leaving a lesson.
+- A code review found more, also fixed: a lesson added twice after a failed reload, admin tools missing after an offline start, and Arabic vowel marks counted differently by the app and the database.
+- Decided with the owner: at most 30 quiz attempts per user in an hour, and an admin may approve their own course.
+- The sample quizzes were checked: two against the videos, SafeArea against the official Flutter documentation.
 - Phase 4 built: course, lesson and quiz editors, submission, review queue, reports, blocking.
 - A quiz that changes or is deleted while learners use it is handled.
 - Phase 4 checked on the emulator. It found an old bug: after logging in from the Profile tab, that tab could not be opened. Fixed, with a test.

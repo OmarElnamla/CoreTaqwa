@@ -15,10 +15,8 @@ Last updated: 2026-12-27
 
 - Test Phases 3 and 4 on a real phone, with the [Phase 3](../docs/phase-3-checklist.md) and [Phase 4](../docs/phase-4-checklist.md) checklists.
 - Run `npx supabase db push` before using this version with hosted Supabase.
-- Check the sample quiz questions against the videos. They were written without watching them.
 - Phase 2 was closed by the owner, but its checklist is not ticked. A real phone and hosted Supabase are untested.
 
-## To remember for Phase 5
+## Before Phase 5
 
-- Quiz attempts have no limit, so a script could fill `quiz_attempts`. Decide on a limit before launch.
-- An admin can approve their own course. Decide if that is acceptable.
+The open issues of Phases 2 to 4 are fixed or decided. What is left needs a real phone or the hosted project, see above.
