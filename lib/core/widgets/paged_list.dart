@@ -27,7 +27,8 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedList<T>> {
 
   // Rows read so far. Differs from the list length when a row came twice.
   var _offset = 0;
-  var _loadingMore = false;
+  // The page request that is running. A refresh replaces it with null.
+  Object? _request;
 
   /// Reads one page. Called for the first page inside [build], so it must not
   /// watch providers. Do that in [watchDependencies].
@@ -42,7 +43,7 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedList<T>> {
   @override
   Future<PagedList<T>> build() async {
     _offset = 0;
-    _loadingMore = false;
+    _request = null;
     if (!watchDependencies()) return PagedList<T>();
     final page = await fetchPage(offset: 0, limit: pageSize);
     _offset = page.length;
@@ -51,15 +52,15 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedList<T>> {
 
   Future<void> loadMore() async {
     final current = state.value;
-    if (_loadingMore || current == null || !current.hasMore) return;
-    _loadingMore = true;
+    if (_request != null || current == null || !current.hasMore) return;
+    final request = _request = Object();
     if (current.moreFailure != null) {
       state = AsyncData(PagedList(items: current.items, hasMore: true));
     }
     try {
       final page = await fetchPage(offset: _offset, limit: pageSize);
       // A refresh may have replaced the list while this page was loading.
-      if (!ref.mounted || !_loadingMore) return;
+      if (!ref.mounted || !identical(_request, request)) return;
       _offset += page.length;
       // A new row at the top pushes the others down, so one can repeat.
       final known = {for (final item in current.items) idOf(item)};
@@ -73,12 +74,12 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedList<T>> {
         ),
       );
     } on AppFailure catch (failure) {
-      if (!ref.mounted || !_loadingMore) return;
+      if (!ref.mounted || !identical(_request, request)) return;
       state = AsyncData(
         PagedList(items: current.items, hasMore: true, moreFailure: failure),
       );
     } finally {
-      _loadingMore = false;
+      if (identical(_request, request)) _request = null;
     }
   }
 }
