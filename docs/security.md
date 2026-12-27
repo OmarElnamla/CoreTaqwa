@@ -80,7 +80,7 @@ A Supabase anonymous user has the same `authenticated` role as a registered user
 
 - Answers are in `answer_keys`, which learners cannot read. `answer_choices` contains no hint.
 - `submit_quiz` returns only the score and right/wrong per question.
-- Retries are unlimited, so a learner can still find the answers by trying. That is part of the design (FR-24, FR-25).
+- A learner can still find the answers by trying. That is part of the design (FR-24, FR-25). The limit of 30 attempts per user in an hour slows this down and stops a script from filling `quiz_attempts`.
 
 ## Rules for privileged functions
 
@@ -104,6 +104,7 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 | Bots can create many guests | Supabase limits this to 30 guest sign-ins per hour per IP address. Consider CAPTCHA in Phase 5 |
 | That same limit can block a classroom on one Wi-Fi network | Raise the limit in the dashboard before launch |
 | Old guest accounts are never removed automatically | Choose a clean-up rule in Phase 5 |
+| An admin can approve their own course | Accepted by the owner on 2026-12-27, because there may be only one admin. Decide again when there are more |
 | Watch progress is reported by the phone | Limited by server checks, see [database.md](database.md) |
 
 ## Tests
@@ -136,6 +137,10 @@ Phase 4, run against a local Supabase database:
 - Waiting and published courses are locked, including their quizzes, and an outdated approval is refused.
 - Admin functions refuse everyone else, including `get_creator_email`.
 - Reports are visible to their author and admins. Blocks are visible to their owner only, and hide the creator from Home and My Learning.
+
+After Phase 4, run against a local Supabase database:
+- The 31st quiz attempt within an hour is refused in every lesson and not stored. Other users are not affected.
+- Changing the video of a lesson clears the watched time of unfinished learners, and never undoes a completed lesson.
 
 Checked by hand with two connections, because one test cannot do it: adding a lesson and submitting the same course wait for each other.
 

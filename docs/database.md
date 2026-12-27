@@ -268,6 +268,8 @@ Index: `(lesson_id)`.
 
 `watched_at` exists because the video length is not stored. Without it, the server could not know that the video was already watched when the quiz is passed later.
 
+When a creator changes the video of a lesson, a trigger clears `watched` and `watched_at` of everyone who has not completed it, because those seconds belong to the old video. Completed lessons stay complete.
+
 There is no enrolment table. A course appears in My Learning once the user has a progress row for any of its lessons.
 
 ### `public.quiz_attempts` (Phase 3)
@@ -323,7 +325,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `am_i_admin()` | 1 | Anyone signed in | Returns true or false for the caller only |
 | `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title |
 | `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets `watched_at` at 90%, and completes the lesson if its quiz, if any, was passed. Returns `watched_seconds`, `is_watched`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
-| `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson |
+| `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson. The 31st attempt of a user within an hour is refused with `CT002` |
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
 | `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `missing_answer`. An empty list means submitted |

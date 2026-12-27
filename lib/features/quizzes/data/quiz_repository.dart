@@ -16,7 +16,8 @@ abstract interface class QuizRepository {
   Future<Quiz?> fetchQuiz(String lessonId);
 
   /// Grades [answers], which map each question ID to the chosen choice ID.
-  /// Fails with [ValidationReason.quizChanged] if the quiz was edited.
+  /// Fails with [ValidationReason.quizChanged] if the quiz was edited, and
+  /// with [ValidationReason.tooManyAttempts] after 30 attempts in an hour.
   Future<QuizResult> submit({
     required String lessonId,
     required Map<String, String> answers,
@@ -57,10 +58,13 @@ class SupabaseQuizRepository implements QuizRepository {
           )
           .single();
     } on PostgrestException catch (error) {
-      // The app always answers every question it loaded, so the quiz itself
-      // must be different now.
-      if (error.code != '22023') rethrow;
-      throw const ValidationFailure(ValidationReason.quizChanged);
+      throw switch (error.code) {
+        // The app always answers every question it loaded, so the quiz itself
+        // must be different now.
+        '22023' => const ValidationFailure(ValidationReason.quizChanged),
+        'CT002' => const ValidationFailure(ValidationReason.tooManyAttempts),
+        _ => error,
+      };
     }
     return QuizResult(
       scorePercent: row['score_percent'] as int,

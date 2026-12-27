@@ -209,6 +209,7 @@
   "quizTrue": "True",
   "quizFalse": "False",
   "quizChanged": "This quiz was changed. Please answer the new questions.",
+  "quizTooMany": "You have taken many quizzes in the last hour. Your answers are kept, so please try again later.",
   "creatorMyCourses": "My courses",
   "creatorNewCourse": "New course",
   "creatorEmpty": "Create your first course.",

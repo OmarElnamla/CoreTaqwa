@@ -47,7 +47,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-21** A lesson may have a quiz, shown below the video. It never covers the player.
 - **FR-22** Question types are multiple choice (2 to 6 choices, one correct) and true/false.
 - **FR-23** Quizzes are graded on the server. The app never receives the correct answers of a quiz it is taking.
-- **FR-24** The default pass mark is 70%. The creator can change it per lesson. Retries are unlimited.
+- **FR-24** The default pass mark is 70%. The creator can change it per lesson. Retries are unlimited, with at most 30 attempts per user in an hour, in all lessons together.
 - **FR-25** After an attempt, the learner sees the score and which questions were right or wrong, but not the correct choice.
 
 ### Creating courses
