@@ -143,6 +143,10 @@ void main() {
     await app.tap(app.l10n.warnTransferContinue);
     expect(app.auth.currentStatus, isA<Registered>());
     expect(find.text(app.l10n.homeEmpty), findsOneWidget);
+
+    // The Profile tab must not remember the login page it was left on.
+    await app.tap(app.l10n.navProfile);
+    expect(find.text(app.l10n.authLogOut), findsOneWidget);
   });
 
   testInBothLanguages('a guest is warned before leaving the session', (

@@ -16,8 +16,11 @@ class AppShell extends StatelessWidget {
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
+        // Subpages cover this bar, so a tab always opens its own first page.
+        // Restoring the last address could return to a page the user may no
+        // longer open, such as login, and the router would send them to Home.
         onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+            shell.goBranch(index, initialLocation: true),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
