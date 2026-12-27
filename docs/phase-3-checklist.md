@@ -34,4 +34,4 @@ Open "The first YouTube video". It has 3 questions and a pass mark of 70%, so al
 - Hosted Supabase is untested. It needs `npx supabase db push` before the Phase 3 app works with it.
 - Answers that were not submitted are lost when leaving the lesson.
 - Retries are unlimited, so a patient learner can find the answers by trying. This is by design (FR-24, FR-25).
-- If a creator changes a quiz while a learner has it open, submitting shows a general error until the lesson is reopened. This cannot happen before Phase 4, so handle it there.
+- If a creator changes a quiz while a learner has it open, submitting says so and loads the new questions.

@@ -64,7 +64,7 @@ Quiz under the video, server grading, retries. Tables: `questions`, `answer_choi
 
 My courses, editors, submission, admin review, reports, blocking. Tables: `reports`, `blocked_creators`.
 
-**Decide first:** Q2.
+**Decided:** a published course goes back to draft before it can be edited, and needs approval again (Q2).
 
 **Done when**
 - A registered user can build, submit, withdraw and resubmit a course on a phone

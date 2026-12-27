@@ -172,7 +172,7 @@ Also not requested, so not planned: search, categories, ratings, course cover up
 | ID | Question | Recommended | Needed by |
 |---|---|---|---|
 | Q1 | YouTube's rules conflict with locked lessons (details below). | **Built with A:** every lesson is open | Phase 2 |
-| Q2 | What happens when a creator edits a published course? | Back to draft and re-approval | Phase 4 |
+| Q2 | What happens when a creator edits a published course? | **Built with:** back to draft and re-approval | Phase 4 |
 | Q3 | `youtube_player_iframe` is no longer maintained. Use its replacement, `youtube_player`? | **Built with** `youtube_player` | Phase 2 |
 | Q4 | Add privacy policy consent at onboarding, and account deletion in the app? | Yes to both | Consent: Phase 1. Deletion: Phase 5 |
 | Q5 | App name, application ID, and email sending service? | See the Phase 1 setup in [roadmap.md](roadmap.md) | Phase 1 |

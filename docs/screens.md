@@ -75,7 +75,7 @@ The tables below list only what is specific to each screen.
 | **S03 Welcome back** | Log in, Continue as guest | Creating a guest: loading, error | No session |
 | **S04 Home** | Placeholder in Phase 1. Course list from Phase 2 | Empty: "Courses will appear here soon" | All |
 | **S05 My Learning** | Placeholder in Phase 1. Started courses with progress from Phase 2 | Empty: "You haven't started a course yet", with a link to Home | All |
-| **S06 Create** | Guest: why an account is needed, Create account, Log in. Registered: placeholder until Phase 4 | - | All, content differs |
+| **S06 Create** | Guest: why an account is needed, Create account, Log in. Registered: My courses (Phase 4) | - | All, content differs |
 | **S07 Profile and settings** | Nickname, own email with "Your email is hidden from other users", language, theme (system, light, dark). Guest: Create account, Log in, Leave guest session. Registered: Edit nickname, Log out | No nickname yet: prompt to choose one | All |
 | **S08 Add email** | Email field, hidden-email note, Continue | Invalid email. Email already registered: offer Log in. Too many requests: wait message | Guest |
 | **S09 Enter code** | 6-digit field, the email it was sent to, Resend with a 60-second countdown, Change email | Wrong code, expired code, too many attempts. Accepts Arabic and English digits. The field is always left to right | Guest, or during a reset |

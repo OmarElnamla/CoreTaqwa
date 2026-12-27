@@ -55,7 +55,7 @@ bilingual_learning_app/
 │   │   ├── settings/           language, theme and the settings store
 │   │   ├── errors/             AppFailure and mapping
 │   │   ├── theme/              colors, spacing, text styles
-│   │   └── widgets/            loading, empty, offline and error views
+│   │   └── widgets/            state views, paged lists, dialogs
 │   ├── l10n/                   app_en.arb, app_ar.arb
 │   └── features/
 │       ├── auth/
@@ -70,11 +70,12 @@ bilingual_learning_app/
 │       ├── quizzes/            quiz data, answers and results
 │       ├── home/               published courses
 │       ├── learning/           started courses
-│       └── create/
+│       ├── creator/            My courses, and the course, lesson and quiz editors
+│       └── moderation/         reports, blocking, review queue
 └── test/                       mirrors lib/
 ```
 
-Later phases add `creator` and `moderation`. A folder is created only when it has a file to hold.
+A folder is created only when it has a file to hold.
 
 Rules:
 - A feature may use another feature's `domain` and providers, never its widgets or `data` files.

@@ -91,7 +91,7 @@ Type a plain `|` in the subject. New accounts use the **Change email address** t
    ```
 
 ### 7. Make yourself an admin
-Admin tools arrive in Phase 4, so this can wait.
+The admin tools are in Profile: Review queue and Reports. For the local database, run the same SQL in the local Studio (`npx supabase status` shows its address).
 1. Create an account in the app.
 2. Open the SQL editor in the dashboard and run, with your own email:
    ```sql
