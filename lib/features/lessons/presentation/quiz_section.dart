@@ -213,14 +213,34 @@ class _QuestionCard extends StatelessWidget {
   }
 }
 
-class _ResultCard extends StatelessWidget {
+class _ResultCard extends StatefulWidget {
   const _ResultCard({required this.result, required this.onRetry});
 
   final QuizResult result;
   final VoidCallback onRetry;
 
   @override
+  State<_ResultCard> createState() => _ResultCardState();
+}
+
+class _ResultCardState extends State<_ResultCard> {
+  @override
+  void initState() {
+    super.initState();
+    // The right and wrong marks push the result down, often off the screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 300),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final result = widget.result;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Column(
@@ -252,7 +272,7 @@ class _ResultCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        OutlinedButton(onPressed: onRetry, child: Text(l10n.quizRetry)),
+        OutlinedButton(onPressed: widget.onRetry, child: Text(l10n.quizRetry)),
       ],
     );
   }

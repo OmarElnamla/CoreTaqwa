@@ -61,6 +61,11 @@ void main() {
 
     await answer(app, 'لون', 'صحيح');
     expect(find.text(app.l10n.quizNotPassed), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.text(app.l10n.quizRetry)).dy,
+      lessThanOrEqualTo(tester.view.physicalSize.height),
+      reason: 'the result scrolls into view',
+    );
     expect(find.text(app.l10n.quizScore(50)), findsOneWidget);
     expect(find.text(app.l10n.quizRight), findsOneWidget);
     expect(find.text(app.l10n.quizWrong), findsOneWidget);

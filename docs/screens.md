@@ -101,7 +101,7 @@ Dialogs:
 | **S04 Home** (full) | Published courses, newest first: title, creator nickname, language badge, first video's thumbnail | Empty. Loading more. Pull to refresh | All |
 | **S05 My Learning** (full) | Started courses, progress bar, Continue | Course not available: neutral card, progress kept | All |
 | **S14 Course details** | Title, description, creator, sections and lessons with status (done, next), Start or Continue | Course no longer available | All |
-| **S15 Lesson** | Player on top, title, watched progress, Next lesson. Quiz below from Phase 3 | Video removed or not embeddable. Progress not saved yet: retried automatically | All |
+| **S15 Lesson** | Player on top, title, watched progress, the quiz from Phase 3, Next lesson | Video removed or not embeddable. Progress not saved yet: retried automatically | All |
 
 ## Phase 3: Quizzes
 

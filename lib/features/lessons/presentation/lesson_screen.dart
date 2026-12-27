@@ -209,6 +209,11 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
                       ),
                     ),
                   ],
+                  QuizSection(
+                    lessonId: lesson.id,
+                    isArabic: widget.course.isArabic,
+                    progress: progress,
+                  ),
                   if (next != null) ...[
                     const SizedBox(height: Spacing.lg),
                     OutlinedButton(
@@ -218,11 +223,6 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
                       child: Text(l10n.lessonOpenNext),
                     ),
                   ],
-                  QuizSection(
-                    lessonId: lesson.id,
-                    isArabic: widget.course.isArabic,
-                    progress: progress,
-                  ),
                 ],
               ),
             ),
