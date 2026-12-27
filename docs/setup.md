@@ -19,6 +19,7 @@ Nothing is sent over the internet, and emails arrive in a test inbox.
 3. If `config/env.json` does not exist, copy `config/env.example.json` to `config/env.json` and fill in:
    - `SUPABASE_URL`: `http://10.0.2.2:54321` (how the Android emulator reaches your PC)
    - `SUPABASE_PUBLISHABLE_KEY`: the publishable key from step 2
+   - `SUPPORT_EMAIL`: can stay empty. Only a release build needs it, see [launch.md](launch.md)
 4. Start an Android emulator, then run:
    ```powershell
    flutter run --dart-define-from-file=config/env.json

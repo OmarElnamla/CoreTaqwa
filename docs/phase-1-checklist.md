@@ -44,4 +44,4 @@ Use a real phone or an emulator. Do it once in Arabic and once in English.
 - The privacy policy and terms are a placeholder page. The real texts are needed before launch.
 - The login session is stored unencrypted in the app's private storage, which is Supabase's default. Other apps cannot read it, and backups are off.
 - Changing the email address of an existing account is not included, because it was not requested.
-- A guest who logs in to another account leaves an unused guest record in the database. Clean-up is planned for Phase 5.
+- A guest who logs in to another account leaves an unused guest record in the database. A nightly job deletes it after 180 days without use.

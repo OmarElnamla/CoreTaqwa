@@ -76,7 +76,9 @@ My courses, editors, submission, admin review, reports, blocking. Tables: `repor
 
 ## Phase 5: Launch
 
-Policies, store release and operations. No new learning features.
+Policies, store release and operations. No new learning features. The owner's steps are in [launch.md](launch.md).
+
+**Decided (2026-12-27):** no CAPTCHA at launch. Guests are deleted after 180 days without use, or at once when they leave. The legal pages are in a small public GitHub repository. A separate support address is shown in public.
 
 **Done when**
 - The YouTube name or logo is shown as YouTube's branding guidelines require

@@ -3,6 +3,10 @@
 Newest first.
 
 ## 2026-12-27
+- Phase 5 built: account deletion, nightly clean-up of old guests, privacy policy and terms (app and web), the YouTube logo, reports about creators, app icon, release signing, launch guide.
+- Decided with the owner: a new support address, a public repository `coretaqwa-legal` for the web pages, old guests deleted after 180 days, no CAPTCHA at launch.
+- The accessibility test found that the YouTube logo had no name for screen readers. Fixed.
+- Correction: earlier notes said `npx supabase db push` for the hosted project. It needs `--remote`, otherwise it changes the local database.
 - Open issues fixed before Phase 5: a limit on quiz attempts, watched time after a video changes, progress lost when closing the app offline, answers lost when leaving a lesson.
 - A code review found more, also fixed: a lesson added twice after a failed reload, admin tools missing after an offline start, and Arabic vowel marks counted differently by the app and the database.
 - Decided with the owner: at most 30 quiz attempts per user in an hour, and an admin may approve their own course.
