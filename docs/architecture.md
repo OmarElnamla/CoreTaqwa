@@ -136,7 +136,7 @@ Password reset: `resetPasswordForEmail()`, then `verifyOTP(type: recovery)`, the
 2. `WatchTracker` counts a movement only if it is no faster than playback allows. A skip is a jump, so it is ignored.
 3. Every 10 seconds, on pause and when leaving the lesson, the played ranges go to `ProgressController`. It lives as long as the app, so leaving a lesson loses nothing.
 4. `save_watch_progress` on the server merges the ranges and decides whether the lesson is watched and complete. The app never decides this.
-5. If saving fails, the ranges are kept in memory and sent again every 10 seconds.
+5. If saving fails, the ranges are sent again every 10 seconds. They are also kept on the device, so closing the app loses nothing. After a restart they are sent when the lesson is played again, because sending needs the video length, which is never stored.
 
 The queue is cleared when the user changes, so one user's progress is never saved for another.
 
@@ -145,6 +145,7 @@ The queue is cleared when the user changes, so one user's progress is never save
 1. `QuizController` loads the questions when a lesson opens. They contain no hint about the correct choice.
 2. `submit_quiz` on the server grades the answers, stores the attempt and decides whether the lesson is complete.
 3. The result goes to `ProgressController`, so the course page and My Learning show the same status. Leaving the lesson while a quiz is graded does not lose it.
+4. Answers that were not submitted are kept until the app is closed.
 
 The widget is in `lessons`, because a feature may not use another feature's widgets.
 

@@ -139,6 +139,7 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
 
   void _send(List<PlayedRange> ranges) => _progress.add(
     widget.lesson.id,
+    videoId: widget.lesson.videoId,
     ranges: ranges,
     durationSeconds: _durationSeconds,
   );

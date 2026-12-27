@@ -11,6 +11,14 @@ import '../domain/quiz.dart';
 final quizControllerProvider = AsyncNotifierProvider.autoDispose
     .family<QuizController, QuizState?, String>(QuizController.new);
 
+/// Answers that were not submitted yet, by lesson ID, so that leaving a lesson
+/// does not lose them. They are forgotten when the app closes.
+final _draftsProvider = Provider<Map<String, Map<String, String>>>((ref) {
+  // They belong to one user.
+  ref.watch(currentUserIdProvider);
+  return {};
+});
+
 class QuizState {
   const QuizState({
     required this.quiz,
@@ -48,18 +56,25 @@ class QuizController extends AsyncNotifier<QuizState?> {
     // Attempts belong to one user: start again when the user changes.
     ref.watch(authControllerProvider.select((status) => status.userId));
     final quiz = await ref.watch(quizRepositoryProvider).fetchQuiz(lessonId);
-    return quiz == null ? null : QuizState(quiz: quiz);
+    if (quiz == null) return null;
+    final draft = ref.watch(_draftsProvider)[lessonId] ?? const {};
+    return QuizState(
+      quiz: quiz,
+      answers: {
+        // The creator may have changed the quiz in the meantime.
+        for (final question in quiz.questions)
+          if (question.choices.any((c) => c.id == draft[question.id]))
+            question.id: draft[question.id]!,
+      },
+    );
   }
 
   void choose(String questionId, String choiceId) {
     final current = state.value;
     if (current == null || !current.canAnswer) return;
-    state = AsyncData(
-      QuizState(
-        quiz: current.quiz,
-        answers: {...current.answers, questionId: choiceId},
-      ),
-    );
+    final answers = {...current.answers, questionId: choiceId};
+    ref.read(_draftsProvider)[lessonId] = answers;
+    state = AsyncData(QuizState(quiz: current.quiz, answers: answers));
   }
 
   /// Sends the answers to be graded. [progress] is what the lesson shows now.
@@ -81,6 +96,7 @@ class QuizController extends AsyncNotifier<QuizState?> {
           .read(quizRepositoryProvider)
           .submit(lessonId: lessonId, answers: current.answers);
       if (!ref.mounted || _userId != userId) return;
+      ref.read(_draftsProvider).remove(lessonId);
       ref
           .read(progressControllerProvider.notifier)
           .recordQuiz(

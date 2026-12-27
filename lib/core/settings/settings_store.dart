@@ -7,7 +7,7 @@ abstract interface class SettingsStore {
   Future<void> write(SettingKey key, String value);
 }
 
-enum SettingKey { language, themeMode, onboardingDone }
+enum SettingKey { language, themeMode, onboardingDone, pendingProgress }
 
 class DeviceSettingsStore implements SettingsStore {
   DeviceSettingsStore._(this._prefs);

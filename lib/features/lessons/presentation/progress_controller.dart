@@ -6,6 +6,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
+import '../data/pending_progress_store.dart';
 import '../data/progress_repository.dart';
 import '../domain/watch_tracker.dart';
 
@@ -25,18 +26,30 @@ class ProgressState {
 /// Sends watch progress to the server and retries until it arrives.
 ///
 /// It lives as long as the app, so leaving a lesson does not lose anything.
+/// Unsaved progress is also kept on the device, in case the app is closed.
 class ProgressController extends Notifier<ProgressState> {
   static const retryDelay = Duration(seconds: 10);
 
   var _queue = <String, _Pending>{};
+
+  /// Left over from an earlier run. Each waits until its lesson is opened
+  /// again, because the video length is needed to send it.
+  var _restored = <String, UnsavedLesson>{};
+  String? _userId;
   Timer? _retry;
   var _isSending = false;
 
   @override
   ProgressState build() {
     // Progress belongs to one user: forget it when the user changes.
-    ref.watch(authControllerProvider.select((status) => status.userId));
+    _userId = ref.watch(
+      authControllerProvider.select((status) => status.userId),
+    );
     _queue = {};
+    _restored = switch (_userId) {
+      final userId? => ref.read(pendingProgressStoreProvider).read(userId),
+      null => {},
+    };
     _isSending = false;
     ref.onDispose(() => _retry?.cancel());
     return const ProgressState();
@@ -45,13 +58,41 @@ class ProgressController extends Notifier<ProgressState> {
   /// Queues played [ranges]. An empty list only marks the lesson as started.
   void add(
     String lessonId, {
+    required String videoId,
     required List<PlayedRange> ranges,
     required int durationSeconds,
   }) {
-    _queue.putIfAbsent(lessonId, _Pending.new)
+    final restored = _restored.remove(lessonId);
+    final pending = _queue.putIfAbsent(lessonId, _Pending.new);
+    // Seconds of a video that was replaced do not count for the new one.
+    final before = pending.videoId == videoId
+        ? pending.ranges
+        : restored?.videoId == videoId
+        ? restored!.ranges
+        : const <PlayedRange>[];
+    pending
+      ..videoId = videoId
       ..durationSeconds = durationSeconds
-      ..ranges = mergeRanges([...?_queue[lessonId]?.ranges, ...ranges]);
+      ..ranges = mergeRanges([...before, ...ranges]);
+    _keep();
     _send();
+  }
+
+  /// Writes what the server does not have yet to the device.
+  void _keep() {
+    final userId = _userId;
+    if (userId == null) return;
+    unawaited(
+      ref.read(pendingProgressStoreProvider).write(userId, {
+        ..._restored,
+        for (final MapEntry(key: lessonId, value: pending) in _queue.entries)
+          if (pending.sending.isNotEmpty || pending.ranges.isNotEmpty)
+            lessonId: (
+              videoId: pending.videoId,
+              ranges: mergeRanges([...pending.sending, ...pending.ranges]),
+            ),
+      }),
+    );
   }
 
   /// Records a graded quiz, which may have completed the lesson.
@@ -98,7 +139,9 @@ class ProgressController extends Notifier<ProgressState> {
     for (final MapEntry(key: lessonId, value: pending)
         in queue.entries.toList()) {
       final ranges = pending.ranges;
-      pending.ranges = const [];
+      pending
+        ..sending = ranges
+        ..ranges = const [];
       var failed = false;
       LessonProgress? progress;
       try {
@@ -128,6 +171,8 @@ class ProgressController extends Notifier<ProgressState> {
         pending.ranges = mergeRanges([...ranges, ...pending.ranges]);
       }
       if (!identical(queue, _queue)) return false; // The user changed.
+      pending.sending = const [];
+      _keep();
       state = ProgressState(
         saved: {...state.saved, lessonId: ?progress},
         unsaved: failed
@@ -141,6 +186,10 @@ class ProgressController extends Notifier<ProgressState> {
 }
 
 class _Pending {
+  String videoId = '';
   int durationSeconds = 0;
   List<PlayedRange> ranges = const [];
+
+  /// On their way to the server.
+  List<PlayedRange> sending = const [];
 }

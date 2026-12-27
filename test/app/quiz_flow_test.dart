@@ -198,4 +198,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(app.l10n.courseCompleted), findsOneWidget);
   });
+
+  testInBothLanguages('leaving a lesson keeps the answers', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    await app.tap('اسم لقيمة');
+    await app.back();
+    await app.tap(app.l10n.courseStart);
+    await app.tap('صحيح');
+    await app.tap(app.l10n.quizSubmit);
+    expect(find.text(app.l10n.quizPassed), findsOneWidget);
+
+    // A graded quiz starts empty.
+    await app.back();
+    await app.tap(app.l10n.commonContinue);
+    await tester.pumpAndSettle();
+    expect(canSubmit(tester, app), isFalse);
+  });
+
+  testInBothLanguages('too many attempts are explained', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    app.quizzes.nextFailure = const ValidationFailure(
+      ValidationReason.tooManyAttempts,
+    );
+    await answer(app, 'اسم لقيمة', 'صحيح');
+    expect(find.text(app.l10n.quizTooMany), findsOneWidget);
+    // The answers are still there.
+    await app.tap(app.l10n.quizSubmit);
+    expect(find.text(app.l10n.quizPassed), findsOneWidget);
+  });
 }
