@@ -77,7 +77,7 @@ The tables below list only what is specific to each screen.
 | **S05 My Learning** | Placeholder in Phase 1. Started courses with progress from Phase 2 | Empty: "You haven't started a course yet", with a link to Home | All |
 | **S06 Create** | Guest: why an account is needed, Create account, Log in. Registered: My courses (Phase 4) | - | All, content differs |
 | **S07 Profile and settings** | Nickname, own email with "Your email is hidden from other users", language, theme (system, light, dark). Guest: Create account, Log in, Leave guest session. Registered: Edit nickname, Log out, Delete account | No nickname yet: prompt to choose one | All |
-| **S08 Add email** | Email field, hidden-email note, Continue | Invalid email. Email already registered: offer Log in. Too many requests: wait message | Guest |
+| **S08 Add email** | Email field, hidden-email note, Continue, "Continue with Google" (also on the log in page) | Invalid email. Email already registered: offer Log in. Too many requests: wait message | Guest |
 | **S09 Enter code** | 6-digit field, the email it was sent to, Resend with a 60-second countdown, Change email | Wrong code, expired code, too many attempts. Accepts Arabic and English digits. The field is always left to right | Guest, or during a reset |
 | **S10 Set password** | Password with show/hide, rules, Save. Used for new accounts and resets | Weak password. Reopened after an interrupted sign-up | After S09 |
 | **S11 Nickname** | Nickname field with the rules, Save | Taken, invalid, reserved. "Later" is allowed after sign-up, but creating a course needs a nickname | Registered |
@@ -128,7 +128,7 @@ Dialogs:
 | Screen | Purpose and elements | Access |
 |---|---|---|
 | **S25 About and legal** | Privacy policy, terms, YouTube Terms of Service and Google Privacy Policy links, open-source licenses, version, "Developed with YouTube" logo. Opens before the first guest is created. The policy and terms also open offline | All |
-| **S26 Delete account** (Q4) | What will be deleted, confirmation with password. Then S03 with a short message. Wrong password, offline | Registered |
+| **S26 Delete account** (Q4) | What will be deleted, confirmation with password, or with the Google account of someone who has no password. Then S03 with a short message. Wrong password, wrong Google account, offline | Registered |
 
 ## Right-to-left rules
 

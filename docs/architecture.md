@@ -43,6 +43,7 @@ bilingual_learning_app/
 │   └── env.json                git-ignored
 ├── assets/
 │   ├── fonts/
+│   ├── google/                 the logo from Google's button kit, never edit these files
 │   ├── legal/                  privacy policy and terms, the only source for app and web
 │   └── youtube/                official logo, never edit these files
 ├── tool/                       legal_pages.dart writes the public web pages
@@ -117,7 +118,7 @@ Riverpod is used without code generation, so there is less to learn and no build
 | `NoSession` | First launch, or logged out | Onboarding, or Welcome back |
 | `Guest` | Anonymous session | App |
 | `PasswordPending` | Email verified, password not set yet | Set password |
-| `Registered` | Full account | App |
+| `Registered` | Full account, with a password, with Google, or both | App |
 
 Rules:
 - A guest is created only by pressing Start in onboarding or "Continue as guest". Start-up code never creates one, so a network problem can never replace a user's session.
@@ -132,6 +133,8 @@ Upgrading a guest, which keeps the user ID:
 Step 2 returns a new login token that already says the user is not a guest, so no extra refresh is needed. This was checked against a local Supabase.
 
 If the app closes between steps 2 and 3, the account has no password. Step 3 therefore also saves a `password_set` marker in the user metadata, and its absence produces the `PasswordPending` state. The marker only guides the screens and grants no rights.
+
+Google: the phone gives the app a token signed by Google, and `linkIdentityWithIdToken()` adds it to the guest. `signInWithIdToken()` must **not** be used for a guest, because it switches to another user. If the server answers `identity_already_exists` or `email_exists`, the app warns first and then uses `signInWithIdToken()` to open the existing account. Supabase joins a Google account and an email account with the same verified address. Only `google_accounts.dart` uses the `google_sign_in` package.
 
 Password reset: `resetPasswordForEmail()`, then `verifyOTP(type: recovery)`, then `updateUser(password)`.
 

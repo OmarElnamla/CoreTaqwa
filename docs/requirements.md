@@ -25,8 +25,9 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-05** A registered user can log in, log out and reset a forgotten password with a 6-digit code.
 - **FR-06** A registered user chooses a unique nickname and can change it.
 - **FR-07** Before a guest logs in to an existing account, or resets that account's password, the app warns that guest progress on this device will not transfer.
+- **FR-37** On Android, "Continue with Google" creates an account or logs in. A guest keeps the same user ID and progress. If the Google account or its email already has an account, the app warns as in FR-07 and then opens that account.
 - **FR-08** Before a guest leaves the guest session, the app warns that progress will be lost. Leaving deletes the guest and their data at once. The server also deletes guests that were not used for 180 days.
-- **FR-36** A registered user can delete the account in the app, after entering the password. This deletes their profile, progress and courses at once. **[Q4]**
+- **FR-36** A registered user can delete the account in the app, after entering the password. Someone without a password chooses the same Google account again. This deletes their profile, progress and courses at once. **[Q4]**
 - **FR-09** Wherever email is requested or shown, the app says "Your email is hidden from other users". It never says "completely anonymous".
 
 ### Languages
@@ -161,7 +162,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons, payments, certificates, notifications, website. Do not build these or add tables for them.
 
-Also not requested, so not planned: search, categories, ratings, course cover uploads, social login, transferring guest progress into an existing account.
+Also not requested, so not planned: search, categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
 
 ## 6. Assumptions
 

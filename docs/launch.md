@@ -22,9 +22,12 @@ Create `config/release.json`. Git ignores it.
 {
   "SUPABASE_URL": "https://your-project-ref.supabase.co",
   "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_...",
-  "SUPPORT_EMAIL": "the address from step 1"
+  "SUPPORT_EMAIL": "the address from step 1",
+  "GOOGLE_WEB_CLIENT_ID": "from google-sign-in.md, or leave it empty"
 }
 ```
+
+For "Continue with Google", follow [google-sign-in.md](google-sign-in.md). Its last fingerprint comes from Play Console after your first upload in step 8.
 
 A release build shows only an error page if the address is missing or the URL is not https.
 
@@ -96,6 +99,7 @@ Create the app in [Play Console](https://play.google.com/console): name **CoreTa
 | Data | Collected | Shared | Required | Purpose |
 |---|---|---|---|---|
 | Email address | Yes | No | Optional | Account management |
+| Name (only with "Continue with Google") | Yes | No | Optional | Account management |
 | User IDs (random ID, nickname) | Yes | No | Required | App functionality, account management |
 | App interactions (watched parts, quiz results, blocks) | Yes | Yes, with YouTube: the videos you play | Required | App functionality |
 | Other user-generated content (courses, quizzes, reports) | Yes | No | Optional | App functionality |

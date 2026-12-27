@@ -18,9 +18,10 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 1. Create the support address.
 2. Set up the hosted Supabase project, with an email service. Run `npx supabase db push --remote`.
 3. Create the empty public repository `coretaqwa-legal`. Claude can then push the three pages.
-4. Read the legal texts and the data safety answers.
-5. Create the upload key and the Google Play account, and find 12 testers.
-6. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md) and [Phase 5](../docs/phase-5-checklist.md).
+4. For "Continue with Google", follow [google-sign-in.md](../docs/google-sign-in.md). Until then the button is hidden. It is untested with a real Google account.
+5. Read the legal texts and the data safety answers.
+6. Create the upload key and the Google Play account, and find 12 testers.
+7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md) and [Phase 5](../docs/phase-5-checklist.md).
 
 ## Next for Claude
 

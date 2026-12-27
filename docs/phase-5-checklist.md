@@ -22,6 +22,8 @@ Use an account you do not need.
 - [ ] A course that this account had published is no longer on Home
 - [ ] A guest who leaves the guest session starts again without progress
 
+- [ ] The checks in [google-sign-in.md](google-sign-in.md), step 5
+
 ## Reports
 - [ ] A course menu offers to report the course or its creator, and an admin sees the reason
 
@@ -45,6 +47,5 @@ Automated tests check tap sizes, names for screen readers and text contrast on t
 
 - Untested: a real phone, iOS, hosted Supabase, real emails, TalkBack, and Google Play itself. For the emulator test, the check for an https address was switched off, because the local Supabase has none.
 - Google's data safety answers in [launch.md](launch.md) and the legal texts need the owner's review. A lawyer should read the legal texts.
-- The iOS app still has the Flutter icon. Android comes first.
-- If the connection breaks at the exact moment an account is deleted, the app can show an error although the account is gone. The next start then opens the welcome page.
+- If the connection breaks at the exact moment an account is deleted, the app shows the offline message although the account may be gone. Pressing the button again finishes it.
 - Banning a user is done in the Supabase dashboard, not in the app.

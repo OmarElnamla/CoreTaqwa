@@ -36,5 +36,4 @@ Use a real phone if you can. Do it once in Arabic and once in English. The sampl
 - Suggested videos inside the YouTube player cannot be turned off. Links to YouTube open outside the app. If a suggestion plays inside the lesson, the code ignores it, but this was not seen in a real run.
 - The video starts from the beginning each time. The parts already watched still count.
 - Progress that could not be saved is kept on the device. After a restart it is sent when the lesson is played again. If the app is killed while playing, up to the last 10 seconds are lost.
-- "Video from YouTube" is shown as text under each picture. Check YouTube's [branding guidelines](https://developers.google.com/youtube/terms/branding-guidelines) before launch, because its official logo may be required.
 - The hosted project has no courses until a creator publishes one.

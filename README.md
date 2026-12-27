@@ -5,7 +5,7 @@ A bilingual (Arabic and English) learning app built with Flutter and Supabase. C
 Status: Phase 5 (launch) is built. The release itself is waiting for the owner. See the [roadmap](docs/roadmap.md).
 
 - [Setup and run](docs/setup.md)
-- [Launch guide](docs/launch.md)
+- [Launch guide](docs/launch.md) and [Google sign-in](docs/google-sign-in.md)
 - [Requirements](docs/requirements.md)
 - [Database](docs/database.md) and [security](docs/security.md)
 - [Screens](docs/screens.md)

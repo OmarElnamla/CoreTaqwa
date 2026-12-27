@@ -25,6 +25,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 | `docs/architecture.md` | Folders, data flow, naming, auth flows |
 | `docs/roadmap.md` | Phases and "done when" lists |
 | `docs/setup.md` | Running the app, hosted Supabase setup |
+| `docs/google-sign-in.md` | Google client IDs, and how to test Google sign-in |
 | `docs/launch.md` | Release build, legal web pages, Google Play, requests by email |
 
 If code and docs must differ, ask, then update the docs in the same commit.
@@ -53,7 +54,8 @@ Security
 - Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.
 
 Auth
-- Upgrade a guest with `updateUser()`, never `signUp()`, which would create a second user.
+- Upgrade a guest with `updateUser()` or `linkIdentityWithIdToken()`, never `signUp()` or `signInWithIdToken()`, which would create or open a second user.
+- Never copy the name or picture from Google into `profiles` or any screen.
 - Start-up code never creates a guest.
 
 UI

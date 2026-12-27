@@ -97,6 +97,13 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 - The config file is git-ignored. `--dart-define-from-file` keeps values out of git but does not hide them inside the app, so it must never contain a secret.
 - Android backup is turned off for the app, so an old session is not restored to another device.
 
+## Google sign-in
+
+- The server checks Google's signature, that the token was made for this app, and a random value (nonce) that proves this app asked for it.
+- Google sends the name, picture address and email. Supabase keeps them in `auth`, which only the user can read. `profiles` gets none of it, so a real name never becomes a nickname.
+- Before deleting, the app compares the chosen Google account with the user's own. Otherwise another account would be opened and deleted.
+- Only the client ID is in the app. The app refuses to start with a client secret in its place.
+
 ## Known limits
 
 | Limit | Plan |
@@ -146,6 +153,8 @@ Phase 5, run against a local Supabase database:
 - Users can delete only themselves. Registered users need a login from the last 5 minutes, and the session of someone else does not count.
 - Deleting removes the email (also from the sign-in log), profile, progress and courses. Reports stay without a name.
 - The clean-up removes only guests that were unused for 180 days, and app users cannot start it.
+
+Google sign-in, run on 2026-12-27 with the app's own code against a local Supabase login server that trusted a pretend Google: a guest keeps the user ID, a taken account and a taken email are refused without changing the guest, the wrong Google account deletes nothing, and a deleted email is gone from the sign-in log. This was one run by hand and is not part of the test suite.
 
 Checked by hand with two connections, because one test cannot do it: adding a lesson and submitting the same course wait for each other.
 
