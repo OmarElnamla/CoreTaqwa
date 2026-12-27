@@ -9,10 +9,10 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
-/// For example "1.0.0 (3)".
+/// For example "1.0.0 (3)", marked as left to right inside Arabic text.
 final appVersionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
-  return '${info.version} (${info.buildNumber})';
+  return '\u2066${info.version} (${info.buildNumber})\u2069';
 });
 
 /// Everything about the app itself: policy, terms, YouTube, licenses, version.
@@ -60,7 +60,7 @@ class LegalScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.legalVersion),
-            subtitle: Text(version, textDirection: TextDirection.ltr),
+            subtitle: Text(version),
           ),
         const YouTubeLogo(),
       ],
