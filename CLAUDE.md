@@ -8,7 +8,8 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 1 (foundation): done.
 - Phase 2 (courses and video): done. Known limits are in `docs/phase-2-checklist.md`.
 - Lessons are never locked (Q1) and the player is `youtube_player` (Q3).
-- Phase 3 (quizzes): in progress, approved by the owner.
+- Phase 3 (quizzes): built, waiting for the owner's review. Open points are in `docs/phase-3-checklist.md`.
+- Next: Phase 4 (creator tools and moderation). **Do not start it until the owner approves it.** Q2 must be decided first.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first

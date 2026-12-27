@@ -28,6 +28,12 @@ Nothing is sent over the internet, and emails arrive in a test inbox.
 
 The sample courses in `supabase/seed.sql` are added when the local database is first created. `npx supabase db reset` rebuilds the database and adds them again, but it also **deletes your local accounts and progress**. The hosted project never gets the sample courses.
 
+To add new sample data and keep your local accounts, run this in Git Bash. It is safe to repeat:
+
+```bash
+docker exec -i supabase_db_coretaqwa psql -U postgres < supabase/seed.sql
+```
+
 Tests:
 
 ```powershell
