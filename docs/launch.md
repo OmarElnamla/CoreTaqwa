@@ -15,6 +15,8 @@ Create a separate email address for the app, for example a new Gmail. Everyone c
 
 If you ever keep backups or logs longer than 30 days, change the privacy policy first.
 
+For the AI helper, do [ai-helper.md](ai-helper.md) as well: two keys in the dashboard, and `npx supabase functions deploy organize-course`.
+
 ## 3. Release settings
 Create `config/release.json`. Git ignores it.
 
@@ -103,10 +105,11 @@ Create the app in [Play Console](https://play.google.com/console): name **CoreTa
 | User IDs (random ID, nickname) | Yes | No | Required | App functionality, account management |
 | App interactions (watched parts, quiz results, blocks) | Yes | Yes, with YouTube: the videos you play | Required | App functionality |
 | Photos (profile picture, certificate design) | Yes | No | Optional | App functionality |
-| Other user-generated content (courses, quizzes, typed answers, reports, applications) | Yes | No | Optional | App functionality |
+| Other user-generated content (courses, quizzes, group links, typed answers, reports, applications) | Yes | No | Optional | App functionality |
 | Device or other IDs | Yes, by the YouTube player | Yes, with YouTube | Required | App functionality |
 
 - Search words are used only to answer the search and are not saved, which Google calls ephemeral processing.
+- The AI helper sends only public titles and descriptions from YouTube to Anthropic, and nothing about the user. In the content rating or AI questions, say that the app creates text with AI, and that users can report it in the app.
 - Encrypted in transit: yes.
 - Users can ask for deletion: yes.
 - Supabase and the email service work on your behalf, which Google does not count as sharing. The YouTube player runs in a web view inside the app, which Google does count.

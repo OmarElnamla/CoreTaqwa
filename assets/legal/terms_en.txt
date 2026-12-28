@@ -35,6 +35,8 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
 - You can choose when a course opens and closes. Before it opens, learners see the course but not its lessons. After it closes, learners can no longer open it until you open it again.
 - You mark the answers that learners type. Be fair, and do not use the answers for anything else.
+- The AI helper only makes suggestions. It has not seen the videos and can be wrong. Check everything: you are responsible for the course you save.
+- If you link to a WhatsApp or Telegram group, you run that group. These terms also apply to what happens there, and you must not use it for spam or to collect data about learners.
 - Use only pictures you have the right to use. A certificate must not look as if it came from a school, university or authority that did not agree to it.
 - We can reject or remove a course that breaks these terms, and we tell you the reason in the app.
 
@@ -51,7 +53,7 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - If a course uses your work without permission, report it or write to us with a link to your work.
 
 # What we do not promise
-Courses are made by users, not by us. They are for learning and do not replace advice from a doctor, a lawyer or another expert. We try to keep the app working and your progress safe, but we cannot promise that it always works, has no errors, or that a video stays available. Nothing here limits rights that the law gives you.
+Courses are made by users, not by us. They are for learning and do not replace advice from a doctor, a lawyer or another expert. We try to keep the app working and your progress safe, but we cannot promise that it always works, has no errors, or that a video stays available. We do not run or check the WhatsApp and Telegram groups of creators. Nothing here limits rights that the law gives you.
 
 # Changes
 We can change the app and these terms. We update the terms here and change the date at the top. If you keep using the app after that, the new terms apply.

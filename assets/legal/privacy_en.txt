@@ -22,7 +22,8 @@ If you create an account, also:
 - the nickname you choose
 - your profile picture, if you add one. We make it smaller and remove hidden data such as where a photo was taken
 - the name you type for a certificate, the course and the date
-- the courses, lessons, quizzes and certificate designs you make
+- the courses, lessons, quizzes and certificate designs you make, and the link to a WhatsApp or Telegram group if you add one
+- for one day, the times when you used the AI helper
 
 If you apply to make courses, also:
 - your real name, what you want to teach, why, and the link to your channel or website if you add one
@@ -55,6 +56,12 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 CoreTaqwa uses YouTube API Services to play videos. When you see a video or its picture, your phone connects to YouTube, which belongs to Google. Google then receives data such as your IP address, your device and what you watch, may keep cookies or similar data on your phone, and may show ads in the player. Google's own policy applies to this.
 [Google Privacy Policy](http://www.google.com/policies/privacy)
 If you use "Continue with Google", Google knows that you use CoreTaqwa. We do not ask for access to your videos, emails, contacts or anything else in your Google account, and we do not tell Google what you learn here.
+
+# AI helper for creators
+If you make courses, you can let an AI organize your videos. We read the public titles and descriptions of these videos from YouTube and send them to Claude, an AI service of the company Anthropic. We do not send your name, your email or anything else about you. Anthropic may keep these texts for a limited time, usually up to 30 days. Nothing is saved in the app until you save the course. If you report a suggestion, the admins see its text.
+
+# WhatsApp and Telegram
+A course can have a link to a group on WhatsApp or Telegram. Only people with an account see the link. The app asks you before it opens the group. The creator runs the group, not we. Others in the group can see what WhatsApp or Telegram shows them, such as your phone number, name and picture. We do not learn whether you joined.
 
 # Searching
 The words you search for are sent to our server to find courses. We do not save them.
