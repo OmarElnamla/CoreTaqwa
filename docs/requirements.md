@@ -45,9 +45,11 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-19** Lessons are never locked. The course page highlights the next lesson to watch. (Q1, option A)
 - **FR-20** My Learning lists the courses the user has started, with progress.
 - **FR-38** Home has a search field. It looks in course titles, creator nicknames, lesson titles and descriptions, and shows the best match first. It forgives small typos, words in another order, half typed words, and the different ways to write Arabic (vowel marks, alef, hamza, teh marbuta, "ال").
-- **FR-39** Home and the search can be limited to Arabic or English courses. This is the only filter.
+- **FR-39** Home and the search can be limited to Arabic or English courses. FR-45 adds the only other filter.
 - **FR-40** A course can have a trailer: one YouTube video at the top of the course page. It is not a lesson and does not count as progress.
 - **FR-41** A course can be limited to a number of days (1 to 365, 7 is suggested). The time starts when an admin approves the course, and learners see when it closes. Then nobody but its creator and admins can open it. Progress is kept, and My Learning shows it as closed. The creator can open it again, for some days or for good, without a new approval.
+
+- **FR-45** The creator says how long a course takes, in hours and minutes. Home and the search can be limited to courses under 1 hour, 1 to 3, 3 to 10, or over 10 hours. A course without a time appears only when no time is chosen. The app never calculates it from the videos, because YouTube data may not be kept.
 
 ### Quizzes
 - **FR-21** A lesson may have a quiz, shown below the video. It never covers the player.
@@ -57,6 +59,14 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-23** Quizzes are graded on the server. The app never receives the correct answers of a quiz it is taking.
 - **FR-24** The default pass mark is 70%. The creator can change it per lesson. Retries are unlimited, with at most 30 attempts per user in an hour, in all lessons together.
 - **FR-25** After an attempt, the learner sees the score and which questions were right or wrong, but not the correct choice.
+
+- **FR-46** A third question type: the learner types an answer, up to 1000 characters. The course creator marks it right or wrong. Until everything is marked, the attempt is waiting: it has no score and passes nothing. A learner has at most one waiting attempt per lesson.
+
+### Certificates, pictures and ranks
+- **FR-47** A creator can turn on a certificate for a course that has at least one quiz. A learner with an account gets it after passing **every quiz** of the course, and types the name for it once. It never depends on watching: YouTube forbids rewards for viewing content (developer policies, section on playback integrity).
+- **FR-48** The creator picks a design made by the app, or uploads a picture, places the name on it, and chooses font, size and color. The admin sees the design in the review.
+- **FR-49** A registered user can add, change and remove a profile picture. Other users see it only next to the courses of a creator. It never comes from Google. It can be reported with the creator, and an admin can remove it.
+- **FR-50** Creators have a rank from the number of different registered learners who started any of their published courses, without themselves: Teacher 1, 2, 3 from 10, 25, 50, Professor 1, 2, 3 from 100, 250, 500, and Scholar 1, 2, 3 from 1000, 2500, 5000. Below 10 they are a new creator. Guests do not count, because anyone can make many.
 
 ### Creating courses
 - **FR-26** A registered user with a nickname and an approved application can create courses and edit only their own. Guests see a sign-up prompt.
@@ -167,7 +177,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons (a course that closes, FR-41, is not one), payments, certificates, notifications, website. Do not build these or add tables for them.
+Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons (a course that closes, FR-41, is not one), payments, notifications, website. Do not build these or add tables for them.
 
 Also not requested, so not planned: categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
 

@@ -29,7 +29,7 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `profiles` | Everyone signed in: rows with a nickname. Self: own row. Admin: all | Trigger only | Registered: own `nickname` only | - (removed with the account) |
 | `private.admins` | - | - (project owner, SQL editor) | - (project owner) | - (project owner) |
 | `creator_applications` | Own row. Admin: all | Registered with a nickname: fn | Own, after a refusal: fn. Decision: admin, fn | - (removed with the account) |
-| `courses` | Learners: `published` and not closed, not by a creator they blocked. Owner: own. Admin: all | Approved creator or admin, with a nickname: `title`, `description`, `language`, `trailer_video_id`, `open_days` | Owner: the same 5 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
+| `courses` | Learners: `published` and not closed, not by a creator they blocked. Owner: own. Admin: all | Approved creator or admin, with a nickname: `title`, `description`, `language`, `trailer_video_id`, `open_days`, `estimated_minutes` | Owner: the same 6 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
 | `sections` | Same as the course | Owner, while editable | Owner: `title`, while editable. Order: fn | Owner, while editable |
 | `lessons` | Same as the course | Owner, while editable | Owner: content columns, while editable. Order: fn | Owner, while editable |
 | `questions` | Same as the course | Owner: fn | Owner: fn | Owner: fn |

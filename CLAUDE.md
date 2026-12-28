@@ -12,6 +12,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 4 (creator tools and moderation): built. Open points are in `docs/phase-4-checklist.md`. Editing a published course sends it back to draft (Q2).
 - Phase 5 (launch): built. What the owner must do is in `docs/launch.md`, open points are in `docs/phase-5-checklist.md`.
 - Phase 6 (creator applications, separate quizzes, search, trailers, limited courses, new look): built. Open points are in `docs/phase-6-checklist.md`.
+- Phase 7 (time filter, typed answers, profile pictures, ranks, certificates): in progress, see `docs/roadmap.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -39,7 +40,7 @@ Check current versions and official docs before adding or using a package. Do no
 
 ## Out of scope
 
-Never build these or add tables for them: comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons, payments, certificates, notifications, website.
+Never build these or add tables for them: comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons, payments, notifications, website.
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 
@@ -67,6 +68,7 @@ UI
 - Every data screen has loading, empty, offline and error states.
 - Say "Your email is hidden from other users", never "completely anonymous".
 - Never cover the YouTube player, play it in the background or download videos.
+- A certificate depends on passed quizzes only, never on watching. YouTube forbids rewards for viewing.
 - Never store the video length or other YouTube data. YouTube limits that to 30 days.
 - Show "Video from YouTube" wherever a YouTube picture appears, and `YouTubeLogo` next to every player. Never change the logo files.
 - If the app stores or shares something new, update `assets/legal/` in both languages, its date and the data safety table in `docs/launch.md`.

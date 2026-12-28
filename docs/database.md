@@ -200,6 +200,7 @@ Index: `(submitted_at) where status = 'pending'`. Written only by functions. App
 | trailer_video_id | text | nullable, check `^[A-Za-z0-9_-]{11}$`. Phase 6 |
 | open_days | smallint | nullable, 1 to 365. Null means always open. Phase 6 |
 | closes_at | timestamptz | nullable, set by the server at approval and when opened again. Phase 6 |
+| estimated_minutes | smallint | nullable, 1 to 6000. Typed by the creator, never taken from YouTube. Phase 7 |
 | search_title, search_description | text | generated from `title` and `description`, see "Search". Phase 6 |
 | created_at, updated_at | timestamptz | |
 
@@ -376,7 +377,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `reopen_course(id, days)` | 6 | Course owner | Opens a closed course again. Null days means for good. An open course is refused |
 | `apply_as_creator(full_name, subject, motivation, link)` | 6 | Registered, with a nickname | Sends an application, or a new one after a refusal |
 | `review_application(user_id, approve, reason, submitted_at)` | 6 | Admin | Approves or refuses. An outdated `submitted_at` is refused with `CT001`, as in `review_course` |
-| `search_courses(query, language, offset, limit)` | 6 | Learner | Open courses that fit, best first. See "Search" |
+| `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
 | `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see |
 | `remove_course(id, reason)` | 4 | Admin | Takes down a published course and resolves its open reports |

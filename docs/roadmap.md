@@ -104,3 +104,18 @@ Creator applications, separate quizzes, search, trailers, limited courses, and a
 - A limited course shows when it closes, closes by itself, and can be opened again
 - Every screen has the new look in both languages, light and dark, and with 200% text
 - The privacy policy and the data safety table name the application form
+
+## Phase 7: More requests of the owner
+
+Time filter, typed answers, profile pictures, creator ranks and certificates.
+
+**Decided (2026-12-28):** the creator types how long a course takes. The creator marks typed answers. Creators choose an app design or upload their own certificate. Ranks have three levels each. Certificates were out of scope before; the owner asked for them. They are given for passing quizzes, not for watching, because of YouTube's rules.
+
+**Done when**
+- Home and the search can be limited by the time a course takes
+- A creator marks typed answers, and the learner sees that they are waiting and then the result
+- Nobody but the course's creator can read or mark the typed answers of others
+- A profile picture can be added, changed, removed, and taken down by an admin
+- Ranks follow the number of registered learners and cannot be written by a user
+- A certificate shows the typed name in Arabic and English, on an app design and on an uploaded one
+- The privacy policy, the terms and the data safety table cover pictures, typed answers and certificate names
