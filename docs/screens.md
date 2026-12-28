@@ -163,6 +163,14 @@ Dialogs:
 | **S31 Certificate** | Name, asked once with a confirmation. Then the certificate, with "Save or share" | Not every quiz passed: not available | Registered |
 | **S32 My certificates** | Every certificate, also of courses that closed | Empty | Registered |
 
+## Phase 8: AI helper and group links
+
+| Screen | Content | Special states | Who |
+|---|---|---|---|
+| **S14 Course details** | The course group, with a warning before WhatsApp or Telegram opens | Guest: asked to create an account | All |
+| **S17 Course editor** | Link to the course group: add, change, remove | Not an invite link. The course is locked: only shown | Owner |
+| **S23 Review course** | The group link, which opens the group | As before | Admin |
+
 ## Right-to-left rules
 
 - Lists, back arrows, progress bars and page swipes follow the app language.

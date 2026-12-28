@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/certificates/certificate_view.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/links/links.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/video/lesson_player.dart';
 import '../../../core/video/video_stage.dart';
@@ -15,6 +16,7 @@ import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/creator_line.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/youtube_logo.dart';
@@ -314,6 +316,18 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
             ),
         ],
         if (_course.hasCertificate) _CertificateReview(course: _course),
+        if (_course.groupLink case final link?)
+          ListGroup(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.groups_outlined),
+                title: Text(l10n.groupTitle),
+                subtitle: Text(link, textDirection: TextDirection.ltr),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => openLink(context, ref, Uri.parse(link)),
+              ),
+            ],
+          ),
         if (failure case final failure?) FailureText(failure),
         ...switch (_course.status) {
           CourseStatus.pendingReview => [

@@ -104,6 +104,8 @@ class Course {
     this.opensAt,
     this.closesAt,
     this.minutes,
+    this.hasGroup = false,
+    this.groupLink,
   });
 
   final String id;
@@ -119,6 +121,12 @@ class Course {
   final DateTime? opensAt;
   final DateTime? closesAt;
   final int? minutes;
+
+  /// The creator runs a group on WhatsApp or Telegram.
+  final bool hasGroup;
+
+  /// Null for guests, even when there is a group.
+  final String? groupLink;
 
   List<Lesson> get lessons => [
     for (final section in sections) ...section.lessons,
@@ -148,6 +156,8 @@ class Course {
     opensAt: opensAt,
     closesAt: closesAt,
     minutes: minutes,
+    hasGroup: hasGroup,
+    groupLink: groupLink,
     sections: [
       for (final section in sections)
         Section(

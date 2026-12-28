@@ -72,6 +72,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 ### Creating courses
 - **FR-26** A registered user with a nickname and an approved application can create courses and edit only their own. Guests see a sign-up prompt.
 - **FR-44** To make courses, a registered user sends a form: real name, what they want to teach, why, and an optional link to a channel or website. An admin approves it or refuses it with a reason, and the user can then apply again. Only the user and admins can read the answers. Admins need no application.
+- **FR-52** A creator can add one invite link to a course: a WhatsApp group or channel, or Telegram. Links to other places and to phone numbers are refused. Guests see that there is a group, and only registered users get the link. Before it opens, the app says that the creator runs the group and that others there can see the phone number. The link belongs to the reviewed content: the admin sees it, and changing it sends the course back to draft.
 - **FR-27** A creator adds, edits, reorders and deletes sections, lessons and quizzes while the course is `draft` or `rejected`.
 - **FR-28** A creator submits a course for review. The course cannot be edited while it is waiting. The creator can withdraw it.
 - **FR-29** A course can be submitted only if it has at least one section, no empty sections, no separate quiz without questions, and every question has a correct answer.
@@ -178,7 +179,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
+Comments, PDFs, chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
 
 Also not requested, so not planned: categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
 

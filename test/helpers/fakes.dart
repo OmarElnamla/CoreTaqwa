@@ -654,6 +654,7 @@ class FakeCreatorRepository implements CreatorRepository {
     List<ManagedSection>? sections,
     DateTime? closesAt,
     bool? hasCertificate,
+    ({String? link})? group,
   }) {
     final old = courses[id]!;
     courses[id] = ManagedCourse(
@@ -669,6 +670,7 @@ class FakeCreatorRepository implements CreatorRepository {
       sections: sections ?? old.sections,
       closesAt: closesAt,
       hasCertificate: hasCertificate ?? old.hasCertificate,
+      groupLink: group == null ? old.groupLink : group.link,
     );
   }
 
@@ -773,6 +775,13 @@ class FakeCreatorRepository implements CreatorRepository {
   Future<void> deleteCourse(String id) async {
     _maybeFail();
     courses.remove(id);
+  }
+
+  @override
+  Future<void> saveGroup(String courseId, String? link) async {
+    _maybeFail();
+    if (!courses[courseId]!.status.isEditable) throw const PermissionFailure();
+    replace(courseId, group: (link: link));
   }
 
   @override

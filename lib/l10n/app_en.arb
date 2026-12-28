@@ -765,5 +765,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "groupTitle": "Course group",
+  "groupBody": "The creator runs a group for this course, where you can ask and talk with others.",
+  "groupJoinWhatsApp": "Open in WhatsApp",
+  "groupJoinTelegram": "Open in Telegram",
+  "groupNeedsAccount": "This course has a group. Create an account to join it. Your progress stays.",
+  "groupLeaveTitle": "Leave CoreTaqwa?",
+  "groupLeaveWhatsApp": "The creator runs this group, not CoreTaqwa. If you join a WhatsApp group, everyone in it can see your phone number.",
+  "groupLeaveTelegram": "The creator runs this group, not CoreTaqwa. If you join, others can see your Telegram name and picture, and perhaps your phone number, depending on your Telegram settings.",
+  "groupOpen": "Open",
+  "groupNone": "No link to WhatsApp or Telegram",
+  "groupField": "Link",
+  "groupHelp": "An invite link to a WhatsApp group or channel, or to Telegram. Only learners with an account see it.",
+  "groupInvalid": "This is not an invite link to WhatsApp or Telegram.",
+  "groupRemove": "Remove"
 }

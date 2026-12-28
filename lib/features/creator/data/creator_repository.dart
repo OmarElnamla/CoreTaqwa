@@ -36,6 +36,9 @@ abstract interface class CreatorRepository {
   Future<void> updateCourse(String id, CourseDetails details);
   Future<void> deleteCourse(String id);
 
+  /// Sets the course's group, or removes it when [link] is null.
+  Future<void> saveGroup(String courseId, String? link);
+
   Future<void> addSection(String courseId, String title);
   Future<void> renameSection(String id, String title);
   Future<void> deleteSection(String id);
@@ -130,7 +133,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
           'rejection_reason, submitted_at, trailer_video_id, open_days, '
           'estimated_minutes, opens_at, chosen_close_at, '
           'closes_at, creator:profiles(nickname), '
-          'certificate_designs(is_current), '
+          'certificate_designs(is_current), group:course_groups(link), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
           'questions(type, prompt, position, '
@@ -157,6 +160,20 @@ class SupabaseCreatorRepository implements CreatorRepository {
 
   @override
   Future<void> deleteCourse(String id) => _delete('courses', id);
+
+  @override
+  Future<void> saveGroup(String courseId, String? link) =>
+      guardSupabase(() async {
+        final groups = _client.from('course_groups');
+        _checkChanged(
+          link == null
+              ? await groups.delete().eq('course_id', courseId).select()
+              : await groups.upsert({
+                  'course_id': courseId,
+                  'link': link,
+                }).select(),
+        );
+      });
 
   @override
   Future<void> addSection(String courseId, String title) => guardSupabase(
@@ -349,6 +366,7 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
   // Old designs stay as long as someone has a certificate with them.
   hasCertificate: (row['certificate_designs'] as List<dynamic>? ?? const [])
       .any((design) => (design as Map<String, dynamic>)['is_current'] == true),
+  groupLink: (row['group'] as Map<String, dynamic>?)?['link'] as String?,
   sections: [
     for (final section in _ordered(row['sections']))
       ManagedSection(

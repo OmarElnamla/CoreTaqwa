@@ -30,6 +30,7 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `private.admins` | - | - (project owner, SQL editor) | - (project owner) | - (project owner) |
 | `profile_pictures` | Own row. Others only through `get_creator_card`, for a creator with an open course | Registered: own | Registered: own | Own. Admin: fn |
 | `certificate_designs` | Course owner, admin, and holders of a certificate with it | Course owner, while editable: fn | - (a change makes a new row) | Course owner: fn, only if no certificate uses it |
+| `course_groups` | Course owner, admin, and registered users while the course is open to learners. Never guests | Course owner, while editable | Course owner, while editable | Course owner, while editable |
 | `certificates` | Own | Registered, every quiz passed: fn | - | - (removed with the account or the course) |
 | `creator_applications` | Own row. Admin: all | Registered with a nickname: fn | Own, after a refusal: fn. Decision: admin, fn | - (removed with the account) |
 | `courses` | Learners: `published` and not closed, not by a creator they blocked. Owner: own. Admin: all | Approved creator or admin, with a nickname: `title`, `description`, `language`, `trailer_video_id`, `open_days`, `estimated_minutes` | Owner: the same 6 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |

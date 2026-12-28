@@ -18,6 +18,7 @@ import '../domain/managed_course.dart';
 import 'course_schedule_fields.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
+import 'group_link_dialog.dart';
 
 /// A creator's own course: its content, and its way to being public.
 class CourseEditorScreen extends ConsumerWidget {
@@ -112,6 +113,16 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     );
     if (!confirmed || !mounted) return;
     if (await submit(_controller.delete) && mounted) context.go(Routes.create);
+  }
+
+  Future<void> _editGroup() async {
+    final choice = await showGroupLinkDialog(
+      context,
+      current: _course.groupLink,
+    );
+    if (choice != null && mounted && choice.link != _course.groupLink) {
+      await _run((repository) => repository.saveGroup(_course.id, choice.link));
+    }
   }
 
   Future<void> _addSection() async {
@@ -284,6 +295,15 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
               onTap: canEdit
                   ? () => context.go(Routes.editCertificate(_course.id))
                   : null,
+            ),
+            ListTile(
+              leading: const Icon(Icons.groups_outlined),
+              title: Text(l10n.groupTitle),
+              subtitle: _course.groupLink == null
+                  ? Text(l10n.groupNone)
+                  : Text(_course.groupLink!, textDirection: TextDirection.ltr),
+              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
+              onTap: canEdit && !busy ? _editGroup : null,
             ),
           ],
         ),

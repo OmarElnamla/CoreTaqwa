@@ -92,6 +92,7 @@ class SupabaseCourseRepository implements CourseRepository {
         .select(
           'id, title, description, language, creator_id, '
           'trailer_video_id, opens_at:upcoming_at, closes_at, estimated_minutes, '
+          'has_group, group:course_groups(link), '
           'creator:profiles(nickname), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
           'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
@@ -135,6 +136,9 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
   opensAt: _time(row['opens_at']),
   closesAt: _time(row['closes_at']),
   minutes: row['estimated_minutes'] as int?,
+  hasGroup: row['has_group'] as bool? ?? false,
+  // The server hides the link from guests.
+  groupLink: (row['group'] as Map<String, dynamic>?)?['link'] as String?,
   sections: [
     for (final section in _ordered(row['sections']))
       Section(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
+import '../../../core/links/links.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/closing_tag.dart';
@@ -25,6 +26,7 @@ import '../../lessons/presentation/progress_controller.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../profile/presentation/creator_card_provider.dart';
 import '../domain/course.dart';
+import '../domain/group_link.dart';
 import 'course_providers.dart';
 
 /// A course's description and its lessons. Every lesson can be opened.
@@ -157,6 +159,7 @@ class _CourseBody extends StatelessWidget {
     final content = [
       _CourseIntro(course: course),
       _CertificateCard(course: course, location: location),
+      if (course.hasGroup) _GroupCard(link: course.groupLink),
       if (course.opensAt case final opensAt?)
         _LockedSections(course: course, opensAt: opensAt)
       else
@@ -363,6 +366,81 @@ class _CertificateCard extends ConsumerWidget {
                   child: Text(
                     hasIt ? l10n.certificateOpen : l10n.certificateGet,
                   ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The way to the course's group. [link] is null for guests.
+class _GroupCard extends ConsumerWidget {
+  const _GroupCard({required this.link});
+
+  final String? link;
+
+  Future<void> _open(BuildContext context, WidgetRef ref, String link) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showConfirmation(
+      context,
+      title: l10n.groupLeaveTitle,
+      body: switch (groupAppOf(link)) {
+        GroupApp.whatsApp => l10n.groupLeaveWhatsApp,
+        GroupApp.telegram => l10n.groupLeaveTelegram,
+      },
+      confirm: l10n.groupOpen,
+    );
+    if (confirmed && context.mounted) {
+      await openLink(context, ref, Uri.parse(link));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Spacing.md),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.sm,
+            children: [
+              Row(
+                spacing: Spacing.sm,
+                children: [
+                  Icon(
+                    Icons.groups_outlined,
+                    color: theme.colorScheme.tertiary,
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.groupTitle,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+              if (link case final link?) ...[
+                Text(l10n.groupBody),
+                OutlinedButton(
+                  onPressed: () => _open(context, ref, link),
+                  child: Text(switch (groupAppOf(link)) {
+                    GroupApp.whatsApp => l10n.groupJoinWhatsApp,
+                    GroupApp.telegram => l10n.groupJoinTelegram,
+                  }),
+                ),
+              ] else ...[
+                Text(l10n.groupNeedsAccount),
+                OutlinedButton(
+                  onPressed: () => context.go(Routes.profileSignUp),
+                  child: Text(l10n.authCreateAccount),
                 ),
               ],
             ],

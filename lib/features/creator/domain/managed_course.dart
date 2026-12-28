@@ -107,6 +107,7 @@ class ManagedCourse {
     required this.sections,
     this.closesAt,
     this.hasCertificate = false,
+    this.groupLink,
   });
 
   final String id;
@@ -126,6 +127,9 @@ class ManagedCourse {
 
   /// Learners who pass every quiz get a certificate.
   final bool hasCertificate;
+
+  /// The course's group on WhatsApp or Telegram.
+  final String? groupLink;
 
   bool get isUpcoming => _isUpcoming(status, details.opensAt);
   bool get isClosed => _isClosed(status, closesAt);

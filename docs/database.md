@@ -339,6 +339,17 @@ There is no enrolment table. A course appears in My Learning once the user has a
 
 Indexes: `(user_id, lesson_id, created_at desc)`; `(lesson_id)`. Unique `(user_id, lesson_id) where passed is null`: one waiting attempt. A row changes only once, when its typed answers are marked.
 
+### `public.course_groups` (Phase 8)
+
+The group of a course on WhatsApp or Telegram. A table of its own, because guests may read a course but not this link.
+
+| Column | Type | Notes |
+|---|---|---|
+| `course_id` | uuid | Primary key, references `courses` |
+| `link` | text | Only clean invite links to WhatsApp or Telegram, checked by the table |
+
+`has_group(courses)` is a computed column for the course page. It is also true for guests.
+
 ### `public.attempt_answers` (Phase 7)
 
 The answers of attempts that contain a typed one. Other attempts keep no answers.

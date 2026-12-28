@@ -40,7 +40,7 @@ Check current versions and official docs before adding or using a package. Do no
 
 ## Out of scope
 
-Never build these or add tables for them: comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website.
+Never build these or add tables for them: comments, PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website.
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 

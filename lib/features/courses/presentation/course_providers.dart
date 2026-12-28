@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/paged_list.dart';
+import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/course_repository.dart';
 import '../domain/course.dart';
@@ -13,6 +14,8 @@ final courseProvider = FutureProvider.autoDispose.family<Course?, String>((
   id,
 ) async {
   if (ref.watch(currentUserIdProvider) == null) return null;
+  // A guest who creates an account keeps the ID, and can then read more.
+  ref.watch(authControllerProvider.select((status) => status is Registered));
   final course = await ref.watch(courseRepositoryProvider).fetchCourse(id);
   if (course?.opensAt case final opensAt? when ref.mounted) {
     // Shows the lessons when the course opens. The clock of the phone may be
