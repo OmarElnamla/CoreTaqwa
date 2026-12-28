@@ -260,7 +260,9 @@ class _OwnCourseCard extends StatelessWidget {
                     status: course.status,
                     isClosed: course.isClosed,
                   ),
-                  if (course.closesAt case final closesAt?
+                  if (course.isUpcoming)
+                    OpeningTag(opensAt: course.opensAt!)
+                  else if (course.closesAt case final closesAt?
                       when course.status == CourseStatus.published &&
                           !course.isClosed)
                     ClosingTag(closesAt: closesAt),

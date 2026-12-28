@@ -15,9 +15,9 @@ import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/creator_repository.dart';
 import '../domain/managed_course.dart';
+import 'course_schedule_fields.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
-import 'open_days_field.dart';
 
 /// A creator's own course: its content, and its way to being public.
 class CourseEditorScreen extends ConsumerWidget {
@@ -96,7 +96,9 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
       days: _course.details.openDays,
     );
     if (choice == null || !mounted) return;
-    await submit(() => _controller.openAgain(days: choice.days));
+    await submit(
+      () => _controller.openAgain(days: choice.days, closesAt: choice.closesAt),
+    );
   }
 
   Future<void> _delete() async {
@@ -323,7 +325,11 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
             ),
           ],
           CourseStatus.published => [
-            Text(l10n.creatorPublishedBody),
+            Text(
+              _course.isUpcoming
+                  ? l10n.creatorUpcomingBody
+                  : l10n.creatorPublishedBody,
+            ),
             BusyButton(
               label: l10n.creatorReopen,
               busy: busy,
@@ -336,7 +342,7 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
   }
 }
 
-/// The trailer and the time limit, if any.
+/// The trailer and the schedule, if any.
 class CourseExtras extends StatelessWidget {
   const CourseExtras({required this.course, super.key});
 
@@ -346,6 +352,8 @@ class CourseExtras extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isPublished = course.status == CourseStatus.published;
+    // The server only sets the time that counts when the course is approved.
+    final closesAt = isPublished ? course.closesAt : course.details.closesAt;
     return Wrap(
       spacing: Spacing.sm,
       runSpacing: Spacing.sm,
@@ -354,8 +362,11 @@ class CourseExtras extends StatelessWidget {
           Tag(icon: Icons.movie_outlined, label: l10n.courseTrailer),
         if (course.details.minutes case final minutes?)
           Tag(icon: Icons.timer_outlined, label: courseTimeText(minutes, l10n)),
-        if (isPublished && !course.isClosed && course.closesAt != null)
-          ClosingTag(closesAt: course.closesAt!)
+        if (course.details.opensAt case final opensAt?
+            when !isPublished || course.isUpcoming)
+          OpeningTag(opensAt: opensAt),
+        if (closesAt != null && !course.isClosed)
+          ClosingTimeTag(closesAt: closesAt)
         else if (!isPublished && course.details.openDays != null)
           Tag(
             icon: Icons.schedule,
@@ -520,6 +531,7 @@ class _ProblemList extends StatelessWidget {
                     CourseProblem.missingAnswer => l10n.creatorMissingAnswer,
                     CourseProblem.certificateWithoutQuiz =>
                       l10n.creatorCertificateWithoutQuiz,
+                    CourseProblem.closingPassed => l10n.creatorClosingPassed,
                   }),
               ],
             ),

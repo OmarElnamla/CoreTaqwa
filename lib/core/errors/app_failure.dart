@@ -62,6 +62,9 @@ enum ValidationReason {
   /// The course was resubmitted, or another admin decided first.
   courseChanged,
 
+  /// The creator chose a closing time that is over.
+  closingPassed,
+
   /// The applicant or another admin was faster.
   applicationChanged,
 

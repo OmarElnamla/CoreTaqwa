@@ -77,6 +77,7 @@ class SupabaseCourseRepository implements CourseRepository {
           lessonCount: row['lesson_count'] as int,
           quizCount: row['quiz_count'] as int,
           coverVideoId: row['cover_video_id'] as String?,
+          opensAt: _time(row['opens_at']),
           closesAt: _time(row['closes_at']),
           minutes: row['estimated_minutes'] as int?,
         ),
@@ -90,7 +91,7 @@ class SupabaseCourseRepository implements CourseRepository {
         .from('courses')
         .select(
           'id, title, description, language, creator_id, '
-          'trailer_video_id, closes_at, estimated_minutes, '
+          'trailer_video_id, opens_at:upcoming_at, closes_at, estimated_minutes, '
           'creator:profiles(nickname), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
           'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
@@ -113,6 +114,7 @@ class SupabaseCourseRepository implements CourseRepository {
           coverVideoId: row['cover_video_id'] as String?,
           lessonCount: row['lesson_count'] as int,
           completedCount: row['completed_count'] as int,
+          opensAt: _time(row['opens_at']),
           closesAt: _time(row['closes_at']),
           isClosed: row['is_closed'] as bool,
         ),
@@ -130,20 +132,23 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
   creatorNickname:
       (row['creator'] as Map<String, dynamic>?)?['nickname'] as String? ?? '',
   trailerVideoId: row['trailer_video_id'] as String?,
+  opensAt: _time(row['opens_at']),
   closesAt: _time(row['closes_at']),
   minutes: row['estimated_minutes'] as int?,
   sections: [
     for (final section in _ordered(row['sections']))
       Section(
         title: section['title'] as String,
+        // The creator and admins could read them, but see what learners see.
         lessons: [
-          for (final lesson in _ordered(section['lessons']))
-            Lesson(
-              id: lesson['id'] as String,
-              title: lesson['title'] as String,
-              videoId: lesson['youtube_video_id'] as String?,
-              progress: _progress(lesson['lesson_progress'] as List<dynamic>),
-            ),
+          if (row['opens_at'] == null)
+            for (final lesson in _ordered(section['lessons']))
+              Lesson(
+                id: lesson['id'] as String,
+                title: lesson['title'] as String,
+                videoId: lesson['youtube_video_id'] as String?,
+                progress: _progress(lesson['lesson_progress'] as List<dynamic>),
+              ),
         ],
       ),
   ],

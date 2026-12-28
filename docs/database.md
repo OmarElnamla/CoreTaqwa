@@ -48,8 +48,10 @@ erDiagram
         text language "ar or en"
         course_status status
         text trailer_video_id "nullable"
-        int open_days "null means always open"
-        timestamptz closes_at
+        timestamptz opens_at "null means on approval"
+        int open_days "or chosen_close_at"
+        timestamptz chosen_close_at "or open_days"
+        timestamptz closes_at "set by the server"
     }
     CREATOR_APPLICATIONS {
         uuid user_id PK, FK
@@ -209,8 +211,10 @@ Index: `(submitted_at) where status = 'pending'`. Written only by functions. App
 | rejection_reason | text | nullable, up to 1000 characters, required when `rejected` |
 | submitted_at, reviewed_at, published_at | timestamptz | nullable |
 | trailer_video_id | text | nullable, check `^[A-Za-z0-9_-]{11}$`. Phase 6 |
-| open_days | smallint | nullable, 1 to 365. Null means always open. Phase 6 |
-| closes_at | timestamptz | nullable, set by the server at approval and when opened again. Phase 6 |
+| opens_at | timestamptz | nullable. Null means that it opens on approval. After Phase 7 |
+| open_days | smallint | nullable, 1 to 365, counted from the opening. Phase 6 |
+| chosen_close_at | timestamptz | nullable, after `opens_at`. At most one of this and `open_days` is set. Without both the course never closes. After Phase 7 |
+| closes_at | timestamptz | nullable, the closing time that counts. Set by the server at approval and when opened again. Phase 6 |
 | estimated_minutes | smallint | nullable, 1 to 6000. Typed by the creator, never taken from YouTube. Phase 7 |
 | search_title, search_description | text | generated from `title` and `description`, see "Search". Phase 6 |
 | created_at, updated_at | timestamptz | |
@@ -403,7 +407,7 @@ Check `user_id <> creator_id`. Index: `(creator_id)`.
 
 ## View for Home
 
-`course_cards` has one row per published course that is open: title, language, creator nickname, number of lessons and of separate quizzes, closing time, and the video ID for the picture (the trailer, or else the first lesson). It uses `security_invoker`, so it obeys the same permissions as the tables behind it.
+`course_cards` has one row per published course that is open: title, language, creator nickname, number of lessons and of separate quizzes, closing time, opening time (null once the course is open), and the video ID for the picture (the trailer, or else the first lesson). Before the opening it has no picture without a trailer. `private.course_contents()` counts the lessons, because learners cannot read them yet. It uses `security_invoker`, so it obeys the same permissions as the tables behind it. `upcoming_at` is a computed column of `courses` with the same opening time, for the course page. The app uses these instead of comparing `opens_at` with the clock of the phone.
 
 ## Search
 
@@ -420,15 +424,15 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | Function | Phase | Who | What it does |
 |---|---|---|---|
 | `am_i_admin()` | 1 | Anyone signed in | Returns true or false for the caller only |
-| `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title, closed ones with it |
+| `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title, closed ones with it. A course that opens later has its opening time |
 | `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets `watched_at` at 90%, and completes the lesson if its quiz, if any, was passed. Returns `watched_seconds`, `is_watched`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
 | `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson. The 31st attempt of a user within an hour is refused with `CT002`. With a typed question the attempt waits without a score, and another one is refused with `CT004` |
 | `get_attempts_to_mark(offset, limit)` | 7 | Course owner | Typed answers that wait in the caller's own courses, oldest first, without saying who the learner is |
 | `mark_attempt(attempt_id, marks)` | 7 | Course owner | Marks every typed answer, sets the score, and completes the lesson if it is passed. Final: a second time gives `CT001` |
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
-| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`, `certificate_without_quiz`. An empty list means submitted |
-| `reopen_course(id, days)` | 6 | Course owner | Opens a closed course again. Null days means for good. An open course is refused |
+| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`, `certificate_without_quiz`, `closing_passed`. An empty list means submitted |
+| `reopen_course(id, days, closes_at)` | 6 | Course owner | Opens a closed course again, for some days or until a chosen time. Null for both means for good. An open course is refused |
 | `get_creator_card(user_id)` | 7 | Learner | Picture and number of learners of someone with an open course, of oneself, or for an admin of anyone. The app turns the number into a rank, so a rank is never stored |
 | `remove_profile_picture(user_id)` | 7 | Admin | Deletes someone's picture |
 | `save_certificate(course_id, design)` | 7 | Course owner | Saves a design while the course can be edited. Null turns the certificate off |
@@ -438,7 +442,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `review_application(user_id, approve, reason, submitted_at)` | 6 | Admin | Approves or refuses. An outdated `submitted_at` is refused with `CT001`, as in `review_course` |
 | `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
-| `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see |
+| `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see. An approval after the chosen closing time is refused with `CT005` |
 | `remove_course(id, reason)` | 4 | Admin | Takes down a published course and resolves its open reports |
 | `delete_my_account()` | 5 | Any user, own account | Deletes the user with their profile, progress, attempts, blocks, courses and sign-in log. Their reports stay without a name. A registered user must have logged in during the last 5 minutes, otherwise it refuses with `CT003` |
 | `private.delete_old_guests()` | 5 | `pg_cron`, every night | Deletes guests that were not used for 180 days |

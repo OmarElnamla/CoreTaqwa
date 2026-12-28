@@ -131,9 +131,12 @@ class ManagedCourseController extends AsyncNotifier<ManagedCourse?> {
     if (ref.mounted) ref.invalidate(publishedCoursesProvider);
   }
 
-  /// Null [days] means without a time limit.
-  Future<void> openAgain({required int? days}) async {
-    await run((repository) => repository.openAgain(courseId, days: days));
+  /// For some [days] or until [closesAt]. Without both there is no time limit.
+  Future<void> openAgain({int? days, DateTime? closesAt}) async {
+    await run(
+      (repository) =>
+          repository.openAgain(courseId, days: days, closesAt: closesAt),
+    );
     if (ref.mounted) ref.invalidate(publishedCoursesProvider);
   }
 

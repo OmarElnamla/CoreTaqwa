@@ -139,8 +139,8 @@ Dialogs:
 
 | Screen | Purpose and elements | Specific states | Access |
 |---|---|---|---|
-| **S04 Home** | Search field, language filter (All, Arabic, English), course cards with lessons, quizzes and "Closes in 3 days" | Nothing found: suggestion to try other words. Searching keeps the old list until the new one is there | All |
-| **S14 Course details** | Trailer at the top, or the course picture. Closing time. Separate quizzes among the lessons | Closed course: shown as no longer available | All |
+| **S04 Home** | Search field, language filter (All, Arabic, English), course cards with lessons, quizzes and "Closes in 3 days" or "Opens Fri, Jan 1 at 6:00 PM" | Nothing found: suggestion to try other words. Searching keeps the old list until the new one is there | All |
+| **S14 Course details** | Trailer at the top, or the course picture. Opening and closing time. Before it opens: section titles with a lock, no lessons and no Start button (FR-51). Separate quizzes among the lessons | Closed course: shown as no longer available | All |
 | **S15 Lesson, quiz part** | One question at a time with a progress bar, Back and Next, then Submit. Result with score and all questions | As before | All |
 | **S15 Separate quiz** | The same quiz without a player | As before | All |
 | **S16 My courses** | Status "Closed" with "Open again" in the editor | Not approved yet: S27 instead of the list | Registered |

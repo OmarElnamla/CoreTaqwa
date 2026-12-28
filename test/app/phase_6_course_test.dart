@@ -142,7 +142,7 @@ void main() {
     );
     expect(find.text(app.l10n.courseClosesDays(3)), findsOneWidget);
     await app.tap('Seven days');
-    expect(find.text(app.l10n.courseClosesDays(3)), findsOneWidget);
+    expect(find.byType(ClosingTimeTag), findsOneWidget);
     await app.tap('A video');
     app.player.play(0, 20);
     await tester.pumpAndSettle();
@@ -255,7 +255,11 @@ void main() {
     await app.type(l10n.creatorDays, '3');
     await app.tap(l10n.creatorOpenAgain);
     expect(only(app).isClosed, isFalse);
-    expect(find.text(l10n.courseClosesDays(3)), findsOneWidget);
+    expect(
+      only(app).closesAt!.difference(DateTime.now()).inHours,
+      inInclusiveRange(71, 72),
+    );
+    expect(find.byType(ClosingTimeTag), findsOneWidget);
 
     close();
     await app.back();

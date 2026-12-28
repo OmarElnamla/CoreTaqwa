@@ -99,6 +99,8 @@ class _StartedCourseCard extends StatelessWidget {
                             tone: TagTone.time,
                             label: l10n.courseClosed,
                           )
+                        else if (course.opensAt case final opensAt?)
+                          OpeningTag(opensAt: opensAt)
                         else if (course.closesAt case final closesAt?)
                           ClosingTag(closesAt: closesAt),
                       ],
@@ -111,7 +113,7 @@ class _StartedCourseCard extends StatelessWidget {
                 done: course.completedCount,
                 total: course.lessonCount,
               ),
-              if (canOpen)
+              if (canOpen && course.opensAt == null)
                 Text(
                   isComplete ? l10n.courseCompleted : l10n.commonContinue,
                   style: theme.textTheme.titleSmall?.copyWith(

@@ -4,6 +4,7 @@ import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
+import 'package:coretaqwa/features/creator/presentation/course_schedule_fields.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -136,16 +137,20 @@ void main() {
       await app.tap(app.l10n.creatorNewCourse);
       await check(app, 'course form', contrast: false);
       await app.tap(app.l10n.creatorLimited);
-      // Down to the end, but without a button that is half scrolled out.
-      await app.tester.ensureVisible(find.text(app.l10n.commonSave));
+      await app.tap(app.l10n.creatorCloseAtTime);
+      await app.tap(app.l10n.creatorOpenLater);
+      // From the last three fields down, with nothing half scrolled out.
+      await app.tester.ensureVisible(find.text(app.l10n.creatorOpenLater));
       await app.tester.pumpAndSettle();
       await app.tester.drag(
         find.byType(SingleChildScrollView).last,
-        const Offset(0, 60),
+        const Offset(0, 30),
       );
       await app.tester.pumpAndSettle();
+      expect(find.byType(DayAndTimeField), findsNWidgets(2));
       await check(app, 'end of the course form', contrast: false);
       // Without changes, Back does not ask.
+      await app.tap(app.l10n.creatorOpenLater);
       await app.tap(app.l10n.creatorLimited);
       await app.back();
       await app.tap(app.l10n.navProfile);

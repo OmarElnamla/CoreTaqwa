@@ -47,7 +47,8 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-38** Home has a search field. It looks in course titles, creator nicknames, lesson titles and descriptions, and shows the best match first. It forgives small typos, words in another order, half typed words, and the different ways to write Arabic (vowel marks, alef, hamza, teh marbuta, "ال").
 - **FR-39** Home and the search can be limited to Arabic or English courses. FR-45 adds the only other filter.
 - **FR-40** A course can have a trailer: one YouTube video at the top of the course page. It is not a lesson and does not count as progress.
-- **FR-41** A course can be limited to a number of days (1 to 365, 7 is suggested). The time starts when an admin approves the course, and learners see when it closes. Then nobody but its creator and admins can open it. Progress is kept, and My Learning shows it as closed. The creator can open it again, for some days or for good, without a new approval.
+- **FR-41** A course can be limited: it closes after a number of days (1 to 365, 7 is suggested) or at a day and time the creator chooses. The days start when the course opens. Learners see when it closes. Then nobody but its creator and admins can open it. Progress is kept, and My Learning shows it as closed. The creator can open it again, for some days, until a chosen time or for good, without a new approval.
+- **FR-51** A creator can choose the day and time when a course opens. Without one it opens as soon as it is approved. An approved course is on Home before that time, with its opening time, description and trailer. Its section titles are shown, and its lessons and quizzes stay locked on the server. A course whose closing time has passed cannot be submitted or approved. Times are shown in the time zone of the phone.
 
 - **FR-45** The creator says how long a course takes, in hours and minutes. Home and the search can be limited to courses under 1 hour, 1 to 3, 3 to 10, or over 10 hours. A course without a time appears only when no time is chosen. The app never calculates it from the videos, because YouTube data may not be kept.
 
@@ -177,7 +178,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons (a course that closes, FR-41, is not one), payments, notifications, website. Do not build these or add tables for them.
+Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
 
 Also not requested, so not planned: categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
 

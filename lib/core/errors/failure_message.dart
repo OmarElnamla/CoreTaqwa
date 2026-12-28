@@ -25,6 +25,7 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) =>
         ValidationReason.certificateName => l10n.certificateNameInvalid,
         ValidationReason.alreadyReported => l10n.reportAlready,
         ValidationReason.courseChanged => l10n.reviewChanged,
+        ValidationReason.closingPassed => l10n.reviewClosingPassed,
         ValidationReason.applicationChanged => l10n.applicationChanged,
         ValidationReason.courseUnavailable => l10n.courseUnavailable,
         ValidationReason.attemptWaiting => l10n.quizWaitingTitle,

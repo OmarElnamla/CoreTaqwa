@@ -26,6 +26,7 @@ class OwnCourse {
     required this.isArabic,
     required this.status,
     required this.rejectionReason,
+    this.opensAt,
     this.closesAt,
   });
 
@@ -34,10 +35,18 @@ class OwnCourse {
   final bool isArabic;
   final CourseStatus status;
   final String? rejectionReason;
+  final DateTime? opensAt;
   final DateTime? closesAt;
 
+  bool get isUpcoming => _isUpcoming(status, opensAt);
   bool get isClosed => _isClosed(status, closesAt);
 }
+
+/// Learners see the course, but its lessons are locked until it opens.
+bool _isUpcoming(CourseStatus status, DateTime? opensAt) =>
+    status == CourseStatus.published &&
+    opensAt != null &&
+    opensAt.isAfter(DateTime.now());
 
 /// The time of a limited course is over. It is still published, so it stays
 /// locked, but learners cannot open it.
@@ -53,7 +62,9 @@ class CourseDetails {
     this.description = '',
     this.isArabic = true,
     this.trailerVideoId,
+    this.opensAt,
     this.openDays,
+    this.closesAt,
     this.minutes,
   });
 
@@ -69,8 +80,15 @@ class CourseDetails {
   final bool isArabic;
   final String? trailerVideoId;
 
-  /// How long the course is open after its approval. Null means always.
+  /// Null when the course opens as soon as it is approved.
+  final DateTime? opensAt;
+
+  /// How long the course is open. At most one of this and [closesAt] is set.
+  /// The course never closes when both are null.
   final int? openDays;
+
+  /// The closing time the creator chose.
+  final DateTime? closesAt;
 
   /// How long the course takes, as the creator says. Never from YouTube.
   final int? minutes;
@@ -102,11 +120,14 @@ class ManagedCourse {
   /// is never rounded or converted.
   final String? submittedAt;
   final List<ManagedSection> sections;
+
+  /// Set by the server on approval, also when the creator chose days.
   final DateTime? closesAt;
 
   /// Learners who pass every quiz get a certificate.
   final bool hasCertificate;
 
+  bool get isUpcoming => _isUpcoming(status, details.opensAt);
   bool get isClosed => _isClosed(status, closesAt);
 
   bool get isArabic => details.isArabic;
@@ -259,7 +280,8 @@ enum CourseProblem {
   emptySection('empty_section'),
   emptyQuiz('empty_quiz'),
   missingAnswer('missing_answer'),
-  certificateWithoutQuiz('certificate_without_quiz');
+  certificateWithoutQuiz('certificate_without_quiz'),
+  closingPassed('closing_passed');
 
   const CourseProblem(this.code);
 

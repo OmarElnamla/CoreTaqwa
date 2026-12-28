@@ -34,7 +34,7 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `creator_applications` | Own row. Admin: all | Registered with a nickname: fn | Own, after a refusal: fn. Decision: admin, fn | - (removed with the account) |
 | `courses` | Learners: `published` and not closed, not by a creator they blocked. Owner: own. Admin: all | Approved creator or admin, with a nickname: `title`, `description`, `language`, `trailer_video_id`, `open_days`, `estimated_minutes` | Owner: the same 6 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
 | `sections` | Same as the course | Owner, while editable | Owner: `title`, while editable. Order: fn | Owner, while editable |
-| `lessons` | Same as the course | Owner, while editable | Owner: content columns, while editable. Order: fn | Owner, while editable |
+| `lessons` | Same as the course, once it has opened | Owner, while editable | Owner: content columns, while editable. Order: fn | Owner, while editable |
 | `questions` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
 | `answer_choices` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
 | `answer_keys` | **Owner and admin only** | Owner: fn | Owner: fn | Owner: fn |
@@ -133,7 +133,7 @@ Phase 1, run against a local Supabase database:
 - Every table in `public` has RLS enabled.
 
 Phase 2, run against a local Supabase database:
-- Learners, including guests, see only published courses with their sections and lessons. Without a session nothing can be read.
+- Learners, including guests, see only published courses with their sections and lessons. Before the opening time of a course they see its sections, but no lesson, question or choice, and no progress or quiz is accepted (FR-51). Without a session nothing can be read.
 - App users cannot create, edit or publish a course. Creator permissions arrive in Phase 4.
 - Watch progress is visible to its owner only, not even to admins, and cannot be written directly.
 - Skipped, repeated and impossible seconds do not count, and 90% completes a lesson.

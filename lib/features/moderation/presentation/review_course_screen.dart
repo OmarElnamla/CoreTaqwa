@@ -9,6 +9,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/video/lesson_player.dart';
 import '../../../core/video/video_stage.dart';
+import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/creator_line.dart';
@@ -262,6 +263,16 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
               icon: Icons.timer_outlined,
               label: courseTimeText(minutes, l10n),
             ),
+          ),
+        if (_course.details.opensAt case final opensAt?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OpeningTag(opensAt: opensAt),
+          ),
+        if (_course.details.closesAt case final closesAt?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ClosingTimeTag(closesAt: closesAt),
           ),
         if (_course.details.openDays case final days?)
           Align(

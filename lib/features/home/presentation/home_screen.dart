@@ -316,7 +316,9 @@ class _CourseCard extends StatelessWidget {
                           icon: Icons.timer_outlined,
                           label: courseTimeText(minutes, l10n),
                         ),
-                      if (course.closesAt case final closesAt?)
+                      if (course.opensAt case final opensAt?)
+                        OpeningTag(opensAt: opensAt)
+                      else if (course.closesAt case final closesAt?)
                         ClosingTag(closesAt: closesAt),
                     ],
                   ),

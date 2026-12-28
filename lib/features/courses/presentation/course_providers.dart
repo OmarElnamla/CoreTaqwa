@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/paged_list.dart';
@@ -11,7 +13,16 @@ final courseProvider = FutureProvider.autoDispose.family<Course?, String>((
   id,
 ) async {
   if (ref.watch(currentUserIdProvider) == null) return null;
-  return ref.watch(courseRepositoryProvider).fetchCourse(id);
+  final course = await ref.watch(courseRepositoryProvider).fetchCourse(id);
+  if (course?.opensAt case final opensAt? when ref.mounted) {
+    // Shows the lessons when the course opens. The clock of the phone may be
+    // wrong, so it never asks more than twice a minute.
+    final wait = opensAt.difference(DateTime.now());
+    const shortest = Duration(seconds: 30);
+    final timer = Timer(wait < shortest ? shortest : wait, ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
+  }
+  return course;
 });
 
 /// The courses in My Learning.

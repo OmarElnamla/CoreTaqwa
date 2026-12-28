@@ -29,12 +29,23 @@ Do this on a real phone, once in Arabic and once in English. You need two accoun
 ## Limited course
 - [ ] After approval, Home and the course page say when it closes
 - [ ] After that time it is gone from Home, and My Learning says it is closed
-- [ ] The creator can open it again, for some days or without a limit
+- [ ] The creator can open it again, for some days, until a chosen time or without a limit
+
+## Opening and closing at a day and time (added on 2026-12-28)
+- [ ] "Edit details" offers "Open at a chosen time", and for closing "After some days" or "At a chosen time"
+- [ ] Before the opening the course is on Home with "Opens ...", the trailer plays, and the lessons are locked
+- [ ] At the opening time the open course page shows the lessons by itself
+- [ ] A course whose closing time has passed cannot be submitted, and the form asks for a time in the future
 
 ## New look
 - [ ] Every screen is readable in light and dark, and with the largest system text
 
 ## Checked so far
+
+Opening and closing at a day and time, on 2026-12-28, on an Android 36 emulator with the local Supabase:
+- In English and light: both times chosen in the form, submitted, reviewed and approved.
+- In Arabic and dark, in another time zone: the locked course on Home and its page, the lessons appearing by themselves at the opening time, and a closed course opened again until a chosen time with 200% text.
+- Only by automated tests: a closing time that has passed, a closing time before the opening, and My Learning before the opening.
 
 On 2026-12-28, on an Android 36 emulator with the local Supabase:
 - In English and light: onboarding, Home, a search with two typos, the trailer page, a separate quiz failed and then passed, and an application sent.

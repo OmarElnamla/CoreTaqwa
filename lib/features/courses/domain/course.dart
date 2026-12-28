@@ -28,6 +28,7 @@ class CourseSummary {
     required this.lessonCount,
     required this.coverVideoId,
     this.quizCount = 0,
+    this.opensAt,
     this.closesAt,
     this.minutes,
   });
@@ -46,6 +47,9 @@ class CourseSummary {
   /// The trailer, or else the first lesson. Null when there is no video.
   final String? coverVideoId;
 
+  /// Null when the course is open.
+  final DateTime? opensAt;
+
   /// Null when the course stays open.
   final DateTime? closesAt;
 
@@ -62,6 +66,7 @@ class StartedCourse {
     required this.coverVideoId,
     required this.lessonCount,
     required this.completedCount,
+    this.opensAt,
     this.closesAt,
     this.isClosed = false,
   });
@@ -76,6 +81,9 @@ class StartedCourse {
   /// Lessons and separate quizzes.
   final int lessonCount;
   final int completedCount;
+
+  /// Null when the course is open.
+  final DateTime? opensAt;
   final DateTime? closesAt;
 
   /// The time of a limited course is over.
@@ -93,6 +101,7 @@ class Course {
     required this.creatorNickname,
     required this.sections,
     this.trailerVideoId,
+    this.opensAt,
     this.closesAt,
     this.minutes,
   });
@@ -105,6 +114,9 @@ class Course {
   final String creatorNickname;
   final List<Section> sections;
   final String? trailerVideoId;
+
+  /// Null when the course is open. Until then its sections have no lessons.
+  final DateTime? opensAt;
   final DateTime? closesAt;
   final int? minutes;
 
@@ -133,6 +145,7 @@ class Course {
     creatorId: creatorId,
     creatorNickname: creatorNickname,
     trailerVideoId: trailerVideoId,
+    opensAt: opensAt,
     closesAt: closesAt,
     minutes: minutes,
     sections: [

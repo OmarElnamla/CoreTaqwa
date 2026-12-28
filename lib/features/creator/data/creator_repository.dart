@@ -56,8 +56,9 @@ abstract interface class CreatorRepository {
   /// Withdraws a submission, or takes a published course back for editing.
   Future<void> returnToDraft(String courseId);
 
-  /// Opens a closed course for some days, or for good when [days] is null.
-  Future<void> openAgain(String courseId, {required int? days});
+  /// Opens a closed course for some days or until a chosen time, or for good
+  /// when both are null.
+  Future<void> openAgain(String courseId, {int? days, DateTime? closesAt});
 
   /// Typed answers in the user's own courses, the oldest first.
   Future<List<AttemptToMark>> fetchToMark({
@@ -99,7 +100,9 @@ class SupabaseCreatorRepository implements CreatorRepository {
   }) => guardSupabase(() async {
     final rows = await _client
         .from('courses')
-        .select('id, title, language, status, rejection_reason, closes_at')
+        .select(
+          'id, title, language, status, rejection_reason, opens_at, closes_at',
+        )
         .eq('creator_id', userId)
         .order('updated_at', ascending: false)
         .order('id', ascending: true)
@@ -112,6 +115,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
           isArabic: row['language'] == 'ar',
           status: CourseStatus.fromCode(row['status'] as String),
           rejectionReason: row['rejection_reason'] as String?,
+          opensAt: _time(row['opens_at']),
           closesAt: _time(row['closes_at']),
         ),
     ];
@@ -124,7 +128,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
         .select(
           'id, creator_id, title, description, language, status, '
           'rejection_reason, submitted_at, trailer_video_id, open_days, '
-          'estimated_minutes, '
+          'estimated_minutes, opens_at, chosen_close_at, '
           'closes_at, creator:profiles(nickname), '
           'certificate_designs(is_current), '
           'sections(id, title, position, '
@@ -230,8 +234,12 @@ class SupabaseCreatorRepository implements CreatorRepository {
       _call('return_course_to_draft', {'p_course_id': courseId});
 
   @override
-  Future<void> openAgain(String courseId, {required int? days}) =>
-      _call('reopen_course', {'p_course_id': courseId, 'p_days': days});
+  Future<void> openAgain(String courseId, {int? days, DateTime? closesAt}) =>
+      _call('reopen_course', {
+        'p_course_id': courseId,
+        'p_days': days,
+        'p_closes_at': _timeValue(closesAt),
+      });
 
   @override
   Future<List<AttemptToMark>> fetchToMark({
@@ -286,7 +294,9 @@ class SupabaseCreatorRepository implements CreatorRepository {
     'description': details.description.trim(),
     'language': details.isArabic ? 'ar' : 'en',
     'trailer_video_id': details.trailerVideoId,
+    'opens_at': _timeValue(details.opensAt),
     'open_days': details.openDays,
+    'chosen_close_at': _timeValue(details.closesAt),
     'estimated_minutes': details.minutes,
   };
 
@@ -327,7 +337,9 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
     description: row['description'] as String,
     isArabic: row['language'] == 'ar',
     trailerVideoId: row['trailer_video_id'] as String?,
+    opensAt: _time(row['opens_at']),
     openDays: row['open_days'] as int?,
+    closesAt: _time(row['chosen_close_at']),
     minutes: row['estimated_minutes'] as int?,
   ),
   status: CourseStatus.fromCode(row['status'] as String),
@@ -360,6 +372,9 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
       ),
   ],
 );
+
+/// With its time zone, which the server needs.
+String? _timeValue(DateTime? time) => time?.toUtc().toIso8601String();
 
 DateTime? _time(Object? value) =>
     value == null ? null : DateTime.parse(value as String);

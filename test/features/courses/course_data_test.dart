@@ -65,6 +65,40 @@ void main() {
     expect(course.closesAt, DateTime.utc(2026, 12, 30));
   });
 
+  test('a course that is not open yet shows no lessons', () {
+    final course = courseFromRow({
+      'id': 'c',
+      'title': 'T',
+      'description': '',
+      'language': 'ar',
+      'creator_id': 'badr-id',
+      'creator': {'nickname': 'badr'},
+      'trailer_video_id': null,
+      'opens_at': '2027-01-01T18:00:00+00:00',
+      'closes_at': null,
+      'sections': [
+        {
+          'title': 'First',
+          'position': 0,
+          // Only its creator and admins get these from the server.
+          'lessons': [
+            {
+              'id': 'l1',
+              'title': 'A',
+              'youtube_video_id': 'v1',
+              'position': 0,
+              'lesson_progress': <dynamic>[],
+            },
+          ],
+        },
+      ],
+    });
+    expect(course.opensAt, DateTime.utc(2027, 1, 1, 18));
+    expect(course.sections.single.title, 'First');
+    expect(course.lessons, isEmpty);
+    expect(course.nextLesson, isNull);
+  });
+
   test('the next lesson continues into the next section', () {
     final course = sampleCourses().last;
     expect(course.lessonAfter('e2')!.id, 'e3');

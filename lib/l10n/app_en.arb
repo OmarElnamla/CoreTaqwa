@@ -481,10 +481,10 @@
   "creatorTrailer": "Trailer link (optional)",
   "creatorTrailerHelp": "A short YouTube video at the top of the course page.",
   "creatorLimited": "Open for a limited time",
-  "creatorLimitedBody": "The time starts when an admin approves the course. Then it closes by itself.",
+  "creatorLimitedBody": "The course closes by itself. Days are counted from when it opens.",
   "creatorDays": "Number of days",
   "creatorDaysInvalid": "Enter a number from 1 to 365.",
-  "creatorOpenDays": "{count, plural, =1{Open for 1 day after approval} other{Open for {count} days after approval}}",
+  "creatorOpenDays": "{count, plural, =1{Open for 1 day} other{Open for {count} days}}",
   "@creatorOpenDays": {
     "placeholders": {
       "count": {
@@ -716,6 +716,52 @@
         "type": "String"
       },
       "course": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAtTime": "{day} at {time}",
+  "courseOpensAt": "Opens {when}",
+  "courseClosesAt": "Closes {when}",
+  "courseLocked": "The lessons and quizzes open {when}.",
+  "creatorOpenLater": "Open at a chosen time",
+  "creatorOpenLaterBody": "Until then, learners see the course but not its lessons. If this is off, it opens when an admin approves it.",
+  "creatorOpensAt": "Opens on",
+  "creatorClosesAt": "Closes on",
+  "creatorCloseAfterDays": "After some days",
+  "creatorCloseAtTime": "At a chosen time",
+  "creatorCloseInPast": "Choose a time in the future.",
+  "creatorCloseBeforeOpening": "The course must close after it opens.",
+  "creatorUpcomingBody": "Learners can see this course. Its lessons open at the time you chose.",
+  "creatorClosingPassed": "The closing time has passed. Choose a new one in Edit details.",
+  "reviewClosingPassed": "The closing time of this course has passed. Reject it, so that the creator can choose a new one.",
+  "@dayAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@courseOpensAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@courseClosesAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@courseLocked": {
+    "placeholders": {
+      "when": {
         "type": "String"
       }
     }

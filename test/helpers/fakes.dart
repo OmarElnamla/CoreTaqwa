@@ -297,6 +297,7 @@ class FakeCourseRepository implements CourseRepository {
           lessonCount: course.lessons.where((l) => !l.isQuiz).length,
           quizCount: course.lessons.where((l) => l.isQuiz).length,
           coverVideoId: _cover(course),
+          opensAt: course.opensAt,
           closesAt: course.closesAt,
           minutes: course.minutes,
         ),
@@ -323,6 +324,7 @@ class FakeCourseRepository implements CourseRepository {
             id: course.id,
             title: unavailable.contains(course.id) ? null : course.title,
             isArabic: course.isArabic,
+            opensAt: course.opensAt,
             closesAt: course.closesAt,
             isClosed: closed.contains(course.id),
             coverVideoId: unavailable.contains(course.id)
@@ -728,6 +730,7 @@ class FakeCreatorRepository implements CreatorRepository {
           isArabic: course.isArabic,
           status: course.status,
           rejectionReason: course.rejectionReason,
+          opensAt: course.details.opensAt,
           closesAt: course.closesAt,
         ),
     ];
@@ -873,6 +876,9 @@ class FakeCreatorRepository implements CreatorRepository {
         .any((lesson) => lesson.isQuiz && lesson.quiz.isEmpty)) {
       return [CourseProblem.emptyQuiz];
     }
+    if (_isPast(courses[courseId]!.details.closesAt)) {
+      return [CourseProblem.closingPassed];
+    }
     replace(courseId, status: CourseStatus.pendingReview);
     return [];
   }
@@ -884,15 +890,23 @@ class FakeCreatorRepository implements CreatorRepository {
   }
 
   @override
-  Future<void> openAgain(String courseId, {required int? days}) async {
+  Future<void> openAgain(
+    String courseId, {
+    int? days,
+    DateTime? closesAt,
+  }) async {
     _maybeFail();
     if (!courses[courseId]!.isClosed) throw const PermissionFailure();
     replace(
       courseId,
-      closesAt: days == null ? null : DateTime.now().add(Duration(days: days)),
+      closesAt:
+          closesAt ??
+          (days == null ? null : DateTime.now().add(Duration(days: days))),
     );
   }
 }
+
+bool _isPast(DateTime? time) => time != null && !time.isAfter(DateTime.now());
 
 class FakeCertificateRepository implements CertificateRepository {
   FakeCertificateRepository(this._creator);
@@ -1068,11 +1082,19 @@ class FakeModerationRepository implements ModerationRepository {
   Future<void> approve(String courseId, {required String submittedAt}) async {
     _maybeFail();
     _checkSubmission(courseId, submittedAt);
-    final days = _creator.courses[courseId]!.details.openDays;
+    final details = _creator.courses[courseId]!.details;
+    if (_isPast(details.closesAt)) {
+      throw const ValidationFailure(ValidationReason.closingPassed);
+    }
+    final days = details.openDays;
     _creator.replace(
       courseId,
       status: CourseStatus.published,
-      closesAt: days == null ? null : DateTime.now().add(Duration(days: days)),
+      closesAt:
+          details.closesAt ??
+          (days == null
+              ? null
+              : (details.opensAt ?? DateTime.now()).add(Duration(days: days))),
     );
   }
 

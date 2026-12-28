@@ -9,14 +9,14 @@ import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import '../domain/youtube_link.dart';
+import 'course_schedule_fields.dart';
 import 'course_status_view.dart';
 import 'course_time_field.dart';
 import 'creator_providers.dart';
-import 'number_field.dart';
-import 'open_days_field.dart';
 import 'video_link_field.dart';
 
-/// Title, description, language, trailer and open days of a new or existing course.
+/// Title, description, language, trailer and schedule of a new or existing
+/// course.
 class CourseFormScreen extends StatelessWidget {
   const CourseFormScreen({this.courseId, super.key});
 
@@ -56,14 +56,14 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
     null => '',
   };
   late final _trailer = TextEditingController(text: _initialTrailer);
-  late final _initialDays =
-      '${widget.initial?.openDays ?? CourseDetails.defaultOpenDays}';
-  late final _days = TextEditingController(text: _initialDays);
+  late final _initialOpensAt = widget.initial?.opensAt?.toLocal();
+  late DateTime? _opensAt = _initialOpensAt;
+  late final _initialClosing = _closingInput();
+  late final _closing = _closingInput();
   late final _initialHours = _part(widget.initial?.minutes, (m) => m ~/ 60);
   late final _initialMinutes = _part(widget.initial?.minutes, (m) => m % 60);
   late final _hours = TextEditingController(text: _initialHours);
   late final _minutes = TextEditingController(text: _initialMinutes);
-  late bool _isLimited = widget.initial?.openDays != null;
   late bool _isArabic;
   late bool _initialIsArabic;
 
@@ -81,6 +81,11 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
 
   var _isReady = false;
 
+  ClosingInput _closingInput() => ClosingInput(
+    days: widget.initial?.openDays,
+    at: widget.initial?.closesAt,
+  );
+
   static String _part(int? total, int Function(int) part) =>
       total == null ? '' : '${part(total)}';
 
@@ -89,7 +94,8 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
     _title.dispose();
     _description.dispose();
     _trailer.dispose();
-    _days.dispose();
+    _initialClosing.dispose();
+    _closing.dispose();
     _hours.dispose();
     _minutes.dispose();
     super.dispose();
@@ -99,8 +105,10 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
       _title.text != (widget.initial?.title ?? '') ||
       _description.text != (widget.initial?.description ?? '') ||
       _trailer.text != _initialTrailer ||
-      _isLimited != (widget.initial?.openDays != null) ||
-      (_isLimited && _days.text != _initialDays) ||
+      _opensAt != _initialOpensAt ||
+      _closing.isLimited != _initialClosing.isLimited ||
+      _closing.openDays != _initialClosing.openDays ||
+      _closing.closesAt != _initialClosing.closesAt ||
       _hours.text != _initialHours ||
       _minutes.text != _initialMinutes ||
       _isArabic != _initialIsArabic;
@@ -112,7 +120,9 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
       description: _description.text,
       isArabic: _isArabic,
       trailerVideoId: videoIdFromLink(_trailer.text),
-      openDays: _isLimited ? numberFrom(_days.text) : null,
+      opensAt: _opensAt,
+      openDays: _closing.openDays,
+      closesAt: _closing.closesAt,
       minutes: courseMinutesFrom(_hours.text, _minutes.text),
     );
     var id = widget.courseId;
@@ -188,11 +198,14 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
               helper: l10n.creatorTrailerHelp,
               isRequired: false,
             ),
-            OpenDaysField(
-              controller: _days,
-              isLimited: _isLimited,
-              explanation: l10n.creatorLimitedBody,
-              onChanged: (value) => setState(() => _isLimited = value),
+            OpeningField(
+              opensAt: _opensAt,
+              onChanged: (value) => setState(() => _opensAt = value),
+            ),
+            ClosingField(
+              input: _closing,
+              opensAt: _opensAt,
+              onChanged: () => setState(() {}),
             ),
             if (widget.courseId == null) ...[
               Text(l10n.creatorTermsIntro),

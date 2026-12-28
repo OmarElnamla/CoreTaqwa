@@ -37,7 +37,8 @@ abstract interface class ModerationRepository {
   Future<List<Report>> fetchReports({required int offset, required int limit});
 
   /// [submittedAt] is the submission the admin looked at. Fails with
-  /// [ValidationReason.courseChanged] if it is no longer the current one.
+  /// [ValidationReason.courseChanged] if it is no longer the current one, and
+  /// with [ValidationReason.closingPassed] if the course would be closed.
   Future<void> approve(String courseId, {required String submittedAt});
   Future<void> reject(
     String courseId, {
@@ -264,8 +265,11 @@ class SupabaseModerationRepository implements ModerationRepository {
     try {
       await _client.rpc<void>(function, params: params);
     } on PostgrestException catch (error) {
-      if (error.code != 'CT001') rethrow;
-      throw ValidationFailure(outdated);
+      throw switch (error.code) {
+        'CT001' => ValidationFailure(outdated),
+        'CT005' => const ValidationFailure(ValidationReason.closingPassed),
+        _ => error,
+      };
     }
   });
 

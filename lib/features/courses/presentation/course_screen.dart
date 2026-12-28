@@ -157,26 +157,29 @@ class _CourseBody extends StatelessWidget {
     final content = [
       _CourseIntro(course: course),
       _CertificateCard(course: course, location: location),
-      for (final section in course.sections) ...[
-        const SizedBox(height: Spacing.lg),
-        CourseText(
-          section.title,
-          isArabic: course.isArabic,
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: Spacing.sm),
-        ListGroup(
-          children: [
-            for (final lesson in section.lessons)
-              _LessonTile(
-                lesson: lesson,
-                isArabic: course.isArabic,
-                isNext: lesson.id == course.nextLesson?.id,
-                onTap: () => context.go(Routes.lesson(location, lesson.id)),
-              ),
-          ],
-        ),
-      ],
+      if (course.opensAt case final opensAt?)
+        _LockedSections(course: course, opensAt: opensAt)
+      else
+        for (final section in course.sections) ...[
+          const SizedBox(height: Spacing.lg),
+          CourseText(
+            section.title,
+            isArabic: course.isArabic,
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: Spacing.sm),
+          ListGroup(
+            children: [
+              for (final lesson in section.lessons)
+                _LessonTile(
+                  lesson: lesson,
+                  isArabic: course.isArabic,
+                  isNext: lesson.id == course.nextLesson?.id,
+                  onTap: () => context.go(Routes.lesson(location, lesson.id)),
+                ),
+            ],
+          ),
+        ],
     ];
     if (course.trailerVideoId case final trailer?) {
       return VideoStage(
@@ -267,8 +270,10 @@ class _CourseIntro extends ConsumerWidget {
                 icon: Icons.timer_outlined,
                 label: courseTimeText(minutes, l10n),
               ),
+            if (course.opensAt case final opensAt?)
+              OpeningTag(opensAt: opensAt),
             if (course.closesAt case final closesAt?)
-              ClosingTag(closesAt: closesAt),
+              ClosingTimeTag(closesAt: closesAt),
           ],
         ),
         if (course.description.isNotEmpty) ...[
@@ -366,6 +371,36 @@ class _CertificateCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// What the course will have, before it opens.
+class _LockedSections extends StatelessWidget {
+  const _LockedSections({required this.course, required this.opensAt});
+
+  final Course course;
+  final DateTime opensAt;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.md,
+    children: [
+      const SizedBox(height: Spacing.xs),
+      Text(
+        AppLocalizations.of(context).courseLocked(dayAndTime(opensAt, context)),
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      ListGroup(
+        children: [
+          for (final section in course.sections)
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: CourseText(section.title, isArabic: course.isArabic),
+            ),
+        ],
+      ),
+    ],
+  );
 }
 
 class _LessonTile extends StatelessWidget {

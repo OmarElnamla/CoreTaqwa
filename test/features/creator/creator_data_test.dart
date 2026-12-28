@@ -74,7 +74,9 @@ void main() {
       'rejection_reason': null,
       'submitted_at': '2026-12-27T10:00:00.123456+00:00',
       'trailer_video_id': 'b_sQ9bMltGU',
-      'open_days': 7,
+      'opens_at': '2027-01-01T18:00:00+00:00',
+      'open_days': null,
+      'chosen_close_at': '2027-01-08T18:00:00+00:00',
       'estimated_minutes': 95,
       'closes_at': null,
       'sections': [
@@ -124,7 +126,10 @@ void main() {
     expect(lesson.isQuiz, isFalse);
     expect(course.lesson('q')!.isQuiz, isTrue);
     expect(course.details.trailerVideoId, 'b_sQ9bMltGU');
-    expect(course.details.openDays, 7);
+    expect(course.details.opensAt, DateTime.utc(2027, 1, 1, 18));
+    expect(course.details.openDays, isNull);
+    expect(course.details.closesAt, DateTime.utc(2027, 1, 8, 18));
+    expect(course.isUpcoming, isFalse, reason: 'it is not published');
     expect(course.details.minutes, 95);
     expect(course.isClosed, isFalse);
   });
