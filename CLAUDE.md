@@ -13,6 +13,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 5 (launch): built. What the owner must do is in `docs/launch.md`, open points are in `docs/phase-5-checklist.md`.
 - Phase 6 (creator applications, separate quizzes, search, trailers, limited courses, new look): built. Open points are in `docs/phase-6-checklist.md`.
 - Phase 7 (time filter, typed answers, profile pictures, ranks, certificates): built. Open points are in `docs/phase-7-checklist.md`.
+- Phase 8 (AI helper for creators, group links): built. The helper needs two keys from the owner, see `docs/ai-helper.md`. Open points are in `docs/phase-8-checklist.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -28,6 +29,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 | `docs/roadmap.md` | Phases and "done when" lists |
 | `docs/setup.md` | Running the app, hosted Supabase setup |
 | `docs/google-sign-in.md` | Google client IDs, and how to test Google sign-in |
+| `docs/ai-helper.md` | Keys for the AI helper, what it costs and how it works |
 | `docs/launch.md` | Release build, legal web pages, Google Play, requests by email |
 
 If code and docs must differ, ask, then update the docs in the same commit.
@@ -54,6 +56,7 @@ Security
 - Never put an email or private data in `profiles`, a public view, a log or an error message.
 - Correct answers live only in `answer_keys`. Grade on the server.
 - `security definer` functions go in the `private` schema with `search_path = ''`.
+- Keys for Claude and YouTube exist only as secrets of the function `organize-course`. Never send anything about a user to Claude, and never save what the YouTube Data API returns.
 - Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.
 
 Auth
@@ -103,5 +106,6 @@ npx supabase start                                      # local backend, needs D
 npx supabase migration up                               # apply new migrations, keeps local data
 npx supabase db reset                                   # rebuild the local database, DELETES local accounts
 npx supabase test db                                    # permission tests
+node --test supabase/functions/tests/*.test.ts          # tests of the AI helper
 npx supabase stop
 ```

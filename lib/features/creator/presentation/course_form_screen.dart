@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/text_limit.dart';
+import '../../../core/widgets/list_group.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import '../domain/youtube_link.dart';
 import 'course_schedule_fields.dart';
 import 'course_status_view.dart';
+import 'course_text_fields.dart';
 import 'course_time_field.dart';
 import 'creator_providers.dart';
 import 'video_link_field.dart';
@@ -141,7 +142,6 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final direction = _isArabic ? TextDirection.rtl : TextDirection.ltr;
     return UnsavedGuard(
       isDirty: _isDirty,
       child: Form(
@@ -152,44 +152,28 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
               ? l10n.creatorNewCourse
               : l10n.creatorDetails,
           children: [
+            if (widget.courseId == null)
+              ListGroup(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.auto_awesome_outlined),
+                    title: Text(l10n.planEntry),
+                    subtitle: Text(l10n.planEntryBody),
+                    trailing: const Icon(Icons.chevron_right),
+                    // On top of this form, so nothing typed is lost.
+                    onTap: () => context.go(Routes.planCourse),
+                  ),
+                ],
+              ),
             Text(l10n.creatorCourseLanguage),
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(value: true, label: Text(l10n.languageArabic)),
-                ButtonSegment(value: false, label: Text(l10n.languageEnglish)),
-              ],
-              selected: {_isArabic},
-              onSelectionChanged: (selection) =>
-                  setState(() => _isArabic = selection.single),
+            CourseLanguageField(
+              isArabic: _isArabic,
+              onChanged: (value) => setState(() => _isArabic = value),
             ),
-            TextFormField(
-              controller: _title,
-              textDirection: direction,
-              maxLength: CourseDetails.maxTitle,
-              inputFormatters: const [TextLimit(CourseDetails.maxTitle)],
-              buildCounter: textLimitCounter(_title, CourseDetails.maxTitle),
-              decoration: InputDecoration(labelText: l10n.creatorTitle),
-              textInputAction: TextInputAction.next,
-              validator: (value) =>
-                  (value ?? '').trim().length < CourseDetails.minTitle
-                  ? l10n.creatorTitleTooShort
-                  : null,
-            ),
-            TextFormField(
+            CourseTitleField(controller: _title, isArabic: _isArabic),
+            CourseDescriptionField(
               controller: _description,
-              textDirection: direction,
-              maxLength: CourseDetails.maxDescription,
-              inputFormatters: const [TextLimit(CourseDetails.maxDescription)],
-              buildCounter: textLimitCounter(
-                _description,
-                CourseDetails.maxDescription,
-              ),
-              minLines: 3,
-              maxLines: 8,
-              decoration: InputDecoration(
-                labelText: l10n.creatorDescription,
-                alignLabelWithHint: true,
-              ),
+              isArabic: _isArabic,
             ),
             CourseTimeField(hours: _hours, minutes: _minutes),
             VideoLinkField(

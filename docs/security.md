@@ -42,7 +42,7 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `lesson_progress` | Own rows | Learner: fn | Learner: fn | - |
 | `quiz_attempts` | Own rows | Learner: fn | - | - |
 | `attempt_answers` | Own rows. Course owner: typed answers that wait, without a name, fn | Learner: fn | Course owner: marks, fn | - |
-| `reports` | Admin: all. Learner: own | Guest or registered: for a published course | Admin: fn | - |
+| `reports` | Admin: all. Learner: own | Guest or registered: for a published course. Creators: about the AI helper | Admin: fn | - |
 | `blocked_creators` | Own rows | Guest or registered: own rows | - | Own rows |
 
 "Editable" means the course status is `draft` or `rejected`.
@@ -98,6 +98,14 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 - It sets `search_path = ''` and uses full names such as `public.courses`.
 - It takes the user from `auth.uid()`, never from a parameter.
 - It checks permission first, before reading or changing anything.
+
+## AI helper
+
+- The keys for Claude and YouTube exist only on the server, as secrets of the function `organize-course`. They are never in the app, the repository or a log.
+- The function has no database key of its own. It asks the database with the session of the user, so a guest, a learner or a refused applicant gets nowhere.
+- Claude gets public titles and descriptions, and nothing about the user. The log names only the kind of an error.
+- Titles and descriptions come from strangers and could contain instructions for the AI. The answer can only be a plan: the server accepts a fixed form, takes video IDs from its own list and not from the AI, and shortens every text. The creator and an admin then see it before any learner does.
+- The daily limit is counted in the database with a lock, so parallel requests cannot go around it. The credit in the Claude Console is the last limit on costs.
 
 ## Keys and sessions
 

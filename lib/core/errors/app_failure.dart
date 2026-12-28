@@ -77,6 +77,18 @@ enum ValidationReason {
   /// The creator still has to mark an earlier attempt.
   attemptWaiting,
 
+  /// The AI helper found no public video that the app can play.
+  planNoVideos,
+
+  /// More videos than the AI helper takes at once.
+  planTooMany,
+
+  /// More uses of the AI helper than the server allows in a day.
+  planLimit,
+
+  /// The AI helper has a problem of its own, or is not set up.
+  planUnavailable,
+
   /// More quiz attempts than the server allows in an hour.
   tooManyAttempts,
 }

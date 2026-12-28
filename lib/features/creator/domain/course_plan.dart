@@ -1,0 +1,151 @@
+import 'youtube_link.dart';
+
+/// The YouTube links that a creator gives to the AI helper.
+class PlanLinks {
+  const PlanLinks({
+    required this.playlistIds,
+    required this.videoIds,
+    this.unreadable = 0,
+  });
+
+  /// Finds every link in [text]. Words around the links are ignored.
+  factory PlanLinks.fromText(String text) {
+    final playlistIds = <String>{};
+    final videoIds = <String>{};
+    var unreadable = 0;
+    for (final word in text.split(RegExp(r'[\s,،]+'))) {
+      if (playlistIdFromLink(word) case final id?) {
+        playlistIds.add(id);
+      } else if (videoIdFromLink(word) case final id?) {
+        videoIds.add(id);
+      } else if (word.contains('://') || word.contains('youtu')) {
+        unreadable++;
+      }
+    }
+    return PlanLinks(
+      playlistIds: [...playlistIds],
+      videoIds: [...videoIds],
+      unreadable: unreadable,
+    );
+  }
+
+  /// The server has the same limits.
+  static const maxVideos = 100;
+  static const maxPlaylists = 5;
+
+  final List<String> playlistIds;
+  final List<String> videoIds;
+
+  /// Links that are neither a playlist nor a video.
+  final int unreadable;
+
+  bool get isEmpty => playlistIds.isEmpty && videoIds.isEmpty;
+  bool get isTooMany =>
+      playlistIds.length > maxPlaylists || videoIds.length > maxVideos;
+}
+
+/// A course as the AI helper suggests it. The creator checks and changes it
+/// before it is saved. No section is ever empty.
+class CoursePlan {
+  const CoursePlan({
+    required this.title,
+    required this.description,
+    required this.isArabic,
+    required this.sections,
+    this.skipped = 0,
+  });
+
+  final String title;
+  final String description;
+  final bool isArabic;
+  final List<PlanSection> sections;
+
+  /// Videos that were left out, because the app cannot play them.
+  final int skipped;
+
+  CoursePlan withText({required String title, required String description}) =>
+      CoursePlan(
+        title: title,
+        description: description,
+        isArabic: isArabic,
+        sections: sections,
+        skipped: skipped,
+      );
+
+  /// The same plan after [change] to a copy of the sections.
+  CoursePlan edited(void Function(List<PlanSection> sections) change) {
+    final copy = [...sections];
+    change(copy);
+    return CoursePlan(
+      title: title,
+      description: description,
+      isArabic: isArabic,
+      sections: [
+        for (final section in copy)
+          if (section.lessons.isNotEmpty) section,
+      ],
+      skipped: skipped,
+    );
+  }
+
+  /// The same plan after [change] to a copy of the lessons in one section.
+  CoursePlan editedLessons(
+    int section,
+    void Function(List<PlanLesson> lessons) change,
+  ) => edited((sections) {
+    final lessons = [...sections[section].lessons];
+    change(lessons);
+    sections[section] = PlanSection(
+      title: sections[section].title,
+      lessons: lessons,
+    );
+  });
+
+  /// Moves a lesson to the end of another section.
+  CoursePlan moved({required int from, required int lesson, required int to}) =>
+      edited((sections) {
+        final item = sections[from].lessons[lesson];
+        sections[from] = PlanSection(
+          title: sections[from].title,
+          lessons: [...sections[from].lessons]..removeAt(lesson),
+        );
+        sections[to] = PlanSection(
+          title: sections[to].title,
+          lessons: [...sections[to].lessons, item],
+        );
+      });
+
+  /// The plan as text, for a report to the admins.
+  String get asText => [
+    title,
+    description,
+    for (final section in sections) ...[
+      '# ${section.title}',
+      for (final lesson in section.lessons) '- ${lesson.title}',
+    ],
+  ].join('\n');
+}
+
+class PlanSection {
+  const PlanSection({required this.title, required this.lessons});
+
+  final String title;
+  final List<PlanLesson> lessons;
+}
+
+class PlanLesson {
+  const PlanLesson({
+    required this.title,
+    required this.videoId,
+    required this.youtubeTitle,
+  });
+
+  final String title;
+  final String videoId;
+
+  /// Only shown next to [title], to compare them. It is never saved.
+  final String youtubeTitle;
+
+  PlanLesson renamed(String title) =>
+      PlanLesson(title: title, videoId: videoId, youtubeTitle: youtubeTitle);
+}

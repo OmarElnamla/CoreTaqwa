@@ -119,3 +119,17 @@ Time filter, typed answers, profile pictures, creator ranks and certificates.
 - Ranks follow the number of registered learners and cannot be written by a user
 - A certificate shows the typed name in Arabic and English, on an app design and on an uploaded one
 - The privacy policy, the terms and the data safety table cover pictures, typed answers and certificate names
+
+## Phase 8: AI helper and group links
+
+An AI helper that turns a playlist into a draft course, and a link from a course to its WhatsApp or Telegram group. Tables: `course_groups`, `private.ai_uses`. First server function outside the database: `organize-course`.
+
+**Decided (2026-12-28):** the helper only organizes and writes no quizzes, because it cannot see the videos. It uses Claude Opus 5.6, paid by the owner, with 10 uses per creator in a day. Group links were out of scope before; the owner asked for them. Only registered users see a link, after a warning about their phone number.
+
+**Done when**
+- A playlist becomes a draft course that the creator checked first, in Arabic and English
+- Nobody but approved creators and admins can use the helper, and the limit cannot be passed
+- No key and nothing about the user leaves the server
+- A suggestion can be reported inside the app
+- A course can link to WhatsApp or Telegram and to nothing else, and guests cannot read the link
+- The privacy policy, the terms and the data safety table cover both

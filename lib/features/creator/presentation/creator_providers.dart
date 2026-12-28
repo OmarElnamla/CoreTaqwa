@@ -4,7 +4,9 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../courses/presentation/course_providers.dart';
+import '../data/course_plan_repository.dart';
 import '../data/creator_repository.dart';
+import '../domain/course_plan.dart';
 import '../domain/creator_application.dart';
 import '../domain/managed_course.dart';
 
@@ -41,6 +43,13 @@ class OwnCourses extends PagedNotifier<OwnCourse> {
   /// Returns the ID of the new course.
   Future<String> create(CourseDetails details) async {
     final id = await ref.read(creatorRepositoryProvider).createCourse(details);
+    if (ref.mounted) ref.invalidateSelf();
+    return id;
+  }
+
+  /// Saves what the AI helper suggested. Returns the ID of the new course.
+  Future<String> createPlanned(CoursePlan plan) async {
+    final id = await ref.read(coursePlanRepositoryProvider).save(plan);
     if (ref.mounted) ref.invalidateSelf();
     return id;
   }

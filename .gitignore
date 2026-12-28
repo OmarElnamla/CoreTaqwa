@@ -58,3 +58,4 @@ app.*.map.json
 /supabase/.temp/
 /supabase/.branches/
 /supabase/**/.env*
+!/supabase/functions/.env.example

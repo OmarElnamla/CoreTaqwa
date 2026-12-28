@@ -21,6 +21,7 @@ import '../features/creator/presentation/course_form_screen.dart';
 import '../features/creator/presentation/create_screen.dart';
 import '../features/creator/presentation/lesson_editor_screen.dart';
 import '../features/creator/presentation/marking_screen.dart';
+import '../features/creator/presentation/plan_course_screen.dart';
 import '../features/creator/presentation/quiz_editor_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/learning/presentation/learning_screen.dart';
@@ -216,7 +217,9 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
         tab(Routes.home, const HomeScreen(), [courseRoute()]),
         tab(Routes.learning, const LearningScreen(), [courseRoute()]),
         tab(Routes.create, const CreateScreen(), [
-          page('new', const CourseFormScreen()),
+          page('new', const CourseFormScreen(), [
+            page('ai', const PlanCourseScreen()),
+          ]),
           page('apply', const ApplyScreen()),
           page('marking', const MarkingScreen()),
           editorRoute(),

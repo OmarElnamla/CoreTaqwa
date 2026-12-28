@@ -9,7 +9,20 @@ enum ReportReason {
 
   /// About the person, such as an insulting nickname, not about the course.
   creator,
-  other;
+  other,
+
+  /// About a suggestion of the AI helper, not about a course.
+  ai;
+
+  /// What a learner can choose for a course.
+  static const forCourses = [
+    inappropriate,
+    copyright,
+    misleading,
+    spam,
+    creator,
+    other,
+  ];
 
   static const maxDetails = 1000;
 
@@ -29,8 +42,10 @@ class Report {
   });
 
   final String id;
-  final String courseId;
-  final String courseTitle;
+
+  /// Null for a report about the AI helper.
+  final String? courseId;
+  final String? courseTitle;
   final bool isArabic;
   final ReportReason reason;
   final String details;

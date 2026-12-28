@@ -779,5 +779,51 @@
   "groupField": "Link",
   "groupHelp": "An invite link to a WhatsApp group or channel, or to Telegram. Only learners with an account see it.",
   "groupInvalid": "This is not an invite link to WhatsApp or Telegram.",
-  "groupRemove": "Remove"
+  "groupRemove": "Remove",
+  "planTitle": "AI helper",
+  "planEntry": "Use the AI helper",
+  "planEntryBody": "Paste a playlist or links. It sorts the videos into sections and writes the titles.",
+  "planIntro": "Paste your YouTube links. The AI helper suggests a title, a description, sections and an order. You check everything before it is saved.",
+  "planLinks": "YouTube links",
+  "planLinksHelp": "A playlist, or one video on each line. Up to 100 videos.",
+  "planNotice": "The public titles and descriptions of the videos are sent to Claude, an AI made by Anthropic. Your name and email are not sent.",
+  "planStart": "Organize",
+  "planWaiting": "This can take up to two minutes. Please stay on this page.",
+  "planLinksInvalid": "Paste at least one link to a YouTube playlist or video.",
+  "planUnreadable": "{count, plural, =1{1 link is not a YouTube playlist or video. Correct or remove it.} other{{count} links are not YouTube playlists or videos. Correct or remove them.}}",
+  "planTooMany": "These are too many videos. The helper takes up to 100 at once, from up to 5 playlists.",
+  "planNoVideos": "We found no video that the app can play. Check that the playlist or video is not private.",
+  "planLimit": "You used the AI helper 10 times in one day. Try again tomorrow.",
+  "planUnavailable": "The AI helper does not work right now. Try again later, or make the course yourself.",
+  "planReview": "This is a suggestion. The AI has read only the titles and descriptions, not the videos, so check everything.",
+  "planSkipped": "{count, plural, =1{1 video was left out. It is private or deleted, or other apps may not play it.} other{{count} videos were left out. They are private or deleted, or other apps may not play them.}}",
+  "planOnYouTube": "On YouTube: {title}",
+  "planMoveTo": "Move to another section",
+  "planSave": "Save as draft",
+  "planSaveHelp": "After saving you can still change everything, add quizzes and send the course for review.",
+  "planAgain": "Start again",
+  "planAgainBody": "This suggestion and your changes to it will be lost.",
+  "planReport": "Report this suggestion",
+  "planReportWhat": "What is wrong with it?",
+  "@planUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@planSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@planOnYouTube": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

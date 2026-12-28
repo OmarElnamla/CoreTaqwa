@@ -19,6 +19,7 @@ import 'course_schedule_fields.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
 import 'group_link_dialog.dart';
+import 'item_menu.dart';
 
 /// A creator's own course: its content, and its way to being public.
 class CourseEditorScreen extends ConsumerWidget {
@@ -230,7 +231,7 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
             course: _course,
             section: section,
             menu: canEdit
-                ? _ItemMenu(
+                ? ItemMenu(
                     enabled: !busy,
                     label: l10n.creatorOptionsFor(section.title),
                     onRename: () => _renameSection(section),
@@ -263,7 +264,7 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
                         swapped(ids, at, to),
                       ),
                     );
-                    return _ItemMenu(
+                    return ItemMenu(
                       enabled: !busy,
                       label: l10n.creatorOptionsFor(lesson.details.title),
                       onDelete: () => _deleteLesson(lesson),
@@ -398,11 +399,6 @@ class CourseExtras extends StatelessWidget {
   }
 }
 
-/// A copy of [ids] with two items exchanged.
-List<String> swapped(List<String> ids, int a, int b) => [...ids]
-  ..[a] = ids[b]
-  ..[b] = ids[a];
-
 class _SectionCard extends StatelessWidget {
   const _SectionCard({
     required this.course,
@@ -473,45 +469,6 @@ class _SectionCard extends StatelessWidget {
               ],
             ),
           ),
-      ],
-    );
-  }
-}
-
-class _ItemMenu extends StatelessWidget {
-  const _ItemMenu({
-    required this.enabled,
-    required this.label,
-    required this.onDelete,
-    required this.onMoveUp,
-    required this.onMoveDown,
-    this.onRename,
-  });
-
-  final bool enabled;
-
-  /// Read by screen readers, so that menus can be told apart.
-  final String label;
-  final VoidCallback? onRename;
-  final VoidCallback onDelete;
-  final VoidCallback? onMoveUp;
-  final VoidCallback? onMoveDown;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<VoidCallback>(
-      enabled: enabled,
-      tooltip: label,
-      onSelected: (action) => action(),
-      itemBuilder: (_) => [
-        if (onRename case final action?)
-          PopupMenuItem(value: action, child: Text(l10n.creatorRename)),
-        if (onMoveUp case final action?)
-          PopupMenuItem(value: action, child: Text(l10n.creatorMoveUp)),
-        if (onMoveDown case final action?)
-          PopupMenuItem(value: action, child: Text(l10n.creatorMoveDown)),
-        PopupMenuItem(value: onDelete, child: Text(l10n.commonDelete)),
       ],
     );
   }

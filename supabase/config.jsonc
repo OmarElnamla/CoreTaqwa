@@ -28,8 +28,11 @@
   "realtime": { "enabled": false },
   "studio": { "enabled": false },
   "storage": { "enabled": false },
-  "edge_runtime": { "enabled": false },
   "analytics": { "enabled": false },
+
+  // Runs supabase/functions. Their keys are in supabase/functions/.env, which is
+  // never committed. See docs/ai-helper.md.
+  "edge_runtime": { "enabled": true },
 
   "auth": {
     "enabled": true,

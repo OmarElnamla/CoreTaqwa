@@ -27,6 +27,34 @@ String? videoIdFromLink(String text) {
   return id != null && _videoId.hasMatch(id) ? id : null;
 }
 
+final _playlistId = RegExp(r'^[A-Za-z0-9_-]{2,64}$');
+
+/// The start of playlists that everyone can open. Others belong to one viewer,
+/// such as mixes and "Watch later".
+final _publicPlaylist = RegExp('^(PL|UU|FL|OLAK5uy_)');
+
+/// Finds the playlist ID in a YouTube link, or returns null. A link to a video
+/// inside a public playlist also counts.
+String? playlistIdFromLink(String text) {
+  final link = text.trim();
+  final uri = Uri.tryParse(link.contains('://') ? link : 'https://$link');
+  if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) {
+    return null;
+  }
+  const hosts = {
+    'youtu.be',
+    'youtube.com',
+    'www.youtube.com',
+    'm.youtube.com',
+    'music.youtube.com',
+  };
+  if (!hosts.contains(uri.host.toLowerCase())) return null;
+  final id = _queryValue(uri, 'list');
+  return id != null && _playlistId.hasMatch(id) && _publicPlaylist.hasMatch(id)
+      ? id
+      : null;
+}
+
 String? _queryValue(Uri uri, String key) {
   try {
     return uri.queryParameters[key];

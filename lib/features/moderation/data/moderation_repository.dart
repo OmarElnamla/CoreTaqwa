@@ -169,10 +169,11 @@ class SupabaseModerationRepository implements ModerationRepository {
       for (final row in rows)
         Report(
           id: row['id'] as String,
-          courseId: row['course_id'] as String,
+          courseId: row['course_id'] as String?,
           courseTitle:
-              (row['course'] as Map<String, dynamic>)['title'] as String,
-          isArabic: (row['course'] as Map<String, dynamic>)['language'] == 'ar',
+              (row['course'] as Map<String, dynamic>?)?['title'] as String?,
+          isArabic:
+              (row['course'] as Map<String, dynamic>?)?['language'] == 'ar',
           reason: ReportReason.fromCode(row['reason'] as String),
           details: row['details'] as String,
         ),

@@ -11,7 +11,9 @@ import 'package:coretaqwa/features/certificates/data/certificate_repository.dart
 import 'package:coretaqwa/features/certificates/domain/certificate.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/courses/domain/course.dart';
+import 'package:coretaqwa/features/creator/data/course_plan_repository.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
+import 'package:coretaqwa/features/creator/domain/course_plan.dart';
 import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
@@ -1185,4 +1187,58 @@ class FakeModerationRepository implements ModerationRepository {
   @override
   Future<String?> fetchCreatorEmail(String creatorId) async =>
       '$creatorId@example.com';
+}
+
+class FakeCoursePlanRepository implements CoursePlanRepository {
+  FakeCoursePlanRepository(this._creator);
+
+  final FakeCreatorRepository _creator;
+
+  /// What the AI answers.
+  CoursePlan? answer;
+  AppFailure? nextFailure;
+  final asked = <PlanLinks>[];
+  final saved = <CoursePlan>[];
+  final reports = <String>[];
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<CoursePlan> organize(PlanLinks links, {required bool isArabic}) async {
+    asked.add(links);
+    // Long enough for a test to see the waiting text.
+    await Future<void>.delayed(const Duration(seconds: 1));
+    _maybeFail();
+    return CoursePlan(
+      title: answer!.title,
+      description: answer!.description,
+      isArabic: isArabic,
+      sections: answer!.sections,
+      skipped: answer!.skipped,
+    );
+  }
+
+  @override
+  Future<String> save(CoursePlan plan) async {
+    _maybeFail();
+    saved.add(plan);
+    return _creator.createCourse(
+      CourseDetails(
+        title: plan.title,
+        description: plan.description,
+        isArabic: plan.isArabic,
+      ),
+    );
+  }
+
+  @override
+  Future<void> report(CoursePlan plan, String details) async {
+    _maybeFail();
+    reports.add(details);
+  }
 }

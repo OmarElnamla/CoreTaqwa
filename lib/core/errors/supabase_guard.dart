@@ -8,9 +8,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app_failure.dart';
 
 /// Runs a Supabase call and converts any error to an [AppFailure].
-Future<T> guardSupabase<T>(Future<T> Function() call) async {
+Future<T> guardSupabase<T>(
+  Future<T> Function() call, {
+  Duration timeout = const Duration(seconds: 20),
+}) async {
   try {
-    return await call().timeout(const Duration(seconds: 20));
+    return await call().timeout(timeout);
   } catch (error, stackTrace) {
     Error.throwWithStackTrace(mapSupabaseError(error), stackTrace);
   }

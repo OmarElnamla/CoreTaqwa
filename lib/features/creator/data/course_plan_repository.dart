@@ -1,0 +1,129 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meta/meta.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/errors/app_failure.dart';
+import '../../../core/errors/supabase_guard.dart';
+import '../domain/course_plan.dart';
+
+final coursePlanRepositoryProvider = Provider<CoursePlanRepository>(
+  (ref) => SupabaseCoursePlanRepository(),
+);
+
+/// The AI helper for creators. Every method throws an [AppFailure] when it
+/// fails.
+abstract interface class CoursePlanRepository {
+  /// Asks the AI for a plan. It can take up to two minutes, and saves nothing.
+  Future<CoursePlan> organize(PlanLinks links, {required bool isArabic});
+
+  /// Saves [plan] as a draft, completely or not at all. Returns the ID of the
+  /// new course.
+  Future<String> save(CoursePlan plan);
+
+  /// Tells the admins that something is wrong with a suggestion.
+  Future<void> report(CoursePlan plan, String details);
+}
+
+class SupabaseCoursePlanRepository implements CoursePlanRepository {
+  static const _maxReport = 10000;
+
+  SupabaseClient get _client => Supabase.instance.client;
+
+  @override
+  Future<CoursePlan> organize(PlanLinks links, {required bool isArabic}) =>
+      guardSupabase(() async {
+        try {
+          final response = await _client.functions.invoke(
+            'organize-course',
+            body: {
+              'playlist_ids': links.playlistIds,
+              'video_ids': links.videoIds,
+              'language': isArabic ? 'ar' : 'en',
+            },
+          );
+          return coursePlanFromJson(
+            response.data as Map<String, dynamic>,
+            isArabic: isArabic,
+          );
+        } on FunctionException catch (error) {
+          throw planFailure(error);
+        }
+        // A little longer than the server allows itself.
+      }, timeout: const Duration(seconds: 160));
+
+  @override
+  Future<String> save(CoursePlan plan) => guardSupabase(
+    () => _client.rpc<String>(
+      'create_planned_course',
+      params: {
+        'p_plan': {
+          'title': plan.title.trim(),
+          'description': plan.description.trim(),
+          'language': plan.isArabic ? 'ar' : 'en',
+          'sections': [
+            for (final section in plan.sections)
+              {
+                'title': section.title.trim(),
+                'lessons': [
+                  for (final lesson in section.lessons)
+                    {'title': lesson.title.trim(), 'video_id': lesson.videoId},
+                ],
+              },
+          ],
+        },
+      },
+    ),
+  );
+
+  @override
+  Future<void> report(CoursePlan plan, String details) => guardSupabase(() {
+    // Whole characters, as the database counts them.
+    final text = '${details.trim()}\n\n${plan.asText}'.runes;
+    return _client.from('reports').insert({
+      'reason': 'ai',
+      'details': String.fromCharCodes(text.take(_maxReport)),
+    });
+  });
+}
+
+@visibleForTesting
+CoursePlan coursePlanFromJson(
+  Map<String, dynamic> json, {
+  required bool isArabic,
+}) => CoursePlan(
+  title: json['title'] as String,
+  description: json['description'] as String,
+  isArabic: isArabic,
+  skipped: json['skipped'] as int,
+  sections: [
+    for (final section
+        in (json['sections'] as List<dynamic>).cast<Map<String, dynamic>>())
+      PlanSection(
+        title: section['title'] as String,
+        lessons: [
+          for (final lesson
+              in (section['lessons'] as List<dynamic>)
+                  .cast<Map<String, dynamic>>())
+            PlanLesson(
+              title: lesson['title'] as String,
+              videoId: lesson['video_id'] as String,
+              youtubeTitle: lesson['youtube_title'] as String,
+            ),
+        ],
+      ),
+  ],
+);
+
+@visibleForTesting
+AppFailure planFailure(FunctionException error) {
+  final details = error.details;
+  return switch (details is Map ? details['problem'] : null) {
+    'no_videos' => const ValidationFailure(ValidationReason.planNoVideos),
+    'too_many_videos' => const ValidationFailure(ValidationReason.planTooMany),
+    'limit_reached' => const ValidationFailure(ValidationReason.planLimit),
+    'not_allowed' => const PermissionFailure(),
+    _ when error.status == 401 => const SessionExpiredFailure(),
+    // Also when the function is not installed or has no keys yet.
+    _ => const ValidationFailure(ValidationReason.planUnavailable),
+  };
+}

@@ -49,6 +49,7 @@ bilingual_learning_app/
 ├── tool/                       legal_pages.dart writes the public web pages
 ├── supabase/
 │   ├── config.jsonc            local Supabase settings
+│   ├── functions/              organize-course, the AI helper (TypeScript), and its tests
 │   ├── migrations/
 │   ├── templates/              email templates with the 6-digit code
 │   └── tests/                  database permission tests
@@ -81,7 +82,7 @@ bilingual_learning_app/
 │       ├── quizzes/            quiz data, answers and results
 │       ├── home/               published courses, search, language and time filter
 │       ├── learning/           started courses
-│       ├── creator/            application, My courses, the course, lesson and quiz editors, and marking typed answers
+│       ├── creator/            application, My courses, the AI helper, the course, lesson and quiz editors, and marking typed answers
 │       └── moderation/         applications, reports, blocking, review queue
 └── test/                       mirrors lib/
 ```
@@ -215,6 +216,7 @@ AppFailure (sealed)
 | Unit | `flutter test` | Auth logic, validation, language settings, failure mapping |
 | Widget | `flutter test` | Main screens in Arabic and English, with fake repositories |
 | Database | `supabase test db` (pgTAP) | RLS and constraints on a real local Postgres. Needs Docker |
+| Function | `node --test supabase/functions/tests/*.test.ts` | Reading links and checking the answer of the AI, without a network |
 | Manual | Checklist | Real emails, app restart, right-to-left review on a device |
 
 ## Environments

@@ -60,7 +60,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> with SubmitState {
           onChanged: (value) => setState(() => _reason = value),
           child: Column(
             children: [
-              for (final reason in ReportReason.values)
+              for (final reason in ReportReason.forCourses)
                 RadioListTile<ReportReason>(
                   value: reason,
                   title: Text(reportReasonText(reason, l10n)),
@@ -99,4 +99,5 @@ String reportReasonText(ReportReason reason, AppLocalizations l10n) =>
       ReportReason.spam => l10n.reportSpam,
       ReportReason.creator => l10n.reportCreator,
       ReportReason.other => l10n.reportOther,
+      ReportReason.ai => l10n.planTitle,
     };

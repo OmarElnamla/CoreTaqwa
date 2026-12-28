@@ -350,6 +350,10 @@ The group of a course on WhatsApp or Telegram. A table of its own, because guest
 
 `has_group(courses)` is a computed column for the course page. It is also true for guests.
 
+### `private.ai_uses` (Phase 8)
+
+When each creator used the AI helper, for the limit of 10 in 24 hours. Rows older than a day are deleted every night. Nobody can read it.
+
 ### `public.attempt_answers` (Phase 7)
 
 The answers of attempts that contain a typed one. Other attempts keep no answers.
@@ -396,10 +400,10 @@ A certificate stays when the course closes or goes back to draft. It is deleted 
 | Column | Type | Constraints |
 |---|---|---|
 | id | uuid | PK |
-| course_id | uuid | FK to `courses(id)` on delete cascade |
+| course_id | uuid | FK to `courses(id)` on delete cascade. Empty only for the reason `ai` (Phase 8) |
 | reporter_id | uuid | nullable, default `auth.uid()`, FK to `profiles(id)` on delete set null |
-| reason | text | check in (`inappropriate`, `copyright`, `misleading`, `spam`, `creator`, `other`). `creator` is about the person, not the course |
-| details | text | default `''`, up to 1000 characters |
+| reason | text | check in (`inappropriate`, `copyright`, `misleading`, `spam`, `creator`, `other`, `ai`). `creator` is about the person, not the course. `ai` is about a suggestion of the AI helper |
+| details | text | default `''`, up to 1000 characters, or 10000 for `ai`, which carries the suggestion |
 | status | report_status | default `open` |
 | created_at | timestamptz | |
 | resolved_at | timestamptz | nullable |
@@ -443,6 +447,8 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
 | `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`, `certificate_without_quiz`, `closing_passed`. An empty list means submitted |
+| `use_ai_helper(p_count)` | 8 | Creators | Raises an error when the caller may not use the AI helper now, and counts a use if asked. Called by the function `organize-course` with the session of the user |
+| `create_planned_course(p_plan)` | 8 | Creators | Saves a checked plan as a draft, completely or not at all. Runs as the caller, so all policies apply |
 | `reopen_course(id, days, closes_at)` | 6 | Course owner | Opens a closed course again, for some days or until a chosen time. Null for both means for good. An open course is refused |
 | `get_creator_card(user_id)` | 7 | Learner | Picture and number of learners of someone with an open course, of oneself, or for an admin of anyone. The app turns the number into a rank, so a rank is never stored |
 | `remove_profile_picture(user_id)` | 7 | Admin | Deletes someone's picture |

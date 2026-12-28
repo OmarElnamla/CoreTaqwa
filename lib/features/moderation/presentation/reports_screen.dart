@@ -66,11 +66,12 @@ class _ReportCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Spacing.sm,
           children: [
-            CourseText(
-              report.courseTitle,
-              isArabic: report.isArabic,
-              style: theme.textTheme.titleMedium,
-            ),
+            if (report.courseTitle case final title?)
+              CourseText(
+                title,
+                isArabic: report.isArabic,
+                style: theme.textTheme.titleMedium,
+              ),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Tag(
@@ -83,12 +84,12 @@ class _ReportCard extends StatelessWidget {
             Wrap(
               spacing: Spacing.sm,
               children: [
-                TextButton(
-                  onPressed: () => context.go(
-                    Routes.review(Routes.reports, report.courseId),
+                if (report.courseId case final courseId?)
+                  TextButton(
+                    onPressed: () =>
+                        context.go(Routes.review(Routes.reports, courseId)),
+                    child: Text(l10n.reportOpenCourse),
                   ),
-                  child: Text(l10n.reportOpenCourse),
-                ),
                 TextButton(
                   onPressed: onDismiss,
                   child: Text(l10n.reportDismiss),
