@@ -5,6 +5,7 @@ Newest first.
 ## 2026-12-27
 - The owner asked for Google sign-in, which was out of scope before. Built for Android: a guest keeps the progress, and existing accounts are joined by email. Checked against a local login server with a pretend Google.
 - Fixed: deleting an account again after a lost connection, and the Flutter icon on iOS.
+- Checked the release build on the emulator with a slow connection to Supabase. No problems found.
 - Phase 5 built: account deletion, nightly clean-up of old guests, privacy policy and terms (app and web), the YouTube logo, reports about creators, app icon, release signing, launch guide.
 - Decided with the owner: a new support address, a public repository `coretaqwa-legal` for the web pages, old guests deleted after 180 days, no CAPTCHA at launch.
 - The accessibility test found that the YouTube logo had no name for screen readers. Fixed.

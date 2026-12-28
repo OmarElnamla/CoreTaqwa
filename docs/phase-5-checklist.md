@@ -39,7 +39,7 @@ On 2026-12-27, a signed release build on an Android 36 emulator with 2.5 GB of m
 - First launch in 2.6 seconds. A video, its saved progress and the logo link work. About 138 MB of memory, no crash.
 - Legal pages, licenses and version, in Arabic.
 - Deleting an account: wrong password, offline, right password. Leaving as a guest. Reporting a creator. Each was checked in the database.
-- YouTube with half a second of delay: the lesson opens at once and the video appears later. The connection to Supabase was not slowed down.
+- YouTube with half a second of delay: the lesson opens at once and the video appears later. With Supabase answering 3 to 6 seconds late, starting as a guest, Home, a lesson and its quiz showed that they were loading, and pressing a button twice saved only one guest and one quiz attempt.
 
 Automated tests check tap sizes, names for screen readers and text contrast on the main screens, in both languages and themes. Contrast inside forms cannot be measured by the tool.
 
@@ -47,5 +47,6 @@ Automated tests check tap sizes, names for screen readers and text contrast on t
 
 - Untested: a real phone, iOS, hosted Supabase, real emails, TalkBack, and Google Play itself. For the emulator test, the check for an https address was switched off, because the local Supabase has none.
 - Google's data safety answers in [launch.md](launch.md) and the legal texts need the owner's review. A lawyer should read the legal texts.
-- If the connection breaks at the exact moment an account is deleted, the app shows the offline message although the account may be gone. Pressing the button again finishes it.
+- If the connection breaks at the exact moment an account is deleted, the app shows the offline message although the account may be gone. Pressing the button again finishes it. Checked on the emulator with a guest.
+- "Continue with Google" is untested with a real Google account. Checked on the emulator in a release build: the button in both languages, and the message on a phone without a Google account.
 - Banning a user is done in the Supabase dashboard, not in the app.
