@@ -387,6 +387,7 @@ class _QuestionReview extends StatelessWidget {
           isArabic: isArabic,
           style: theme.textTheme.titleSmall,
         ),
+        if (question.type == QuestionType.typed) Text(l10n.reviewTyped),
         for (final (index, choice) in question.choices.indexed)
           Row(
             children: [

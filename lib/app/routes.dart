@@ -37,6 +37,7 @@ abstract final class Routes {
 
   static const newCourse = '$create/new';
   static const apply = '$create/apply';
+  static const marking = '$create/marking';
   static const applications = '$profile/applications';
   static const reviewQueue = '$profile/review';
   static const reports = '$profile/reports';

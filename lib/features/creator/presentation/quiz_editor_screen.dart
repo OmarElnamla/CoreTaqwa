@@ -37,22 +37,22 @@ class QuizEditorScreen extends StatelessWidget {
 /// The text fields of one question.
 class _QuestionFields {
   _QuestionFields(QuestionDraft draft)
-    : isTrueFalse = draft.isTrueFalse,
+    : type = draft.type,
       prompt = TextEditingController(text: draft.prompt),
       choices = [
-        if (!draft.isTrueFalse)
+        if (draft.type == QuestionType.multipleChoice)
           for (final choice in draft.choices)
             TextEditingController(text: choice),
       ],
       correct = draft.correct;
 
-  final bool isTrueFalse;
+  final QuestionType type;
   final TextEditingController prompt;
   final List<TextEditingController> choices;
   int? correct;
 
   QuestionDraft get draft => QuestionDraft(
-    isTrueFalse: isTrueFalse,
+    type: type,
     prompt: prompt.text,
     choices: [for (final choice in choices) choice.text],
     correct: correct,
@@ -108,11 +108,8 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
     _isDirty = true;
   });
 
-  void _add({required bool isTrueFalse}) => _change(
-    () => _questions.add(
-      _QuestionFields(QuestionDraft(isTrueFalse: isTrueFalse)),
-    ),
-  );
+  void _add(QuestionType type) =>
+      _change(() => _questions.add(_QuestionFields(QuestionDraft(type: type))));
 
   void _remove(_QuestionFields question) {
     _change(() => _questions.remove(question));
@@ -174,14 +171,19 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
                   : () => _move(index, index + 1),
             ),
           OutlinedButton.icon(
-            onPressed: canAdd ? () => _add(isTrueFalse: false) : null,
+            onPressed: canAdd ? () => _add(QuestionType.multipleChoice) : null,
             icon: const Icon(Icons.add),
             label: Text(l10n.creatorAddMultipleChoice),
           ),
           OutlinedButton.icon(
-            onPressed: canAdd ? () => _add(isTrueFalse: true) : null,
+            onPressed: canAdd ? () => _add(QuestionType.trueFalse) : null,
             icon: const Icon(Icons.add),
             label: Text(l10n.creatorAddTrueFalse),
+          ),
+          OutlinedButton.icon(
+            onPressed: canAdd ? () => _add(QuestionType.typed) : null,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.creatorAddTyped),
           ),
           if (hasProblems)
             Semantics(
@@ -277,63 +279,70 @@ class _QuestionEditor extends StatelessWidget {
               decoration: InputDecoration(labelText: l10n.creatorQuestion),
               onChanged: (_) => onChanged(),
             ),
-            Text(l10n.creatorChooseCorrect),
-            RadioGroup<int>(
-              groupValue: question.correct,
-              onChanged: (value) => onChanged(() => question.correct = value),
-              child: Column(
-                spacing: Spacing.sm,
-                children: question.isTrueFalse
-                    ? [
-                        for (final (index, label) in [
-                          courseL10n.quizTrue,
-                          courseL10n.quizFalse,
-                        ].indexed)
-                          RadioListTile<int>(
-                            value: index,
-                            title: Text(label),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                      ]
-                    : [
-                        for (final (index, choice) in choices.indexed)
-                          Row(
-                            key: ObjectKey(choice),
-                            children: [
-                              Semantics(
-                                label: l10n.creatorCorrectChoice(index + 1),
-                                child: Radio<int>(value: index),
-                              ),
-                              Expanded(
-                                child: TextField(
-                                  controller: choice,
-                                  textDirection: direction,
-                                  maxLength: QuestionDraft.maxChoice,
-                                  inputFormatters: const [
-                                    TextLimit(QuestionDraft.maxChoice),
-                                  ],
-                                  decoration: InputDecoration(
-                                    labelText: l10n.creatorChoice(index + 1),
-                                    // Six counters would only be noise.
-                                    counterText: '',
-                                  ),
-                                  onChanged: (_) => onChanged(),
-                                ),
-                              ),
-                              if (choices.length > QuestionDraft.minChoices)
-                                IconButton(
-                                  onPressed: () => onChanged(
-                                    () => question.removeChoice(index),
-                                  ),
-                                  tooltip: l10n.creatorRemoveChoice(index + 1),
-                                  icon: const Icon(Icons.close),
-                                ),
-                            ],
-                          ),
-                      ],
-              ),
+            Text(
+              question.type == QuestionType.typed
+                  ? l10n.creatorTypedHelp
+                  : l10n.creatorChooseCorrect,
             ),
-            if (!question.isTrueFalse &&
+            if (question.type != QuestionType.typed)
+              RadioGroup<int>(
+                groupValue: question.correct,
+                onChanged: (value) => onChanged(() => question.correct = value),
+                child: Column(
+                  spacing: Spacing.sm,
+                  children: question.type == QuestionType.trueFalse
+                      ? [
+                          for (final (index, label) in [
+                            courseL10n.quizTrue,
+                            courseL10n.quizFalse,
+                          ].indexed)
+                            RadioListTile<int>(
+                              value: index,
+                              title: Text(label),
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                        ]
+                      : [
+                          for (final (index, choice) in choices.indexed)
+                            Row(
+                              key: ObjectKey(choice),
+                              children: [
+                                Semantics(
+                                  label: l10n.creatorCorrectChoice(index + 1),
+                                  child: Radio<int>(value: index),
+                                ),
+                                Expanded(
+                                  child: TextField(
+                                    controller: choice,
+                                    textDirection: direction,
+                                    maxLength: QuestionDraft.maxChoice,
+                                    inputFormatters: const [
+                                      TextLimit(QuestionDraft.maxChoice),
+                                    ],
+                                    decoration: InputDecoration(
+                                      labelText: l10n.creatorChoice(index + 1),
+                                      // Six counters would only be noise.
+                                      counterText: '',
+                                    ),
+                                    onChanged: (_) => onChanged(),
+                                  ),
+                                ),
+                                if (choices.length > QuestionDraft.minChoices)
+                                  IconButton(
+                                    onPressed: () => onChanged(
+                                      () => question.removeChoice(index),
+                                    ),
+                                    tooltip: l10n.creatorRemoveChoice(
+                                      index + 1,
+                                    ),
+                                    icon: const Icon(Icons.close),
+                                  ),
+                              ],
+                            ),
+                        ],
+                ),
+              ),
+            if (question.type == QuestionType.multipleChoice &&
                 choices.length < QuestionDraft.maxChoices)
               Align(
                 alignment: AlignmentDirectional.centerStart,

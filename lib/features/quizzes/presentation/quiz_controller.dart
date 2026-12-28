@@ -27,11 +27,12 @@ class QuizState {
     this.isSubmitting = false,
     this.failure,
     this.result,
+    this.attempt,
   });
 
   final Quiz quiz;
 
-  /// The chosen choice ID, by question ID.
+  /// The chosen choice ID or the typed text, by question ID.
   final Map<String, String> answers;
 
   /// The question on screen. Kept here, so that scrolling does not lose it.
@@ -44,9 +45,12 @@ class QuizState {
   /// Null until the answers are graded.
   final QuizResult? result;
 
+  /// An attempt with typed answers, shown until the learner starts again.
+  final TypedAttempt? attempt;
+
   Question get question => quiz.questions[index];
   bool get isLastQuestion => index == quiz.questions.length - 1;
-  bool get canAnswer => !isSubmitting && result == null;
+  bool get canAnswer => !isSubmitting && result == null && attempt == null;
   bool get hasAllAnswers => answers.length == quiz.questions.length;
 }
 
@@ -67,10 +71,14 @@ class QuizController extends AsyncNotifier<QuizState?> {
     final answers = {
       // The creator may have changed the quiz in the meantime.
       for (final question in quiz.questions)
-        if (question.choices.any((c) => c.id == draft[question.id]))
+        if (question.textOf(draft[question.id]) != null)
           question.id: draft[question.id]!,
     };
     final open = quiz.questions.indexWhere((q) => !answers.containsKey(q.id));
+    final attempt = quiz.attempt;
+    if (attempt != null && (attempt.isWaiting || answers.isEmpty)) {
+      return QuizState(quiz: quiz, attempt: attempt);
+    }
     return QuizState(
       quiz: quiz,
       answers: answers,
@@ -87,10 +95,12 @@ class QuizController extends AsyncNotifier<QuizState?> {
     );
   }
 
-  void choose(String questionId, String choiceId) {
+  /// [answer] is a choice ID or typed text. Blank text is no answer.
+  void answer(String questionId, String answer) {
     final current = state.value;
     if (current == null || !current.canAnswer) return;
-    final answers = {...current.answers, questionId: choiceId};
+    final answers = {...current.answers, questionId: answer};
+    if (answer.trim().isEmpty) answers.remove(questionId);
     ref.read(_draftsProvider)[lessonId] = answers;
     state = AsyncData(
       QuizState(quiz: current.quiz, answers: answers, index: current.index),
@@ -125,6 +135,12 @@ class QuizController extends AsyncNotifier<QuizState?> {
             shown: progress,
             isCompleted: result.isLessonCompleted,
           );
+      if (result.isWaiting) {
+        state = AsyncData(
+          QuizState(quiz: current.quiz, attempt: _waiting(current, result)),
+        );
+        return;
+      }
       state = AsyncData(
         QuizState(
           quiz: result.isPassed ? current.quiz.passed() : current.quiz,
@@ -143,7 +159,7 @@ class QuizController extends AsyncNotifier<QuizState?> {
         ),
       );
       if (failure case ValidationFailure(
-        reason: ValidationReason.quizChanged,
+        reason: ValidationReason.quizChanged || ValidationReason.attemptWaiting,
       )) {
         await _loadChangedQuiz(failure);
       }
@@ -152,13 +168,30 @@ class QuizController extends AsyncNotifier<QuizState?> {
     }
   }
 
+  /// What the server will answer when the quiz is opened again.
+  static TypedAttempt _waiting(QuizState state, QuizResult result) =>
+      TypedAttempt(
+        scorePercent: null,
+        isPassed: false,
+        answers: [
+          for (final question in state.quiz.questions)
+            GivenAnswer(
+              prompt: question.prompt,
+              text: question.textOf(state.answers[question.id]) ?? '',
+              isRight: result.isRight[question.id],
+            ),
+        ],
+      );
+
   /// Shows the new questions, and why the answers are gone.
   Future<void> _loadChangedQuiz(AppFailure reason) async {
     try {
       final quiz = await ref.read(quizRepositoryProvider).fetchQuiz(lessonId);
       if (!ref.mounted) return;
       state = AsyncData(
-        quiz == null ? null : QuizState(quiz: quiz, failure: reason),
+        quiz == null
+            ? null
+            : QuizState(quiz: quiz, failure: reason, attempt: quiz.attempt),
       );
     } on AppFailure {
       // The old questions stay. Submitting again tries again.
@@ -168,7 +201,9 @@ class QuizController extends AsyncNotifier<QuizState?> {
   /// Clears the answers for a new attempt.
   void restart() {
     final current = state.value;
-    if (current?.result == null) return;
-    state = AsyncData(QuizState(quiz: current!.quiz));
+    if (current == null) return;
+    final isMarked = !(current.attempt?.isWaiting ?? true);
+    if (current.result == null && !isMarked) return;
+    state = AsyncData(QuizState(quiz: current.quiz));
   }
 }

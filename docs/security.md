@@ -37,6 +37,7 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `answer_keys` | **Owner and admin only** | Owner: fn | Owner: fn | Owner: fn |
 | `lesson_progress` | Own rows | Learner: fn | Learner: fn | - |
 | `quiz_attempts` | Own rows | Learner: fn | - | - |
+| `attempt_answers` | Own rows. Course owner: typed answers that wait, without a name, fn | Learner: fn | Course owner: marks, fn | - |
 | `reports` | Admin: all. Learner: own | Guest or registered: for a published course | Admin: fn | - |
 | `blocked_creators` | Own rows | Guest or registered: own rows | - | Own rows |
 
@@ -163,6 +164,10 @@ Phase 6, run against a local Supabase database:
 - A separate quiz is complete when passed, and a course with an empty one cannot be submitted.
 - A closed course cannot be read, searched, reported, watched or answered by learners. Nobody writes the closing time, and only the owner opens the course again.
 - The search finds typos and Arabic spellings, never drafts, closed courses or blocked creators.
+
+Phase 7, run against a local Supabase database:
+- An attempt with a typed answer has no score until the course owner marks it. Nobody else reads or marks it, and no name is shown.
+- A mark is final, and marking still works after the quiz was changed.
 
 Google sign-in, run on 2026-12-27 with the app's own code against a local Supabase login server that trusted a pretend Google: a guest keeps the user ID, a taken account and a taken email are refused without changing the guest, the wrong Google account deletes nothing, and a deleted email is gone from the sign-in log. This was one run by hand and is not part of the test suite.
 

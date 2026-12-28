@@ -127,7 +127,7 @@ class TestApp {
   }
 
   Future<void> type(String label, String value) async {
-    await tester.enterText(find.widgetWithText(TextFormField, label), value);
+    await tester.enterText(find.widgetWithText(TextField, label), value);
     await tester.pump();
   }
 

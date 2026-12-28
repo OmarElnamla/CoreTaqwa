@@ -22,6 +22,7 @@ erDiagram
     LESSONS ||--o{ LESSON_PROGRESS : "tracked in"
     PROFILES ||--o{ QUIZ_ATTEMPTS : "submits"
     LESSONS ||--o{ QUIZ_ATTEMPTS : "attempted in"
+    QUIZ_ATTEMPTS ||--o{ ATTEMPT_ANSWERS : "keeps, if typed"
     PROFILES |o--o{ REPORTS : "files"
     COURSES ||--o{ REPORTS : "receives"
     PROFILES ||--o{ BLOCKED_CREATORS : "blocks"
@@ -130,7 +131,7 @@ Enums:
 | Name | Values |
 |---|---|
 | `course_status` | `draft`, `pending_review`, `published`, `rejected` |
-| `question_type` | `multiple_choice`, `true_false` |
+| `question_type` | `multiple_choice`, `true_false`, `typed` (Phase 7) |
 | `report_status` | `open`, `resolved`, `dismissed` |
 | `application_status` | `pending`, `approved`, `rejected` |
 
@@ -318,11 +319,23 @@ There is no enrolment table. A course appears in My Learning once the user has a
 | lesson_id | uuid | FK to `lessons(id)` on delete cascade |
 | correct_count | int | check >= 0 |
 | question_count | int | check > 0 |
-| score_percent | smallint | check 0 to 100 |
-| passed | boolean | |
+| score_percent | smallint | nullable, check 0 to 100. Null while typed answers wait |
+| passed | boolean | nullable, null together with `score_percent` |
 | created_at | timestamptz | |
 
-Indexes: `(user_id, lesson_id, created_at desc)`; `(lesson_id)`. Rows are never changed after insert.
+Indexes: `(user_id, lesson_id, created_at desc)`; `(lesson_id)`. Unique `(user_id, lesson_id) where passed is null`: one waiting attempt. A row changes only once, when its typed answers are marked.
+
+### `public.attempt_answers` (Phase 7)
+
+The answers of attempts that contain a typed one. Other attempts keep no answers.
+
+| Column | Type | Constraints |
+|---|---|---|
+| attempt_id | uuid | PK part, FK to `quiz_attempts(id)` on delete cascade |
+| position | int | PK part |
+| prompt, answer | text | copies, because the creator may change the quiz before marking. `answer` up to 1000 characters |
+| is_typed | boolean | |
+| is_right | boolean | null until a typed answer is marked |
 
 ### `public.reports` (Phase 4)
 
@@ -370,7 +383,9 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `am_i_admin()` | 1 | Anyone signed in | Returns true or false for the caller only |
 | `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title, closed ones with it |
 | `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets `watched_at` at 90%, and completes the lesson if its quiz, if any, was passed. Returns `watched_seconds`, `is_watched`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
-| `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson. The 31st attempt of a user within an hour is refused with `CT002` |
+| `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson. The 31st attempt of a user within an hour is refused with `CT002`. With a typed question the attempt waits without a score, and another one is refused with `CT004` |
+| `get_attempts_to_mark(offset, limit)` | 7 | Course owner | Typed answers that wait in the caller's own courses, oldest first, without saying who the learner is |
+| `mark_attempt(attempt_id, marks)` | 7 | Course owner | Marks every typed answer, sets the score, and completes the lesson if it is passed. Final: a second time gives `CT001` |
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
 | `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`. An empty list means submitted |

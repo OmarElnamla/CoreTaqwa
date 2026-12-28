@@ -1,13 +1,14 @@
--- Tests for Phase 7: the time a course takes.
+-- Tests for Phase 7: the time a course takes, and typed answers.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select no_plan();
 
--- e1 creates, e2 learns.
+-- e1 creates, e2 learns, e3 is another creator.
 insert into auth.users (id, email, is_anonymous) values
   ('00000000-0000-0000-0000-0000000000e1', 'creator7@test.invalid', false),
-  ('00000000-0000-0000-0000-0000000000e2', 'learner7@test.invalid', false);
+  ('00000000-0000-0000-0000-0000000000e2', 'learner7@test.invalid', false),
+  ('00000000-0000-0000-0000-0000000000e3', 'other7@test.invalid', false);
 update public.profiles set nickname = 'p7_salma' where id = '00000000-0000-0000-0000-0000000000e1';
 update public.profiles set nickname = 'p7_learner' where id = '00000000-0000-0000-0000-0000000000e2';
 insert into public.creator_applications (user_id, full_name, subject, motivation, status)
@@ -49,6 +50,85 @@ select is((select count(*) from public.search_courses('zebrafish', null, 0, 20, 
 select is_empty($$update public.courses set estimated_minutes = 5 returning id$$,
   'a learner changes no time');
 reset role;
+
+-- ----------------------------------------------------------- typed answers
+insert into public.courses (id, creator_id, title, language)
+values ('17000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000e1', 'Typing course', 'en');
+insert into public.sections (id, course_id, title, position)
+values ('17500000-0000-0000-0000-000000000002', '17000000-0000-0000-0000-000000000002', 'S', 0);
+insert into public.lessons (id, section_id, title, youtube_video_id, position)
+values ('17e00000-0000-0000-0000-000000000002', '17500000-0000-0000-0000-000000000002', 'Typed quiz', null, 0);
+
+create function pg_temp.answers(typed text, choice int) returns jsonb language sql security definer as $$
+  select jsonb_object_agg(q.id, case when q.type = 'typed' then typed else
+    (select a.id::text from public.answer_choices a where a.question_id = q.id and a.position = choice) end)
+  from public.questions q where q.lesson_id = '17e00000-0000-0000-0000-000000000002';
+$$;
+create function pg_temp.waiting() returns uuid language sql security definer as $$
+  select id from public.quiz_attempts
+  where lesson_id = '17e00000-0000-0000-0000-000000000002' and passed is null;
+$$;
+grant execute on all functions in schema pg_temp to anon, authenticated;
+
+select pg_temp.login('e1');
+set local role authenticated;
+select lives_ok($$select public.save_quiz('17e00000-0000-0000-0000-000000000002',
+  '[{"type":"typed","prompt":"Why?"},{"type":"true_false","prompt":"Yes?","correct":0}]')$$,
+  'a creator saves a typed question');
+select is(public.submit_course('17000000-0000-0000-0000-000000000002'), '{}'::text[],
+  'a typed question needs no correct answer');
+reset role;
+update public.courses set status = 'published', published_at = now()
+where id = '17000000-0000-0000-0000-000000000002';
+
+select pg_temp.login('e2');
+set local role authenticated;
+select throws_ok($$select * from public.submit_quiz('17e00000-0000-0000-0000-000000000002', pg_temp.answers('  ', 0))$$,
+  '22023', null, 'an empty typed answer is refused');
+select throws_ok($$select * from public.submit_quiz('17e00000-0000-0000-0000-000000000002', pg_temp.answers(repeat('x', 1001), 0))$$,
+  '22023', null, 'a typed answer that is too long is refused');
+select results_eq($$select score_percent, passed, completed from public.submit_quiz(
+  '17e00000-0000-0000-0000-000000000002', pg_temp.answers(' Because ', 0))$$,
+  $$values (null::int, null::boolean, false)$$, 'an attempt with a typed answer waits');
+select throws_ok($$select * from public.submit_quiz('17e00000-0000-0000-0000-000000000002', pg_temp.answers('Again', 0))$$,
+  'CT004', null, 'only one attempt waits');
+select results_eq('select prompt, answer, is_typed, is_right from public.attempt_answers order by position',
+  $$values ('Why?', 'Because', true, null::boolean), ('Yes?', 'True', false, true)$$, 'the learner reads the own answers');
+select throws_ok('update public.attempt_answers set is_right = true', '42501', null, 'nobody writes a mark directly');
+select throws_ok(format('select public.mark_attempt(%L, %L)', pg_temp.waiting(), '{"0":true}'), '42501', null, 'learners do not mark');
+select is_empty('select * from public.get_attempts_to_mark(0, 20)', 'learners have nothing to mark');
+reset role;
+
+select pg_temp.login('e3');
+set local role authenticated;
+select is_empty('select * from public.attempt_answers', 'others do not read the answers');
+select is_empty('select * from public.get_attempts_to_mark(0, 20)', 'another creator gets nothing');
+select throws_ok(format('select public.mark_attempt(%L, %L)', pg_temp.waiting(), '{"0":true}'), '42501', null, 'another creator does not mark');
+reset role;
+
+-- The creator changes the quiz before marking.
+update public.courses set status = 'draft' where id = '17000000-0000-0000-0000-000000000002';
+select pg_temp.login('e1');
+set local role authenticated;
+select lives_ok($$select public.save_quiz('17e00000-0000-0000-0000-000000000002',
+  '[{"type":"typed","prompt":"New question"}]')$$, 'the quiz changes');
+select results_eq('select course_title, lesson_title, answers from public.get_attempts_to_mark(0, 20)',
+  $$values ('Typing course', 'Typed quiz', '[{"prompt": "Why?", "answer": "Because", "position": 0}]'::jsonb)$$,
+  'the creator still sees the question that was answered, and no name');
+select throws_ok(format('select public.mark_attempt(%L, %L)', pg_temp.waiting(), '{}'), '22023', null, 'every answer needs a mark');
+select throws_ok(format('select public.mark_attempt(%L, %L)', pg_temp.waiting(), '{"0":true,"1":true}'), '22023', null, 'other answers cannot be marked');
+select throws_ok(format('select public.mark_attempt(%L, %L)', pg_temp.waiting(), '{"0":"yes"}'), '22023', null, 'a mark is true or false');
+select set_config('test.attempt', pg_temp.waiting()::text, true);
+select lives_ok(format('select public.mark_attempt(%L, %L)', pg_temp.waiting(), '{"0":true}'), 'the creator marks');
+select throws_ok(format('select public.mark_attempt(%L, %L)', current_setting('test.attempt'), '{"0":false}'), 'CT001', null, 'a mark is final');
+select is_empty('select * from public.quiz_attempts', 'the creator does not see whose attempt it was');
+reset role;
+
+select results_eq($$select score_percent::int, passed, correct_count from public.quiz_attempts
+  where user_id = '00000000-0000-0000-0000-0000000000e2'$$, $$values (100, true, 2)$$, 'both kinds count for the score');
+select isnt((select completed_at from public.lesson_progress
+  where user_id = '00000000-0000-0000-0000-0000000000e2' and lesson_id = '17e00000-0000-0000-0000-000000000002'),
+  null, 'a passed quiz completes the lesson');
 
 select * from finish();
 rollback;

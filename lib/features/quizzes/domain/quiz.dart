@@ -4,6 +4,7 @@ class Quiz {
     required this.passPercent,
     required this.isPassed,
     required this.questions,
+    this.attempt,
   });
 
   final int passPercent;
@@ -12,21 +13,68 @@ class Quiz {
   final bool isPassed;
   final List<Question> questions;
 
+  /// The latest attempt, if it has typed answers.
+  final TypedAttempt? attempt;
+
   Quiz passed() =>
       Quiz(passPercent: passPercent, isPassed: true, questions: questions);
 }
 
-/// Multiple choice or true/false. Both are a list with one correct choice.
+/// Multiple choice, true/false, or a typed answer.
 class Question {
   const Question({
     required this.id,
     required this.prompt,
     required this.choices,
+    this.isTyped = false,
   });
+
+  static const maxTypedAnswer = 1000;
 
   final String id;
   final String prompt;
+
+  /// Exactly one is correct. Empty for a typed answer.
   final List<AnswerChoice> choices;
+
+  /// The learner types the answer, and the creator of the course marks it.
+  final bool isTyped;
+
+  /// The text of an answer: the chosen label, or what was typed.
+  String? textOf(String? answer) => isTyped
+      ? answer?.trim()
+      : choices.where((choice) => choice.id == answer).firstOrNull?.label;
+}
+
+/// An attempt with typed answers. It waits until the creator has marked them.
+class TypedAttempt {
+  const TypedAttempt({
+    required this.scorePercent,
+    required this.isPassed,
+    required this.answers,
+  });
+
+  /// Null while it waits.
+  final int? scorePercent;
+  final bool isPassed;
+  final List<GivenAnswer> answers;
+
+  bool get isWaiting => scorePercent == null;
+}
+
+/// One question with the answer the learner gave.
+class GivenAnswer {
+  const GivenAnswer({
+    required this.prompt,
+    required this.text,
+    required this.isRight,
+  });
+
+  final String prompt;
+  final String text;
+
+  /// Null while the answer is not marked.
+  final bool? isRight;
 }
 
 class AnswerChoice {
@@ -43,14 +91,17 @@ class QuizResult {
     required this.isPassed,
     required this.isLessonCompleted,
     required this.isRight,
+    this.isWaiting = false,
   });
 
+  /// Typed answers must be marked first. There is no score yet.
+  final bool isWaiting;
   final int scorePercent;
   final bool isPassed;
 
   /// The lesson is complete when it is also watched.
   final bool isLessonCompleted;
 
-  /// Right or wrong, by question ID.
+  /// Right or wrong, by question ID. Typed answers are missing.
   final Map<String, bool> isRight;
 }

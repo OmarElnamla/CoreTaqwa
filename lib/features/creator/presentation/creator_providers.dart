@@ -46,6 +46,33 @@ class OwnCourses extends PagedNotifier<OwnCourse> {
   }
 }
 
+final attemptsToMarkProvider =
+    AsyncNotifierProvider.autoDispose<AttemptsToMark, PagedList<AttemptToMark>>(
+      AttemptsToMark.new,
+    );
+
+/// Typed answers that wait for the user.
+class AttemptsToMark extends PagedNotifier<AttemptToMark> {
+  @override
+  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+
+  @override
+  Future<List<AttemptToMark>> fetchPage({
+    required int offset,
+    required int limit,
+  }) => ref
+      .read(creatorRepositoryProvider)
+      .fetchToMark(offset: offset, limit: limit);
+
+  @override
+  String idOf(AttemptToMark item) => item.id;
+
+  Future<void> mark(AttemptToMark attempt, Map<int, bool> marks) async {
+    await ref.read(creatorRepositoryProvider).mark(attempt.id, marks);
+    if (ref.mounted) ref.invalidateSelf();
+  }
+}
+
 /// One course for its creator or an admin. Null when it is not available.
 final managedCourseProvider = AsyncNotifierProvider.autoDispose
     .family<ManagedCourseController, ManagedCourse?, String>(

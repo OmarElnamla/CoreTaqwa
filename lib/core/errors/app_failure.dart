@@ -65,6 +65,9 @@ enum ValidationReason {
   /// The creator changed the quiz while the learner had it open.
   quizChanged,
 
+  /// The creator still has to mark an earlier attempt.
+  attemptWaiting,
+
   /// More quiz attempts than the server allows in an hour.
   tooManyAttempts,
 }

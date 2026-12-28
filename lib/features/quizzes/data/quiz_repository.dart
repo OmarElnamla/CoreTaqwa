@@ -15,7 +15,9 @@ abstract interface class QuizRepository {
   /// Null when the lesson has no quiz.
   Future<Quiz?> fetchQuiz(String lessonId);
 
-  /// Grades [answers], which map each question ID to the chosen choice ID.
+  /// Grades [answers], which map each question ID to the chosen choice ID, or
+  /// to the typed text.
+  /// Fails with [ValidationReason.attemptWaiting] if an attempt waits already.
   /// Fails with [ValidationReason.quizChanged] if the quiz was edited, with
   /// [ValidationReason.courseUnavailable] if the course closed, and with
   /// [ValidationReason.tooManyAttempts] after 30 attempts in an hour.
@@ -35,12 +37,17 @@ class SupabaseQuizRepository implements QuizRepository {
         .from('lessons')
         .select(
           'pass_percent, '
-          'questions(id, prompt, position, answer_choices(id, label, position)), '
-          'quiz_attempts(id)',
+          'questions(id, type, prompt, position, '
+          'answer_choices(id, label, position)), '
+          'passed:quiz_attempts(id), '
+          'latest:quiz_attempts(score_percent, passed, '
+          'attempt_answers(position, prompt, answer, is_right))',
         )
         .eq('id', lessonId)
-        .eq('quiz_attempts.passed', true)
-        .limit(1, referencedTable: 'quiz_attempts')
+        .eq('passed.passed', true)
+        .limit(1, referencedTable: 'passed')
+        .order('created_at', referencedTable: 'latest', ascending: false)
+        .limit(1, referencedTable: 'latest')
         .maybeSingle();
     return row == null ? null : quizFromRow(row);
   });
@@ -64,15 +71,21 @@ class SupabaseQuizRepository implements QuizRepository {
         // must be different now.
         '22023' => const ValidationFailure(ValidationReason.quizChanged),
         '42501' => const ValidationFailure(ValidationReason.courseUnavailable),
+        'CT004' => const ValidationFailure(ValidationReason.attemptWaiting),
         'CT002' => const ValidationFailure(ValidationReason.tooManyAttempts),
         _ => error,
       };
     }
     return QuizResult(
-      scorePercent: row['score_percent'] as int,
-      isPassed: row['passed'] as bool,
+      isWaiting: row['passed'] == null,
+      scorePercent: row['score_percent'] as int? ?? 0,
+      isPassed: row['passed'] as bool? ?? false,
       isLessonCompleted: row['completed'] as bool,
-      isRight: (row['results'] as Map<String, dynamic>).cast<String, bool>(),
+      isRight: {
+        for (final MapEntry(:key, :value)
+            in (row['results'] as Map<String, dynamic>).entries)
+          if (value is bool) key: value,
+      },
     );
   });
 }
@@ -83,12 +96,14 @@ Quiz? quizFromRow(Map<String, dynamic> row) {
   if (questions.isEmpty) return null;
   return Quiz(
     passPercent: row['pass_percent'] as int,
-    isPassed: (row['quiz_attempts'] as List<dynamic>).isNotEmpty,
+    isPassed: (row['passed'] as List<dynamic>).isNotEmpty,
+    attempt: _attempt(row['latest'] as List<dynamic>),
     questions: [
       for (final question in questions)
         Question(
           id: question['id'] as String,
           prompt: question['prompt'] as String,
+          isTyped: question['type'] == 'typed',
           choices: [
             for (final choice in _ordered(question['answer_choices']))
               AnswerChoice(
@@ -96,6 +111,25 @@ Quiz? quizFromRow(Map<String, dynamic> row) {
                 label: choice['label'] as String,
               ),
           ],
+        ),
+    ],
+  );
+}
+
+TypedAttempt? _attempt(List<dynamic> rows) {
+  if (rows.isEmpty) return null;
+  final row = rows.first as Map<String, dynamic>;
+  final answers = _ordered(row['attempt_answers']);
+  if (answers.isEmpty) return null;
+  return TypedAttempt(
+    scorePercent: row['score_percent'] as int?,
+    isPassed: row['passed'] as bool? ?? false,
+    answers: [
+      for (final answer in answers)
+        GivenAnswer(
+          prompt: answer['prompt'] as String,
+          text: answer['answer'] as String,
+          isRight: answer['is_right'] as bool?,
         ),
     ],
   );

@@ -7,6 +7,7 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
+import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../quizzes/domain/quiz.dart';
@@ -51,7 +52,9 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
   Widget build(BuildContext context) {
     final provider = quizControllerProvider(widget.lessonId);
     ref.listen(provider, (before, after) {
-      if (before?.value?.result == null && after.value?.result != null) {
+      bool isDone(AsyncValue<QuizState?>? value) =>
+          value?.value?.result != null || value?.value?.attempt != null;
+      if (before?.value != null && !isDone(before) && isDone(after)) {
         _showTop();
       }
     });
@@ -103,7 +106,17 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
           ],
         ),
         const SizedBox(height: Spacing.md),
-        if (state.result case final result?)
+        if (state.attempt case final attempt?)
+          _TypedAttemptView(
+            attempt: attempt,
+            isArabic: widget.isArabic,
+            onCheck: () => ref.invalidate(provider),
+            onRetry: () {
+              controller.restart();
+              _showTop();
+            },
+          )
+        else if (state.result case final result?)
           _Result(
             state: state,
             result: result,
@@ -118,8 +131,8 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
           _QuestionStep(
             state: state,
             isArabic: widget.isArabic,
-            onChosen: (choiceId) =>
-                controller.choose(state.question.id, choiceId),
+            onAnswered: (answer) =>
+                controller.answer(state.question.id, answer),
             onMove: (index) {
               controller.goTo(index);
               _showTop();
@@ -135,14 +148,14 @@ class _QuestionStep extends StatelessWidget {
   const _QuestionStep({
     required this.state,
     required this.isArabic,
-    required this.onChosen,
+    required this.onAnswered,
     required this.onMove,
     required this.onSubmit,
   });
 
   final QuizState state;
   final bool isArabic;
-  final ValueChanged<String> onChosen;
+  final ValueChanged<String> onAnswered;
   final ValueChanged<int> onMove;
   final VoidCallback onSubmit;
 
@@ -182,10 +195,18 @@ class _QuestionStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Spacing.md),
+        if (question.isTyped)
+          _TypedAnswerField(
+            key: ValueKey(question.id),
+            initial: chosen ?? '',
+            isArabic: isArabic,
+            enabled: state.canAnswer,
+            onChanged: onAnswered,
+          ),
         RadioGroup<String>(
           groupValue: chosen,
           onChanged: (value) {
-            if (value != null) onChosen(value);
+            if (value != null) onAnswered(value);
           },
           child: Column(
             spacing: Spacing.sm,
@@ -205,7 +226,10 @@ class _QuestionStep extends StatelessWidget {
           FailureText(failure),
           const SizedBox(height: Spacing.md),
         ] else if (chosen == null) ...[
-          Text(l10n.quizChoose, style: theme.textTheme.bodySmall),
+          Text(
+            question.isTyped ? l10n.quizType : l10n.quizChoose,
+            style: theme.textTheme.bodySmall,
+          ),
           const SizedBox(height: Spacing.sm),
         ],
         Row(
@@ -246,6 +270,57 @@ class _QuestionStep extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Where the learner types an answer. What was typed is kept by the quiz.
+class _TypedAnswerField extends StatefulWidget {
+  const _TypedAnswerField({
+    required this.initial,
+    required this.isArabic,
+    required this.enabled,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String initial;
+  final bool isArabic;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_TypedAnswerField> createState() => _TypedAnswerFieldState();
+}
+
+class _TypedAnswerFieldState extends State<_TypedAnswerField> {
+  late final _text = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextField(
+      controller: _text,
+      enabled: widget.enabled,
+      onChanged: widget.onChanged,
+      textDirection: widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
+      minLines: 3,
+      maxLines: 8,
+      maxLength: Question.maxTypedAnswer,
+      inputFormatters: const [TextLimit(Question.maxTypedAnswer)],
+      buildCounter: textLimitCounter(_text, Question.maxTypedAnswer),
+      decoration: InputDecoration(
+        labelText: l10n.quizTypedAnswer,
+        helperText: l10n.quizTypedHelp,
+        helperMaxLines: 3,
+        alignLabelWithHint: true,
+      ),
     );
   }
 }
@@ -333,7 +408,10 @@ class _Result extends StatelessWidget {
                   child: Column(
                     spacing: Spacing.sm,
                     children: [
-                      _ScoreRing(result: result),
+                      _ScoreRing(
+                        scorePercent: result.scorePercent,
+                        isPassed: result.isPassed,
+                      ),
                       Text(
                         result.isPassed ? l10n.quizPassed : l10n.quizNotPassed,
                         style: theme.textTheme.titleLarge,
@@ -359,39 +437,137 @@ class _Result extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Spacing.lg),
-        Semantics(
-          header: true,
-          child: Text(l10n.quizYourAnswers, style: theme.textTheme.titleMedium),
-        ),
-        const SizedBox(height: Spacing.sm),
-        ListGroup(
-          children: [
+        _Answers(
+          answers: [
             for (final question in state.quiz.questions)
-              _AnswerRow(
-                question: question,
-                choiceId: state.answers[question.id],
+              GivenAnswer(
+                prompt: question.prompt,
+                text: question.textOf(state.answers[question.id]) ?? '',
                 isRight: result.isRight[question.id] ?? false,
-                isArabic: isArabic,
               ),
           ],
+          isArabic: isArabic,
         ),
       ],
     );
   }
 }
 
+/// An attempt with typed answers: waiting for the creator, or marked.
+class _TypedAttemptView extends StatelessWidget {
+  const _TypedAttemptView({
+    required this.attempt,
+    required this.isArabic,
+    required this.onCheck,
+    required this.onRetry,
+  });
+
+  final TypedAttempt attempt;
+  final bool isArabic;
+  final VoidCallback onCheck;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final score = attempt.scorePercent;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Spacing.md,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Column(
+                    spacing: Spacing.sm,
+                    children: [
+                      if (score == null)
+                        const IconBadge(Icons.hourglass_empty)
+                      else
+                        _ScoreRing(
+                          scorePercent: score,
+                          isPassed: attempt.isPassed,
+                        ),
+                      Text(
+                        score == null
+                            ? l10n.quizWaitingTitle
+                            : attempt.isPassed
+                            ? l10n.quizPassed
+                            : l10n.quizNotPassed,
+                        style: theme.textTheme.titleLarge,
+                        textAlign: TextAlign.center,
+                      ),
+                      Text(
+                        score == null
+                            ? l10n.quizWaitingBody
+                            : l10n.quizScore(score),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+                OutlinedButton(
+                  onPressed: score == null ? onCheck : onRetry,
+                  child: Text(score == null ? l10n.applyCheck : l10n.quizRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: Spacing.lg),
+        _Answers(answers: attempt.answers, isArabic: isArabic),
+      ],
+    );
+  }
+}
+
+class _Answers extends StatelessWidget {
+  const _Answers({required this.answers, required this.isArabic});
+
+  final List<GivenAnswer> answers;
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.sm,
+    children: [
+      Semantics(
+        header: true,
+        child: Text(
+          AppLocalizations.of(context).quizYourAnswers,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
+      ListGroup(
+        children: [
+          for (final answer in answers)
+            _AnswerRow(answer: answer, isArabic: isArabic),
+        ],
+      ),
+    ],
+  );
+}
+
 /// The share of right answers as a circle around an icon.
 class _ScoreRing extends StatelessWidget {
-  const _ScoreRing({required this.result});
+  const _ScoreRing({required this.scorePercent, required this.isPassed});
 
-  final QuizResult result;
+  final int scorePercent;
+  final bool isPassed;
 
   static const _size = 96.0;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final color = result.isPassed ? colors.primary : colors.tertiary;
+    final color = isPassed ? colors.primary : colors.tertiary;
     // The words below say the same.
     return ExcludeSemantics(
       child: SizedBox.square(
@@ -401,13 +577,13 @@ class _ScoreRing extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             CircularProgressIndicator(
-              value: result.scorePercent / 100,
+              value: scorePercent / 100,
               strokeWidth: Spacing.sm,
               color: color,
               backgroundColor: colors.surfaceContainerHighest,
             ),
             Icon(
-              result.isPassed ? Icons.emoji_events : Icons.replay,
+              isPassed ? Icons.emoji_events : Icons.replay,
               size: Sizes.icon,
               color: color,
             ),
@@ -419,26 +595,25 @@ class _ScoreRing extends StatelessWidget {
 }
 
 class _AnswerRow extends StatelessWidget {
-  const _AnswerRow({
-    required this.question,
-    required this.choiceId,
-    required this.isRight,
-    required this.isArabic,
-  });
+  const _AnswerRow({required this.answer, required this.isArabic});
 
-  final Question question;
-  final String? choiceId;
-  final bool isRight;
+  final GivenAnswer answer;
   final bool isArabic;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final color = isRight ? theme.colorScheme.primary : theme.colorScheme.error;
-    final answer = question.choices
-        .where((choice) => choice.id == choiceId)
-        .firstOrNull;
+    final colors = theme.colorScheme;
+    final (icon, color, word) = switch (answer.isRight) {
+      true => (Icons.check_circle, colors.primary, l10n.quizRight),
+      false => (Icons.cancel, colors.error, l10n.quizWrong),
+      null => (
+        Icons.hourglass_empty,
+        colors.onSurfaceVariant,
+        l10n.quizUnmarked,
+      ),
+    };
     return Padding(
       padding: const EdgeInsets.all(Spacing.md),
       child: Column(
@@ -446,21 +621,19 @@ class _AnswerRow extends StatelessWidget {
         spacing: Spacing.xs,
         children: [
           CourseText(
-            question.prompt,
+            answer.prompt,
             isArabic: isArabic,
             style: theme.textTheme.titleSmall,
           ),
-          if (answer != null) CourseText(answer.label, isArabic: isArabic),
+          if (answer.text.isNotEmpty)
+            CourseText(answer.text, isArabic: isArabic),
           // An icon and a word, so that color is never the only sign.
           Row(
             spacing: Spacing.sm,
             children: [
-              Icon(isRight ? Icons.check_circle : Icons.cancel, color: color),
+              Icon(icon, color: color),
               Expanded(
-                child: Text(
-                  isRight ? l10n.quizRight : l10n.quizWrong,
-                  style: TextStyle(color: color),
-                ),
+                child: Text(word, style: TextStyle(color: color)),
               ),
             ],
           ),

@@ -53,7 +53,9 @@ class BusyButton extends StatelessWidget {
 
   final String label;
   final bool busy;
-  final VoidCallback onPressed;
+
+  /// Null turns the button off.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => FilledButton(

@@ -367,6 +367,9 @@ class FakeQuizRepository implements QuizRepository {
   /// When set, the next submit waits for it.
   Completer<void>? gate;
 
+  /// Replaces a quiz, for example when its attempt was marked.
+  void replace(String lessonId, Quiz quiz) => _quizzes[lessonId] = quiz;
+
   /// [key] maps each question ID to its correct choice ID.
   void add(String lessonId, Quiz quiz, Map<String, String> key) {
     _quizzes[lessonId] = quiz;
@@ -396,6 +399,15 @@ class FakeQuizRepository implements QuizRepository {
     await gate?.future;
     _maybeFail();
     submitted.add(answers);
+    if (_quizzes[lessonId]!.questions.any((question) => question.isTyped)) {
+      return const QuizResult(
+        isWaiting: true,
+        scorePercent: 0,
+        isPassed: false,
+        isLessonCompleted: false,
+        isRight: {},
+      );
+    }
     final key = _keys[lessonId]!;
     final isRight = {
       for (final MapEntry(key: question, value: choice) in key.entries)
@@ -549,6 +561,23 @@ class FakeCreatorRepository implements CreatorRepository {
       rejectionReason: reason,
       submittedAt: old?.submittedAt ?? _newId('time'),
     );
+  }
+
+  /// Typed answers that wait, and the marks they got.
+  final toMark = <AttemptToMark>[];
+  final marks = <String, Map<int, bool>>{};
+
+  @override
+  Future<List<AttemptToMark>> fetchToMark({
+    required int offset,
+    required int limit,
+  }) async => toMark.skip(offset).take(limit).toList();
+
+  @override
+  Future<void> mark(String attemptId, Map<int, bool> values) async {
+    _maybeFail();
+    toMark.removeWhere((attempt) => attempt.id == attemptId);
+    marks[attemptId] = {...values};
   }
 
   @override

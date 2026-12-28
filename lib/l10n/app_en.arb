@@ -556,5 +556,27 @@
       }
     }
   },
-  "creatorTimeHelp": "Count the videos and the quizzes. Learners can search for courses that fit their time."
+  "creatorTimeHelp": "Count the videos and the quizzes. Learners can search for courses that fit their time.",
+  "quizType": "Type an answer to continue.",
+  "quizTypedAnswer": "Your answer",
+  "quizTypedHelp": "The creator of the course reads this answer without your name.",
+  "quizWaitingTitle": "Waiting for the creator",
+  "quizWaitingBody": "The creator of the course checks typed answers. Come back later to see your score.",
+  "quizUnmarked": "Not checked yet",
+  "creatorAddTyped": "Add typed answer",
+  "creatorTypedHelp": "Learners type their answer. You mark it in Create, under \"Answers to mark\".",
+  "reviewTyped": "The learner types the answer, and the creator marks it.",
+  "markingTitle": "Answers to mark",
+  "markingCount": "{count, plural, one{1 learner is waiting} other{{count} learners are waiting}}",
+  "markingMany": "Many learners are waiting",
+  "markingEmpty": "No answers are waiting.",
+  "markingSave": "Save marks",
+  "markingSaved": "The learner can see the result now.",
+  "@markingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

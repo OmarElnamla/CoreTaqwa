@@ -37,7 +37,7 @@ void main() {
       app.creator.courses[id]!.sections.single.lessons.single.id,
       const [
         QuestionDraft(
-          isTrueFalse: false,
+          type: QuestionType.multipleChoice,
           prompt: 'Which one?',
           choices: ['This', 'That'],
           correct: 1,

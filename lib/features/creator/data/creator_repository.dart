@@ -58,6 +58,15 @@ abstract interface class CreatorRepository {
 
   /// Opens a closed course for some days, or for good when [days] is null.
   Future<void> openAgain(String courseId, {required int? days});
+
+  /// Typed answers in the user's own courses, the oldest first.
+  Future<List<AttemptToMark>> fetchToMark({
+    required int offset,
+    required int limit,
+  });
+
+  /// Marks every typed answer of an attempt, by position. It is final.
+  Future<void> mark(String attemptId, Map<int, bool> marks);
 }
 
 class SupabaseCreatorRepository implements CreatorRepository {
@@ -186,22 +195,22 @@ class SupabaseCreatorRepository implements CreatorRepository {
       _call('reorder_lessons', {'p_section_id': sectionId, 'p_ids': ids});
 
   @override
-  Future<void> saveQuiz(String lessonId, List<QuestionDraft> questions) =>
-      _call('save_quiz', {
-        'p_lesson_id': lessonId,
-        'p_quiz': [
-          for (final question in questions)
-            {
-              'type': question.isTrueFalse ? 'true_false' : 'multiple_choice',
-              'prompt': question.prompt.trim(),
-              if (!question.isTrueFalse)
-                'choices': [
-                  for (final choice in question.choices) choice.trim(),
-                ],
-              'correct': question.correct,
-            },
-        ],
-      });
+  Future<void> saveQuiz(
+    String lessonId,
+    List<QuestionDraft> questions,
+  ) => _call('save_quiz', {
+    'p_lesson_id': lessonId,
+    'p_quiz': [
+      for (final question in questions)
+        {
+          'type': question.type.code,
+          'prompt': question.prompt.trim(),
+          if (question.type == QuestionType.multipleChoice)
+            'choices': [for (final choice in question.choices) choice.trim()],
+          if (question.type != QuestionType.typed) 'correct': question.correct,
+        },
+    ],
+  });
 
   @override
   Future<List<CourseProblem>> submit(String courseId) =>
@@ -222,6 +231,54 @@ class SupabaseCreatorRepository implements CreatorRepository {
   @override
   Future<void> openAgain(String courseId, {required int? days}) =>
       _call('reopen_course', {'p_course_id': courseId, 'p_days': days});
+
+  @override
+  Future<List<AttemptToMark>> fetchToMark({
+    required int offset,
+    required int limit,
+  }) => guardSupabase(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_attempts_to_mark',
+      params: {'p_offset': offset, 'p_limit': limit},
+    );
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        AttemptToMark(
+          id: row['attempt_id'] as String,
+          courseTitle: row['course_title'] as String,
+          lessonTitle: row['lesson_title'] as String,
+          isArabic: row['language'] == 'ar',
+          answers: [
+            for (final answer in _ordered(row['answers']))
+              TypedAnswer(
+                position: answer['position'] as int,
+                prompt: answer['prompt'] as String,
+                text: answer['answer'] as String,
+              ),
+          ],
+        ),
+    ];
+  });
+
+  @override
+  Future<void> mark(String attemptId, Map<int, bool> marks) => guardSupabase(
+    () async {
+      try {
+        await _client.rpc<void>(
+          'mark_attempt',
+          params: {
+            'p_attempt_id': attemptId,
+            'p_marks': {
+              for (final MapEntry(:key, :value) in marks.entries) '$key': value,
+            },
+          },
+        );
+      } on PostgrestException catch (error) {
+        // Marked on another phone. The list only has to be loaded again.
+        if (error.code != 'CT001') rethrow;
+      }
+    },
+  );
 
   Map<String, dynamic> _courseValues(CourseDetails details) => {
     'title': details.title.trim(),
@@ -310,7 +367,7 @@ QuestionDraft _question(Map<String, dynamic> row) {
     (choice) => choice['id'] == key?['choice_id'],
   );
   return QuestionDraft(
-    isTrueFalse: row['type'] == 'true_false',
+    type: QuestionType.fromCode(row['type'] as String),
     prompt: row['prompt'] as String,
     choices: [for (final choice in choices) choice['label'] as String],
     correct: correct < 0 ? null : correct,

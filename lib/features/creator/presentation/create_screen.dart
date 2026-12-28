@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -172,9 +173,15 @@ class _OwnCourseList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: PagedListView(
-        header: BrandTitle(l10n.creatorMyCourses),
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [BrandTitle(l10n.creatorMyCourses), const _MarkingTile()],
+        ),
         value: ref.watch(ownCoursesProvider),
-        onRefresh: () => ref.refresh(ownCoursesProvider.future),
+        onRefresh: () {
+          ref.invalidate(attemptsToMarkProvider);
+          return ref.refresh(ownCoursesProvider.future);
+        },
         onLoadMore: () => ref.read(ownCoursesProvider.notifier).loadMore(),
         empty: MessageView(
           icon: Icons.video_call_outlined,
@@ -186,6 +193,38 @@ class _OwnCourseList extends ConsumerWidget {
         onPressed: () => context.go(Routes.newCourse),
         icon: const Icon(Icons.add),
         label: Text(l10n.creatorNewCourse),
+      ),
+    );
+  }
+}
+
+/// The way to typed answers that wait. Hidden when there are none.
+class _MarkingTile extends ConsumerWidget {
+  const _MarkingTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final waiting = ref.watch(attemptsToMarkProvider).value;
+    if (waiting == null || waiting.items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.md, Spacing.md, Spacing.md, 0),
+      child: ListGroup(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.rate_review_outlined),
+            title: Text(l10n.markingTitle),
+            subtitle: Text(
+              waiting.hasMore
+                  ? l10n.markingMany
+                  : l10n.markingCount(waiting.items.length),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go(Routes.marking),
+          ),
+        ],
       ),
     );
   }

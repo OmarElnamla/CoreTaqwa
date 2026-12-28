@@ -162,10 +162,25 @@ class LessonDetails {
   final int passPercent;
 }
 
+enum QuestionType {
+  multipleChoice('multiple_choice'),
+  trueFalse('true_false'),
+
+  /// The learner types, and the creator marks.
+  typed('typed');
+
+  const QuestionType(this.code);
+
+  factory QuestionType.fromCode(String code) =>
+      values.firstWhere((type) => type.code == code);
+
+  final String code;
+}
+
 /// One question in the quiz editor.
 class QuestionDraft {
   const QuestionDraft({
-    required this.isTrueFalse,
+    required this.type,
     this.prompt = '',
     this.choices = const ['', ''],
     this.correct,
@@ -177,10 +192,11 @@ class QuestionDraft {
   static const maxChoices = 6;
   static const maxChoice = 200;
 
-  final bool isTrueFalse;
+  final QuestionType type;
   final String prompt;
 
-  /// For true/false the server writes them, in the course language.
+  /// Only for multiple choice. For true/false the server writes them, in the
+  /// course language.
   final List<String> choices;
 
   /// The index of the correct choice. Null while none is chosen.
@@ -189,7 +205,9 @@ class QuestionDraft {
 
   QuestionProblem? get problem {
     if (prompt.trim().isEmpty) return QuestionProblem.noPrompt;
-    if (!isTrueFalse && choices.any((choice) => choice.trim().isEmpty)) {
+    if (type == QuestionType.typed) return null;
+    if (type == QuestionType.multipleChoice &&
+        choices.any((choice) => choice.trim().isEmpty)) {
       return QuestionProblem.emptyChoice;
     }
     if (correct == null) return QuestionProblem.noCorrectAnswer;
@@ -198,6 +216,38 @@ class QuestionDraft {
 }
 
 enum QuestionProblem { noPrompt, emptyChoice, noCorrectAnswer }
+
+/// Typed answers of one learner, who stays nameless.
+class AttemptToMark {
+  const AttemptToMark({
+    required this.id,
+    required this.courseTitle,
+    required this.lessonTitle,
+    required this.isArabic,
+    required this.answers,
+  });
+
+  final String id;
+  final String courseTitle;
+  final String lessonTitle;
+
+  /// The language of the course.
+  final bool isArabic;
+  final List<TypedAnswer> answers;
+}
+
+class TypedAnswer {
+  const TypedAnswer({
+    required this.position,
+    required this.prompt,
+    required this.text,
+  });
+
+  /// Identifies the answer in its attempt.
+  final int position;
+  final String prompt;
+  final String text;
+}
 
 /// Why the server did not accept a submission.
 enum CourseProblem {

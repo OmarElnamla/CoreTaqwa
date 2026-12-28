@@ -47,9 +47,9 @@ void main() {
       String prompt,
       List<String> choices,
       int? correct, {
-      bool isTrueFalse = false,
+      QuestionType type = QuestionType.multipleChoice,
     }) => QuestionDraft(
-      isTrueFalse: isTrueFalse,
+      type: type,
       prompt: prompt,
       choices: choices,
       correct: correct,
@@ -58,7 +58,8 @@ void main() {
     expect(problem('Q', ['a', ' '], 0), QuestionProblem.emptyChoice);
     expect(problem('Q', ['a', 'b'], null), QuestionProblem.noCorrectAnswer);
     expect(problem('Q', ['a', 'b'], 1), isNull);
-    expect(problem('Q', [], 1, isTrueFalse: true), isNull);
+    expect(problem('Q', [], 1, type: QuestionType.trueFalse), isNull);
+    expect(problem('Q', [], null, type: QuestionType.typed), isNull);
   });
 
   test('a database row becomes a course with its answers', () {
