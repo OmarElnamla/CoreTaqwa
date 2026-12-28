@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
@@ -15,6 +16,7 @@ import 'package:coretaqwa/features/lessons/domain/watch_tracker.dart';
 import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
 import 'package:coretaqwa/features/moderation/domain/moderation.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
+import 'package:coretaqwa/features/profile/domain/creator_card.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
 import 'package:flutter/widgets.dart';
@@ -198,6 +200,32 @@ class FakeProfileRepository implements ProfileRepository {
     if (taken) throw const ValidationFailure(ValidationReason.nicknameTaken);
     nicknames[userId] = nickname;
   }
+
+  /// By user ID. The own picture belongs to [ownId].
+  final cards = <String, CreatorCard>{};
+  String ownId = 'member-id';
+
+  @override
+  Future<CreatorCard?> fetchCreatorCard(String userId) async =>
+      cards[userId] ?? const CreatorCard();
+
+  void setPicture(String userId, Uint8List? picture) =>
+      cards[userId] = CreatorCard(
+        picture: picture,
+        learnerCount: cards[userId]?.learnerCount ?? 0,
+      );
+
+  @override
+  Future<void> savePicture(Uint8List png) async {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+    setPicture(ownId, png);
+  }
+
+  @override
+  Future<void> removePicture(String userId) async => setPicture(userId, null);
 }
 
 class FakeCourseRepository implements CourseRepository {
@@ -862,7 +890,9 @@ class FakeCreatorRepository implements CreatorRepository {
 }
 
 class FakeModerationRepository implements ModerationRepository {
-  FakeModerationRepository(this._creator, this._courses);
+  FakeModerationRepository(this._creator, this._courses, this._profiles);
+
+  final FakeProfileRepository _profiles;
 
   final FakeCreatorRepository _creator;
   final FakeCourseRepository _courses;
@@ -1037,6 +1067,12 @@ class FakeModerationRepository implements ModerationRepository {
   Future<void> dismissReport(String id) async {
     _maybeFail();
     reports.removeWhere((report) => report.id == id);
+  }
+
+  @override
+  Future<void> removePicture(String userId) async {
+    _maybeFail();
+    _profiles.setPicture(userId, null);
   }
 
   @override

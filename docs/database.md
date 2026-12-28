@@ -157,6 +157,16 @@ Nickname rules:
 
 Indexes: PK, unique on `nickname_key`.
 
+### `public.profile_pictures` (Phase 7)
+
+A separate table, so that reading a nickname never loads a picture. Pictures are kept in the database and not in Supabase Storage: they are small, they are deleted with the account, and the same rules protect them.
+
+| Column | Type | Rules |
+|---|---|---|
+| `user_id` | uuid | Primary key, references `profiles`, cascade |
+| `picture` | text | A PNG in base64, at most 280,000 characters. The app cuts it to 256 x 256 and drops hidden data such as the place of a photo |
+| `created_at`, `updated_at` | timestamptz | |
+
 ### `private.admins` (Phase 1)
 
 The admin flag. It is a separate, unexposed table and not a column on `profiles`, so there is no column for a user to attack and nobody can list the admins.
@@ -390,6 +400,8 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
 | `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`. An empty list means submitted |
 | `reopen_course(id, days)` | 6 | Course owner | Opens a closed course again. Null days means for good. An open course is refused |
+| `get_creator_card(user_id)` | 7 | Learner | Picture and number of learners of someone with an open course, of oneself, or for an admin of anyone. The app turns the number into a rank, so a rank is never stored |
+| `remove_profile_picture(user_id)` | 7 | Admin | Deletes someone's picture |
 | `apply_as_creator(full_name, subject, motivation, link)` | 6 | Registered, with a nickname | Sends an application, or a new one after a refusal |
 | `review_application(user_id, approve, reason, submitted_at)` | 6 | Admin | Approves or refuses. An outdated `submitted_at` is refused with `CT001`, as in `review_course` |
 | `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |

@@ -9,6 +9,7 @@ import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/course_time.dart';
+import '../../../core/widgets/creator_line.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/progress_summary.dart';
@@ -20,6 +21,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../lessons/presentation/progress_controller.dart';
 import '../../moderation/presentation/moderation_providers.dart';
+import '../../profile/presentation/creator_card_provider.dart';
 import '../domain/course.dart';
 import 'course_providers.dart';
 
@@ -205,15 +207,17 @@ class _CourseBody extends StatelessWidget {
 }
 
 /// Title, creator, facts, description and the progress so far.
-class _CourseIntro extends StatelessWidget {
+class _CourseIntro extends ConsumerWidget {
   const _CourseIntro({required this.course});
 
   final Course course;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // Only decoration: the nickname stays when it cannot be loaded.
+    final creator = ref.watch(creatorCardProvider(course.creatorId)).value;
     final quizzes = course.lessons.where((lesson) => lesson.isQuiz).length;
     final lessons = course.lessons.length - quizzes;
     final done = course.lessons
@@ -227,12 +231,11 @@ class _CourseIntro extends StatelessWidget {
           isArabic: course.isArabic,
           style: theme.textTheme.headlineSmall,
         ),
-        const SizedBox(height: Spacing.xs),
-        Text(
-          l10n.courseBy(course.creatorNickname),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        const SizedBox(height: Spacing.sm),
+        CreatorLine(
+          nickname: course.creatorNickname,
+          picture: creator?.picture,
+          learnerCount: creator?.learnerCount,
         ),
         const SizedBox(height: Spacing.md),
         Wrap(

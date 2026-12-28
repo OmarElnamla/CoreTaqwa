@@ -1,5 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:coretaqwa/app/app.dart';
 import 'package:coretaqwa/core/links/links.dart';
+import 'package:coretaqwa/core/pictures/avatar_picker.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
@@ -33,8 +37,11 @@ class TestApp {
   late final courses = FakeCourseRepository(progress);
   late final quizzes = FakeQuizRepository(progress);
   final creator = FakeCreatorRepository();
-  late final moderation = FakeModerationRepository(creator, courses);
+  late final moderation = FakeModerationRepository(creator, courses, profiles);
   final player = FakePlayer();
+
+  /// The picture the user chooses, or null when they choose none.
+  Uint8List? avatar = samplePng;
 
   /// Addresses opened outside the app.
   final openedLinks = <Uri>[];
@@ -66,6 +73,7 @@ class TestApp {
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
           appVersionProvider.overrideWith((ref) => '1.0.0 (1)'),
+          avatarPickerProvider.overrideWithValue(() async => avatar),
           linkOpenerProvider.overrideWithValue((address) async {
             openedLinks.add(address);
             return canOpenLinks;
@@ -134,6 +142,12 @@ class TestApp {
   TextDirection directionOf(Finder finder) =>
       Directionality.of(tester.element(finder.first));
 }
+
+/// One black pixel.
+final samplePng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
+  '+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
 
 /// Runs a widget test once in Arabic and once in English.
 void testInBothLanguages(

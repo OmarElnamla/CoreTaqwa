@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
+import '../../../core/pictures/avatar_picker.dart';
+import '../../../core/ranks/rank.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/list_group.dart';
@@ -15,8 +18,12 @@ import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../auth/presentation/auth_dialogs.dart';
 import '../../auth/presentation/auth_fields.dart';
+import '../../creator/domain/creator_application.dart';
+import '../../creator/presentation/creator_providers.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../settings/presentation/settings_controls.dart';
+import '../data/profile_repository.dart';
+import 'creator_card_provider.dart';
 import 'nickname_controller.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -59,6 +66,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               l10n.navProfile,
               child: _Identity(
                 email: status is Registered ? status.email : null,
+                userId: status.userId,
               ),
             ),
             Center(
@@ -83,7 +91,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   List<Widget> _sections(AuthStatus status) {
     final l10n = AppLocalizations.of(context);
     return [
-      if (status is Registered) const _NicknameCard() else const _GuestCard(),
+      if (status is Registered) ...[
+        _NicknameCard(userId: status.userId),
+        _RankCard(userId: status.userId),
+      ] else
+        const _GuestCard(),
       if (failure case final failure?) FailureText(failure),
       // The server refuses everyone else, even if they open these screens.
       if (ref.watch(isAdminProvider).value ?? false)
@@ -151,12 +163,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   }
 }
 
-/// Who is using the app: a letter, the nickname, and the own email.
+/// Who is using the app: a picture or letter, the nickname, and the own email.
 class _Identity extends ConsumerWidget {
-  const _Identity({required this.email});
+  const _Identity({required this.email, required this.userId});
 
   /// Null for a guest.
   final String? email;
+  final String? userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -170,20 +183,14 @@ class _Identity extends ConsumerWidget {
     return Row(
       spacing: Spacing.md,
       children: [
-        ExcludeSemantics(
-          child: CircleAvatar(
-            radius: 28,
-            backgroundColor: brand.onHeader,
-            foregroundColor: brand.header,
-            child: nickname == null
-                ? const Icon(Icons.person_outline)
-                : Text(
-                    nickname.characters.first.toUpperCase(),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: brand.header,
-                    ),
-                  ),
-          ),
+        Avatar(
+          name: nickname,
+          picture: email == null || userId == null
+              ? null
+              : ref.watch(creatorCardProvider(userId!)).value?.picture,
+          radius: 28,
+          backgroundColor: brand.onHeader,
+          foregroundColor: brand.header,
         ),
         Expanded(
           child: Column(
@@ -296,8 +303,171 @@ class _GuestCard extends StatelessWidget {
   }
 }
 
+enum _PictureAction { choose, remove }
+
+/// Adds, changes or removes the user's own picture.
+class _PictureTile extends ConsumerStatefulWidget {
+  const _PictureTile({required this.userId});
+
+  final String userId;
+
+  @override
+  ConsumerState<_PictureTile> createState() => _PictureTileState();
+}
+
+class _PictureTileState extends ConsumerState<_PictureTile> with SubmitState {
+  Future<void> _edit({required bool hasPicture}) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final action = hasPicture
+        ? await showModalBottomSheet<_PictureAction>(
+            context: context,
+            showDragHandle: true,
+            builder: (context) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: Text(l10n.pictureChoose),
+                    onTap: () => Navigator.pop(context, _PictureAction.choose),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: Text(l10n.pictureRemove),
+                    onTap: () => Navigator.pop(context, _PictureAction.remove),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : _PictureAction.choose;
+    if (action == null || !mounted) return;
+    var changed = false;
+    final done = await submit(() async {
+      final repository = ref.read(profileRepositoryProvider);
+      if (action == _PictureAction.remove) {
+        await repository.removePicture(widget.userId);
+        changed = true;
+      } else if (await ref.read(avatarPickerProvider)() case final png?) {
+        await repository.savePicture(png);
+        changed = true;
+      }
+    });
+    if (!done || !changed || !mounted) return;
+    ref.invalidate(creatorCardProvider(widget.userId));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          action == _PictureAction.remove
+              ? l10n.pictureRemoved
+              : l10n.pictureSaved,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final card = ref.watch(creatorCardProvider(widget.userId));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.sm,
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.photo_camera_outlined),
+          title: Text(l10n.pictureTitle),
+          subtitle: Text(l10n.pictureNote),
+          trailing: busy
+              ? SizedBox.square(
+                  dimension: Spacing.lg,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    semanticsLabel: l10n.commonLoading,
+                  ),
+                )
+              : const Icon(Icons.edit_outlined),
+          onTap: busy
+              ? null
+              : () => _edit(hasPicture: card.value?.picture != null),
+        ),
+        if (failure case final failure?) FailureText(failure),
+      ],
+    );
+  }
+}
+
+/// The user's own rank. Only for people who may make courses.
+class _RankCard extends ConsumerWidget {
+  const _RankCard({required this.userId});
+
+  final String userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isCreator =
+        ref.watch(myApplicationProvider).value?.status ==
+            ApplicationStatus.approved ||
+        (ref.watch(isAdminProvider).value ?? false);
+    final count = ref.watch(creatorCardProvider(userId)).value?.learnerCount;
+    if (!isCreator || count == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final next = Rank.after(count);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Spacing.sm,
+          children: [
+            Row(
+              spacing: Spacing.sm,
+              children: [
+                Icon(
+                  Icons.workspace_premium_outlined,
+                  color: theme.colorScheme.tertiary,
+                ),
+                Expanded(
+                  child: Text(
+                    l10n.rankTitle(rankText(Rank.of(count), l10n)),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            Text(l10n.learnerCount(count)),
+            if (next != null) ...[
+              LinearProgressIndicator(
+                value: count / next.learners,
+                semanticsLabel: l10n.learnerCount(count),
+              ),
+              Text(
+                l10n.rankNext(
+                  rankText(next, l10n),
+                  l10n.learnerCount(next.learners),
+                ),
+              ),
+            ],
+            Text(
+              l10n.rankNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _NicknameCard extends ConsumerWidget {
-  const _NicknameCard();
+  const _NicknameCard({required this.userId});
+
+  final String userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -333,6 +503,7 @@ class _NicknameCard extends ConsumerWidget {
               ),
               _ => LinearProgressIndicator(semanticsLabel: l10n.commonLoading),
             },
+            _PictureTile(userId: userId),
             const EmailHiddenNote(),
           ],
         ),

@@ -10,6 +10,7 @@ import '../../../core/video/lesson_player.dart';
 import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/course_time.dart';
+import '../../../core/widgets/creator_line.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/state_views.dart';
@@ -19,6 +20,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../creator/domain/managed_course.dart';
 import '../../creator/presentation/creator_providers.dart';
+import '../../profile/presentation/creator_card_provider.dart';
 import '../data/moderation_repository.dart';
 import '../domain/moderation.dart';
 import 'moderation_providers.dart';
@@ -143,11 +145,33 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
     );
   }
 
+  Future<void> _removePicture() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showConfirmation(
+      context,
+      title: l10n.pictureRemove,
+      body: l10n.pictureRemoveBody,
+      confirm: l10n.pictureRemove,
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final done = await submit(
+      () => ref
+          .read(moderationRepositoryProvider)
+          .removePicture(_course.creatorId),
+    );
+    if (!done || !mounted) return;
+    ref.invalidate(creatorCardProvider(_course.creatorId));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.pictureRemoved)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isArabic = _course.isArabic;
+    final creator = ref.watch(creatorCardProvider(_course.creatorId)).value;
     final email = ref.watch(creatorEmailProvider(_course.creatorId));
     return FormPage(
       title: l10n.reviewTitle,
@@ -157,7 +181,20 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
           isArabic: isArabic,
           style: theme.textTheme.headlineSmall,
         ),
-        Text(l10n.courseBy(_course.creatorNickname)),
+        CreatorLine(
+          nickname: _course.creatorNickname,
+          picture: creator?.picture,
+          learnerCount: creator?.learnerCount,
+        ),
+        if (creator?.picture != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: busy ? null : _removePicture,
+              icon: const Icon(Icons.hide_image_outlined),
+              label: Text(l10n.pictureRemove),
+            ),
+          ),
         switch (email) {
           AsyncData(:final value) => Align(
             alignment: AlignmentDirectional.centerStart,

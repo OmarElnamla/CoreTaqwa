@@ -51,6 +51,9 @@ enum ValidationReason {
   nicknameTaken,
   nicknameReserved,
   nicknameInvalid,
+
+  /// The file is not a picture the app can read.
+  pictureInvalid,
   alreadyReported,
 
   /// The course was resubmitted, or another admin decided first.

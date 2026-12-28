@@ -1,14 +1,18 @@
--- Tests for Phase 7: the time a course takes, and typed answers.
+-- Tests for Phase 7: the time a course takes, typed answers,
+-- pictures and ranks.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select no_plan();
 
--- e1 creates, e2 learns, e3 is another creator.
+-- e1 creates, e2 learns, e3 is another creator, e4 an admin, e5 a guest.
 insert into auth.users (id, email, is_anonymous) values
   ('00000000-0000-0000-0000-0000000000e1', 'creator7@test.invalid', false),
   ('00000000-0000-0000-0000-0000000000e2', 'learner7@test.invalid', false),
-  ('00000000-0000-0000-0000-0000000000e3', 'other7@test.invalid', false);
+  ('00000000-0000-0000-0000-0000000000e3', 'other7@test.invalid', false),
+  ('00000000-0000-0000-0000-0000000000e4', 'admin7@test.invalid', false),
+  ('00000000-0000-0000-0000-0000000000e5', null, true);
+insert into private.admins (user_id) values ('00000000-0000-0000-0000-0000000000e4');
 update public.profiles set nickname = 'p7_salma' where id = '00000000-0000-0000-0000-0000000000e1';
 update public.profiles set nickname = 'p7_learner' where id = '00000000-0000-0000-0000-0000000000e2';
 insert into public.creator_applications (user_id, full_name, subject, motivation, status)
@@ -129,6 +133,42 @@ select results_eq($$select score_percent::int, passed, correct_count from public
 select isnt((select completed_at from public.lesson_progress
   where user_id = '00000000-0000-0000-0000-0000000000e2' and lesson_id = '17e00000-0000-0000-0000-000000000002'),
   null, 'a passed quiz completes the lesson');
+
+-- ------------------------------------------------------ pictures and ranks
+\set png 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
+select pg_temp.login('e5', true);
+set local role authenticated;
+select throws_ok(format('insert into public.profile_pictures (picture) values (%L)', :'png'), '42501', null, 'a guest adds no picture');
+reset role;
+
+select pg_temp.login('e1');
+set local role authenticated;
+select lives_ok(format('insert into public.profile_pictures (picture) values (%L)', :'png'), 'a registered user adds a picture');
+select throws_ok($$update public.profile_pictures set picture = 'PHNjcmlwdD4='$$, '23514', null, 'only PNG pictures');
+select throws_ok(format('insert into public.profile_pictures (user_id, picture) values (%L, %L)', '00000000-0000-0000-0000-0000000000e2', :'png'),
+  '42501', null, 'nobody adds a picture for someone else');
+select throws_ok($$select public.remove_profile_picture('00000000-0000-0000-0000-0000000000e1')$$, '42501', null, 'only admins remove pictures of others');
+reset role;
+
+-- A guest and the creator open the course too. Both must not count.
+insert into public.lesson_progress (user_id, lesson_id) values
+  ('00000000-0000-0000-0000-0000000000e5', '17e00000-0000-0000-0000-000000000002'),
+  ('00000000-0000-0000-0000-0000000000e1', '17e00000-0000-0000-0000-000000000002');
+
+select pg_temp.login('e2');
+set local role authenticated;
+select is_empty('select * from public.profile_pictures', 'pictures of others are not in the table');
+select results_eq($$select picture is not null, learner_count from public.get_creator_card('00000000-0000-0000-0000-0000000000e1')$$,
+  $$values (true, 1)$$, 'learners see the picture and only registered learners count');
+select is_empty($$select * from public.get_creator_card('00000000-0000-0000-0000-0000000000e3')$$, 'nothing about someone without a course');
+reset role;
+
+select pg_temp.login('e4');
+set local role authenticated;
+select lives_ok($$select public.remove_profile_picture('00000000-0000-0000-0000-0000000000e1')$$, 'an admin removes a picture');
+reset role;
+select is_empty($$select 1 from public.profile_pictures where user_id = '00000000-0000-0000-0000-0000000000e1'$$, 'the picture is gone');
 
 select * from finish();
 rollback;

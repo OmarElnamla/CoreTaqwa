@@ -185,7 +185,7 @@
   "authGoogleFailed": "Google sign-in didn't work. Check your connection and that this phone has a Google account, or use your email.",
   "authGoogleWrong": "Choose the Google account that you use for CoreTaqwa.",
   "deleteAccountGoogle": "To confirm, choose your Google account again.",
-  "deleteAccountGoogleProfile": "Your email, nickname, Google connection and application to make courses",
+  "deleteAccountGoogleProfile": "Your email, nickname, picture, Google connection and application to make courses",
   "authPasswordRequired": "Enter your password.",
   "warnTransferTitle": "Guest progress won't transfer",
   "warnTransferBody": "If you continue to an existing account, the progress you made as a guest on this device will be lost. To keep it, create a new account instead.",
@@ -201,7 +201,7 @@
   "profileLeaveGuest": "Leave guest session",
   "deleteAccountTitle": "Delete account",
   "deleteAccountIntro": "This deletes your account now. It can't be undone.",
-  "deleteAccountProfile": "Your email, password, nickname and application to make courses",
+  "deleteAccountProfile": "Your email, password, nickname, picture and application to make courses",
   "deleteAccountProgress": "Your progress, quiz results and blocked creators",
   "deleteAccountCourses": "The courses you made. People who are learning them lose them too, with their progress",
   "deleteAccountReports": "Reports you sent stay, without a link to you.",
@@ -576,6 +576,67 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "pictureTitle": "Profile picture",
+  "pictureNote": "Learners see it next to your courses.",
+  "pictureChoose": "Choose a picture",
+  "pictureRemove": "Remove the picture",
+  "pictureSaved": "Picture saved.",
+  "pictureRemoved": "Picture removed.",
+  "pictureInvalid": "This picture can't be used. Choose another one.",
+  "pictureRemoveBody": "Learners will see the first letter of the nickname instead.",
+  "rankNew": "New creator",
+  "rankTeacher": "Teacher {level}",
+  "rankProfessor": "Professor {level}",
+  "rankScholar": "Scholar {level}",
+  "learnerCount": "{count, plural, =0{No learners yet} one{1 learner} other{{count} learners}}",
+  "rankTitle": "Your rank: {rank}",
+  "rankNext": "Next: {rank} at {learners}",
+  "rankNote": "Every learner with an account counts once, after starting one of your published courses.",
+  "@rankTeacher": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "@rankProfessor": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "@rankScholar": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "@learnerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@rankTitle": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "@rankNext": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "learners": {
+        "type": "String"
       }
     }
   }

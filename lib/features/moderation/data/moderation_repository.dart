@@ -49,6 +49,7 @@ abstract interface class ModerationRepository {
   Future<void> remove(String courseId, String reason);
   Future<void> dismissReport(String id);
   Future<String?> fetchCreatorEmail(String creatorId);
+  Future<void> removePicture(String userId);
 
   /// Applications to make courses, the oldest first.
   Future<List<PendingApplication>> fetchApplications({
@@ -212,6 +213,14 @@ class SupabaseModerationRepository implements ModerationRepository {
     () => _client.rpc<String?>(
       'get_creator_email',
       params: {'p_user_id': creatorId},
+    ),
+  );
+
+  @override
+  Future<void> removePicture(String userId) => guardSupabase(
+    () => _client.rpc<void>(
+      'remove_profile_picture',
+      params: {'p_user_id': userId},
     ),
   );
 
