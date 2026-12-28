@@ -99,10 +99,11 @@ Create the app in [Play Console](https://play.google.com/console): name **CoreTa
 | Data | Collected | Shared | Required | Purpose |
 |---|---|---|---|---|
 | Email address | Yes | No | Optional | Account management |
-| Name (with "Continue with Google", and the real name in an application to make courses) | Yes | No | Optional | Account management, app functionality |
+| Name (with "Continue with Google", the real name in an application to make courses, and the name on a certificate) | Yes | No | Optional | Account management, app functionality |
 | User IDs (random ID, nickname) | Yes | No | Required | App functionality, account management |
 | App interactions (watched parts, quiz results, blocks) | Yes | Yes, with YouTube: the videos you play | Required | App functionality |
-| Other user-generated content (courses, quizzes, reports, applications) | Yes | No | Optional | App functionality |
+| Photos (profile picture, certificate design) | Yes | No | Optional | App functionality |
+| Other user-generated content (courses, quizzes, typed answers, reports, applications) | Yes | No | Optional | App functionality |
 | Device or other IDs | Yes, by the YouTube player | Yes, with YouTube | Required | App functionality |
 
 - Search words are used only to answer the search and are not saved, which Google calls ephemeral processing.

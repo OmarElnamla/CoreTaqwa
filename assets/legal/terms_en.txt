@@ -11,11 +11,11 @@ CoreTaqwa plays videos with YouTube API Services. By using CoreTaqwa, you also a
 
 # Your account
 - Keep your password secret. You are responsible for what happens in your account.
-- Your nickname must not insult anyone or pretend to be someone else.
+- Your nickname and profile picture must not insult anyone or pretend to be someone else.
 - You can delete your account in the app at any time.
 
 # What is not allowed
-In courses, quizzes, nicknames and reports you must not:
+In courses, quizzes, certificates, answers, pictures, nicknames and reports you must not:
 - insult, threaten, bully or harass anyone
 - spread hate against people because of their religion, origin, colour, sex, disability or age
 - show sexual content, or anything that harms or exploits children
@@ -30,11 +30,19 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 
 # If you create courses
 - You first send an application, and an admin decides about it. Give your real name and true answers. We can refuse an application, and we tell you the reason in the app.
-- Your texts and quizzes stay yours. You allow us to store them and show them to the users of the app, for as long as they are in the app.
+- Your texts, quizzes and certificate designs stay yours. You allow us to store them and show them to the users of the app, for as long as they are in the app.
 - Videos stay on YouTube and belong to their owners. Use only videos that YouTube allows other apps to show.
 - An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
 - You can open a course for a limited number of days. After that, learners can no longer open it until you open it again.
+- You mark the answers that learners type. Be fair, and do not use the answers for anything else.
+- Use only pictures you have the right to use. A certificate must not look as if it came from a school, university or authority that did not agree to it.
 - We can reject or remove a course that breaks these terms, and we tell you the reason in the app.
+
+# Certificates and ranks
+- Some courses give a certificate to learners who pass every quiz. It does not depend on watching videos.
+- A certificate shows that someone passed the quizzes in this app. It is not a degree, a licence or an official document, and we do not check the name on it. Use your own name.
+- Creators choose whether their course gives a certificate. Your certificate is deleted if the creator deletes the course or their account, so save a copy.
+- A rank such as Teacher, Professor or Scholar only shows how many learners started a creator's courses. It says nothing about their education or knowledge.
 
 # Reports and blocking
 - You can report a course or its creator from the menu of the course page.

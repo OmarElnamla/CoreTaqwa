@@ -12,7 +12,7 @@ This policy explains what CoreTaqwa knows about you, why, and how you can delete
 For everyone, including guests:
 - a random user ID
 - the parts of each lesson you watched, and which lessons you completed
-- your quiz scores and when you took each quiz. The answers you choose are checked and not kept
+- your quiz scores and when you took each quiz. The answers you choose are checked and not kept. The answers you type are kept, because the creator of the course has to mark them
 - the reports you send and the creators you block
 - technical sign-in data: IP address, type of device and app, and the times you signed in
 
@@ -20,7 +20,9 @@ If you create an account, also:
 - your email address
 - your password, if you chose one, in a protected form that nobody can read
 - the nickname you choose
-- the courses, lessons and quizzes you make
+- your profile picture, if you add one. We make it smaller and remove hidden data such as where a photo was taken
+- the name you type for a certificate, the course and the date
+- the courses, lessons, quizzes and certificate designs you make
 
 If you apply to make courses, also:
 - your real name, what you want to teach, why, and the link to your channel or website if you add one
@@ -32,17 +34,20 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 
 # Why we use it
 - to save your progress and show it on every phone where you log in
-- to check quizzes and show results
+- to check quizzes, show results and make certificates
+- to show how many learners a creator has, as a number and a rank
 - to send codes when you create an account or reset your password
 - to decide who can make courses
 - to review courses and handle reports
 - to protect the app against misuse
 
 # Who can see it
-- Other users see only your nickname and your published courses.
+- Other users see only your nickname and, if you make courses, your published courses, your profile picture, your rank and your number of learners.
+- The creator of a course can read the answers you type in its quizzes, without your name or nickname. So do not write private information in them.
+- Only you can see the name on your certificates in the app. If you share a certificate, everyone who gets it can read the name.
 - Only you can see your progress, your quiz results and your blocked creators in the app.
 - Only you and the admins can read your application to make courses. Learners never see your real name.
-- Admins see the courses you submit and the reports. A report does not show them who sent it. When they review your course, they can also see your email.
+- Admins see the courses you submit and the reports. A report does not show them who sent it. When they review your course, they can also see your email and your profile picture.
 - Supabase stores the data for us, and an email service delivers our codes. They may use servers in other countries, and may use the data only to provide their service to us.
 - We share data with others only if the law requires it.
 

@@ -14,10 +14,10 @@ Write to us from the email address of your account, with the subject "Delete my 
 We cannot recognise a guest by email. Guests that were not used for 180 days are deleted automatically.
 
 # What is deleted
-- your email, password, nickname and the data from Google
+- your email, password, nickname, profile picture and the data from Google
 - your application to make courses, with your real name
-- your progress, quiz results and blocked creators
-- the courses you made, including the progress of the people learning them
+- your progress, quiz results, typed answers, certificates and blocked creators
+- the courses you made, including the progress and the certificates of the people learning them
 
 # What is kept
 - Reports you sent stay, without a link to you.
