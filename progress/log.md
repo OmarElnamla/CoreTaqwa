@@ -3,6 +3,7 @@
 Newest first.
 
 ## 2026-12-28
+- Courses can open and close at a chosen day and time, at the owner's request (FR-41, FR-51). Decided with the owner: the opening time is optional, the number of days stays as a second choice, and learners see a course before it opens but not its lessons. The server decides, not the clock of the phone.
 - Phase 7 built at the owner's request: time filter, typed answers, profile pictures, creator ranks and certificates. Six courses of the owner added to the local database.
 - Decided with the owner: the creator marks typed answers, creators use a design of the app or their own picture for certificates, and each rank has three levels. Certificates were out of scope before.
 - Certificates depend on passed quizzes only, because YouTube forbids rewards for watching videos.
