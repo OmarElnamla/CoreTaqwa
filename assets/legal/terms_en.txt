@@ -33,7 +33,7 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - Your texts, quizzes and certificate designs stay yours. You allow us to store them and show them to the users of the app, for as long as they are in the app.
 - Videos stay on YouTube and belong to their owners. Use only videos that YouTube allows other apps to show.
 - An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
-- You can open a course for a limited number of days. After that, learners can no longer open it until you open it again.
+- You can choose when a course opens and closes. Before it opens, learners see the course but not its lessons. After it closes, learners can no longer open it until you open it again.
 - You mark the answers that learners type. Be fair, and do not use the answers for anything else.
 - Use only pictures you have the right to use. A certificate must not look as if it came from a school, university or authority that did not agree to it.
 - We can reject or remove a course that breaks these terms, and we tell you the reason in the app.
