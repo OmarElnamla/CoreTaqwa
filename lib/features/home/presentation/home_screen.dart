@@ -126,6 +126,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     controller: _query,
     onChanged: _onTyped,
     onSubmitted: (_) => _search(),
+    // Or the keyboard opens again on the way back from a course.
+    onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
     textInputAction: TextInputAction.search,
     inputFormatters: [LengthLimitingTextInputFormatter(_maxQuery)],
     decoration: InputDecoration(

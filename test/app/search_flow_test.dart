@@ -54,6 +54,22 @@ void main() {
     expect(find.byTooltip(app.l10n.searchClear), findsNothing);
   });
 
+  testInBothLanguages('the keyboard stays closed after a course', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    await tester.tap(find.byType(TextField));
+    await search(app, 'Flutter');
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.text(english));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testInBothLanguages('the language filter works alone and with a search', (
     tester,
     language,
