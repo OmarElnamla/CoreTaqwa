@@ -150,6 +150,12 @@ void main() {
       await app.tap(app.l10n.authLogIn);
       await tester.ensureVisible(find.text(app.l10n.onboardingConsent));
       await tester.pumpAndSettle();
+      // Away from a button that is half scrolled out, which looks too small.
+      await tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 60),
+      );
+      await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       semantics.dispose();

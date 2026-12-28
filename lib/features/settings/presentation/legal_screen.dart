@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../app/routes.dart';
 import '../../../core/links/links.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -27,41 +28,45 @@ class LegalScreen extends ConsumerWidget {
     return FormPage(
       title: l10n.legalTitle,
       children: [
-        ListTile(
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: Text(l10n.legalPrivacy),
-          onTap: () => context.go('$path/${Routes.privacy}'),
+        ListGroup(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(l10n.legalPrivacy),
+              onTap: () => context.go('$path/${Routes.privacy}'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.gavel_outlined),
+              title: Text(l10n.legalTerms),
+              onTap: () => context.go('$path/${Routes.terms}'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.open_in_new),
+              title: Text(l10n.legalYouTubeTerms),
+              onTap: () => openLink(context, ref, Links.youtubeTerms),
+            ),
+            ListTile(
+              leading: const Icon(Icons.open_in_new),
+              title: Text(l10n.legalGooglePrivacy),
+              onTap: () => openLink(context, ref, Links.googlePrivacy),
+            ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: Text(l10n.legalLicenses),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l10n.appName,
+                applicationVersion: version,
+              ),
+            ),
+            if (version != null)
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.legalVersion),
+                subtitle: Text(version),
+              ),
+          ],
         ),
-        ListTile(
-          leading: const Icon(Icons.gavel_outlined),
-          title: Text(l10n.legalTerms),
-          onTap: () => context.go('$path/${Routes.terms}'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.open_in_new),
-          title: Text(l10n.legalYouTubeTerms),
-          onTap: () => openLink(context, ref, Links.youtubeTerms),
-        ),
-        ListTile(
-          leading: const Icon(Icons.open_in_new),
-          title: Text(l10n.legalGooglePrivacy),
-          onTap: () => openLink(context, ref, Links.googlePrivacy),
-        ),
-        ListTile(
-          leading: const Icon(Icons.description_outlined),
-          title: Text(l10n.legalLicenses),
-          onTap: () => showLicensePage(
-            context: context,
-            applicationName: l10n.appName,
-            applicationVersion: version,
-          ),
-        ),
-        if (version != null)
-          ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text(l10n.legalVersion),
-            subtitle: Text(version),
-          ),
         const YouTubeLogo(),
       ],
     );

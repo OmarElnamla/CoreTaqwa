@@ -6,10 +6,17 @@ import '../theme/tokens.dart';
 /// A video's picture from YouTube, with the source named below it as
 /// YouTube's branding rules require.
 class VideoThumbnail extends StatelessWidget {
-  const VideoThumbnail({required this.videoId, super.key});
+  const VideoThumbnail({
+    required this.videoId,
+    this.isEdgeToEdge = false,
+    super.key,
+  });
 
   /// Null shows a neutral picture.
   final String? videoId;
+
+  /// Fills the top of a card, which rounds the corners itself.
+  final bool isEdgeToEdge;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,7 @@ class VideoThumbnail extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: Radii.md,
+          borderRadius: isEdgeToEdge ? BorderRadius.zero : Radii.md,
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: videoId == null
@@ -40,9 +47,14 @@ class VideoThumbnail extends StatelessWidget {
         ),
         if (videoId != null) ...[
           const SizedBox(height: Spacing.xs),
-          Text(
-            AppLocalizations.of(context).videoSource,
-            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isEdgeToEdge ? Spacing.md : 0,
+            ),
+            child: Text(
+              AppLocalizations.of(context).videoSource,
+              style: theme.textTheme.labelSmall?.copyWith(color: color),
+            ),
           ),
         ],
       ],

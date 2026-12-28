@@ -4,8 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_title.dart';
+import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/progress_summary.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/video_thumbnail.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
@@ -19,8 +23,8 @@ class LearningScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navLearning)),
       body: RefreshableList(
+        header: BrandTitle(l10n.navLearning),
         value: ref.watch(startedCoursesProvider),
         onRefresh: () => ref.refresh(startedCoursesProvider.future),
         isEmpty: (courses) => courses.isEmpty,
@@ -28,7 +32,7 @@ class LearningScreen extends ConsumerWidget {
           icon: Icons.menu_book_outlined,
           message: l10n.learningEmpty,
           actions: [
-            OutlinedButton(
+            FilledButton(
               onPressed: () => context.go(Routes.home),
               child: Text(l10n.learningBrowse),
             ),
@@ -47,70 +51,73 @@ class _StartedCourseCard extends StatelessWidget {
 
   final StartedCourse course;
 
-  static const _thumbnailWidth = 120.0;
+  static const _thumbnailWidth = 112.0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final title = course.title;
+    final canOpen = title != null && !course.isClosed;
     final isComplete = course.completedCount == course.lessonCount;
     return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
       child: InkWell(
-        onTap: title == null
-            ? null
-            : () => context.go(Routes.course(Routes.learning, course.id)),
+        onTap: canOpen
+            ? () => context.go(Routes.course(Routes.learning, course.id))
+            : null,
         child: Padding(
           padding: const EdgeInsets.all(Spacing.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.md,
             children: [
-              SizedBox(
-                width: _thumbnailWidth,
-                child: VideoThumbnail(videoId: course.coverVideoId),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Spacing.md,
+                children: [
+                  SizedBox(
+                    width: _thumbnailWidth,
+                    child: VideoThumbnail(videoId: course.coverVideoId),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: Spacing.sm,
+                      children: [
+                        if (title == null)
+                          Text(l10n.learningUnavailable)
+                        else
+                          CourseText(
+                            title,
+                            isArabic: course.isArabic,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 3,
+                          ),
+                        if (course.isClosed)
+                          Tag(
+                            icon: Icons.lock_clock_outlined,
+                            tone: TagTone.time,
+                            label: l10n.courseClosed,
+                          )
+                        else if (course.closesAt case final closesAt?)
+                          ClosingTag(closesAt: closesAt),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: Spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (title == null)
-                      Text(l10n.learningUnavailable)
-                    else
-                      CourseText(
-                        title,
-                        isArabic: course.isArabic,
-                        style: theme.textTheme.titleMedium,
-                        maxLines: 2,
-                      ),
-                    const SizedBox(height: Spacing.sm),
-                    LinearProgressIndicator(
-                      value: course.lessonCount == 0
-                          ? 0
-                          : course.completedCount / course.lessonCount,
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    Text(
-                      l10n.learningProgress(
-                        course.completedCount,
-                        course.lessonCount,
-                      ),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    if (title != null) ...[
-                      const SizedBox(height: Spacing.sm),
-                      Text(
-                        isComplete ? l10n.courseCompleted : l10n.commonContinue,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    ],
-                  ],
+              if (course.isClosed) Text(l10n.learningClosed),
+              ProgressSummary(
+                done: course.completedCount,
+                total: course.lessonCount,
+              ),
+              if (canOpen)
+                Text(
+                  isComplete ? l10n.courseCompleted : l10n.commonContinue,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

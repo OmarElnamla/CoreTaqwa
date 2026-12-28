@@ -26,6 +26,7 @@ class OwnCourse {
     required this.isArabic,
     required this.status,
     required this.rejectionReason,
+    this.closesAt,
   });
 
   final String id;
@@ -33,7 +34,17 @@ class OwnCourse {
   final bool isArabic;
   final CourseStatus status;
   final String? rejectionReason;
+  final DateTime? closesAt;
+
+  bool get isClosed => _isClosed(status, closesAt);
 }
+
+/// The time of a limited course is over. It is still published, so it stays
+/// locked, but learners cannot open it.
+bool _isClosed(CourseStatus status, DateTime? closesAt) =>
+    status == CourseStatus.published &&
+    closesAt != null &&
+    !closesAt.isAfter(DateTime.now());
 
 /// What the creator types about a course.
 class CourseDetails {
@@ -41,15 +52,23 @@ class CourseDetails {
     this.title = '',
     this.description = '',
     this.isArabic = true,
+    this.trailerVideoId,
+    this.openDays,
   });
 
   static const minTitle = 3;
   static const maxTitle = 100;
   static const maxDescription = 2000;
+  static const maxOpenDays = 365;
+  static const defaultOpenDays = 7;
 
   final String title;
   final String description;
   final bool isArabic;
+  final String? trailerVideoId;
+
+  /// How long the course is open after its approval. Null means always.
+  final int? openDays;
 }
 
 /// A course as its creator or an admin sees it, with the correct answers.
@@ -63,6 +82,7 @@ class ManagedCourse {
     required this.rejectionReason,
     required this.submittedAt,
     required this.sections,
+    this.closesAt,
   });
 
   final String id;
@@ -76,6 +96,9 @@ class ManagedCourse {
   /// is never rounded or converted.
   final String? submittedAt;
   final List<ManagedSection> sections;
+  final DateTime? closesAt;
+
+  bool get isClosed => _isClosed(status, closesAt);
 
   bool get isArabic => details.isArabic;
 
@@ -99,6 +122,7 @@ class ManagedSection {
   final List<ManagedLesson> lessons;
 }
 
+/// A video, a video with a quiz, or a quiz alone.
 class ManagedLesson {
   const ManagedLesson({
     required this.id,
@@ -111,6 +135,8 @@ class ManagedLesson {
 
   /// Empty when the lesson has no quiz.
   final List<QuestionDraft> quiz;
+
+  bool get isQuiz => details.videoId == null;
 }
 
 /// What the creator types about a lesson.
@@ -125,7 +151,9 @@ class LessonDetails {
   static const defaultPassPercent = 70;
 
   final String title;
-  final String videoId;
+
+  /// Null for a separate quiz.
+  final String? videoId;
   final int passPercent;
 }
 
@@ -170,6 +198,7 @@ enum QuestionProblem { noPrompt, emptyChoice, noCorrectAnswer }
 enum CourseProblem {
   noSections('no_sections'),
   emptySection('empty_section'),
+  emptyQuiz('empty_quiz'),
   missingAnswer('missing_answer');
 
   const CourseProblem(this.code);

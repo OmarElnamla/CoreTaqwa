@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,32 +6,42 @@ import '../../../app/routes.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/text_limit.dart';
-import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../auth/domain/auth_validation.dart';
-import '../../lessons/presentation/lesson_player.dart';
 import '../domain/managed_course.dart';
 import '../domain/youtube_link.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
+import 'number_field.dart';
+import 'video_link_field.dart';
 
-/// Title, video and pass mark of a new or existing lesson.
+/// Title, video and pass mark of a new or existing lesson. A separate quiz has
+/// no video.
 class LessonEditorScreen extends StatelessWidget {
   const LessonEditorScreen.create({
     required this.courseId,
     required String this.sectionId,
     super.key,
-  }) : lessonId = null;
+  }) : lessonId = null,
+       isNewQuiz = false;
+
+  const LessonEditorScreen.createQuiz({
+    required this.courseId,
+    required String this.sectionId,
+    super.key,
+  }) : lessonId = null,
+       isNewQuiz = true;
 
   const LessonEditorScreen.edit({
     required this.courseId,
     required String this.lessonId,
     super.key,
-  }) : sectionId = null;
+  }) : sectionId = null,
+       isNewQuiz = false;
 
   final String courseId;
   final String? sectionId;
   final String? lessonId;
+  final bool isNewQuiz;
 
   @override
   Widget build(BuildContext context) {
@@ -44,21 +52,37 @@ class LessonEditorScreen extends StatelessWidget {
       builder: (course) {
         final id = lessonId;
         if (id == null) {
-          return _LessonForm(course: course, sectionId: sectionId);
+          return _LessonForm(
+            course: course,
+            sectionId: sectionId,
+            isQuiz: isNewQuiz,
+          );
         }
         final lesson = course.lesson(id);
         return lesson == null
             ? null
-            : _LessonForm(course: course, lesson: lesson);
+            : _LessonForm(
+                course: course,
+                lesson: lesson,
+                isQuiz: lesson.isQuiz,
+              );
       },
     );
   }
 }
 
 class _LessonForm extends ConsumerStatefulWidget {
-  const _LessonForm({required this.course, this.sectionId, this.lesson});
+  const _LessonForm({
+    required this.course,
+    required this.isQuiz,
+    this.sectionId,
+    this.lesson,
+  });
 
   final ManagedCourse course;
+
+  /// A separate quiz, without a video.
+  final bool isQuiz;
 
   /// Set for a new lesson.
   final String? sectionId;
@@ -74,8 +98,8 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
   final _form = GlobalKey<FormState>();
   // What was typed is compared with the first values, not with a later reload.
   late final _initial = widget.lesson?.details;
-  late final _initialLink = switch (_initial) {
-    final details? => linkFromVideoId(details.videoId),
+  late final _initialLink = switch (_initial?.videoId) {
+    final id? => linkFromVideoId(id),
     null => '',
   };
   late final _initialPassPercent =
@@ -84,14 +108,6 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
   late final _title = TextEditingController(text: _initial?.title);
   late final _link = TextEditingController(text: _initialLink);
   late final _passPercent = TextEditingController(text: _initialPassPercent);
-  PlayerProblem? _problem;
-  String? _previewId;
-
-  @override
-  void initState() {
-    super.initState();
-    _previewId = _initial?.videoId;
-  }
 
   @override
   void dispose() {
@@ -106,42 +122,38 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       _link.text != _initialLink ||
       _passPercent.text != _initialPassPercent;
 
-  void _onChanged() => setState(() {
-    final id = videoIdFromLink(_link.text);
-    if (id != _previewId) {
-      _previewId = id;
-      _problem = null;
-    }
-  });
-
-  void _onProblem(PlayerProblem problem) {
-    if (mounted && problem != _problem) setState(() => _problem = problem);
-  }
-
-  int? get _passValue =>
-      int.tryParse(AuthValidation.normalizeCode(_passPercent.text));
-
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    // The message is already shown below the preview.
-    if (_problem == PlayerProblem.unavailable) return;
     final details = LessonDetails(
       title: _title.text,
-      videoId: videoIdFromLink(_link.text)!,
-      passPercent: _passValue!,
+      videoId: widget.isQuiz ? null : videoIdFromLink(_link.text)!,
+      passPercent: numberFrom(_passPercent.text)!,
     );
     final courseId = widget.course.id;
+    String? newId;
     final saved = await submit(
       () => ref
           .read(managedCourseProvider(courseId).notifier)
           .run(
-            (repository) => switch (widget.lesson) {
-              final lesson? => repository.updateLesson(lesson.id, details),
-              null => repository.addLesson(widget.sectionId!, details),
+            (repository) async => switch (widget.lesson) {
+              final lesson? => await repository.updateLesson(
+                lesson.id,
+                details,
+              ),
+              null => newId = await repository.addLesson(
+                widget.sectionId!,
+                details,
+              ),
             },
           ),
     );
-    if (saved && mounted) context.go(Routes.editCourse(courseId));
+    if (!saved || !mounted) return;
+    // A new quiz is nothing without its questions, so they come next.
+    context.go(
+      widget.isQuiz && newId != null
+          ? Routes.editQuiz(courseId, newId!)
+          : Routes.editCourse(courseId),
+    );
   }
 
   @override
@@ -154,12 +166,16 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       isDirty: _isDirty,
       child: Form(
         key: _form,
-        onChanged: _onChanged,
+        onChanged: () => setState(() {}),
         child: FormPage(
-          title: widget.lesson == null
+          title: widget.isQuiz
+              ? l10n.creatorSeparateQuiz
+              : widget.lesson == null
               ? l10n.creatorAddLesson
               : l10n.lessonTitle,
           children: [
+            if (widget.isQuiz && widget.lesson == null)
+              Text(l10n.creatorSeparateQuizIntro),
             TextFormField(
               controller: _title,
               textDirection: direction,
@@ -170,65 +186,18 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
               textInputAction: TextInputAction.next,
               validator: (value) => requiredText(value, l10n),
             ),
-            TextFormField(
-              controller: _link,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(
-                labelText: l10n.creatorLink,
-                helperText: l10n.creatorLinkHelp,
+            if (!widget.isQuiz)
+              VideoLinkField(
+                controller: _link,
+                label: l10n.creatorLink,
+                helper: l10n.creatorLinkHelp,
               ),
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              // Explains a bad link as soon as it was pasted.
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: (value) => videoIdFromLink(value ?? '') == null
-                  ? l10n.creatorLinkInvalid
-                  : null,
-            ),
-            if (_previewId case final videoId?) ...[
-              LayoutBuilder(
-                builder: (context, constraints) => SizedBox(
-                  // YouTube requires at least 200.
-                  height: max(200, constraints.maxWidth * 9 / 16),
-                  child: ref.watch(lessonPlayerBuilderProvider)(
-                    key: ValueKey(videoId),
-                    videoId: videoId,
-                    onReading: (reading) {
-                      if (reading.isPlaying && _problem != null) {
-                        setState(() => _problem = null);
-                      }
-                    },
-                    onProblem: _onProblem,
-                  ),
-                ),
-              ),
-              YouTubeLogo(videoId: videoId),
-            ],
-            if (_problem case final problem?)
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  switch (problem) {
-                    PlayerProblem.unavailable => l10n.lessonVideoUnavailable,
-                    PlayerProblem.notLoaded => l10n.lessonVideoNotLoaded,
-                  },
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-            TextFormField(
+            NumberField(
               controller: _passPercent,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(
-                labelText: l10n.creatorPassMark,
-                helperText: l10n.creatorPassMarkHelp,
-              ),
-              keyboardType: TextInputType.number,
-              validator: (_) {
-                final value = _passValue;
-                return value == null || value < 1 || value > 100
-                    ? l10n.creatorPassMarkInvalid
-                    : null;
-              },
+              label: l10n.creatorPassMark,
+              helper: widget.isQuiz ? null : l10n.creatorPassMarkHelp,
+              max: 100,
+              invalid: l10n.creatorPassMarkInvalid,
             ),
             if (widget.lesson case final lesson?)
               OutlinedButton.icon(
@@ -240,7 +209,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
                 icon: const Icon(Icons.quiz_outlined),
                 label: Text(l10n.creatorEditQuiz),
               )
-            else
+            else if (!widget.isQuiz)
               Text(l10n.creatorQuizLater),
             if (failure case final failure?) FailureText(failure),
             BusyButton(label: l10n.commonSave, busy: busy, onPressed: _save),

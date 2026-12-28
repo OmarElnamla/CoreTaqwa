@@ -152,7 +152,11 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
         title: l10n.quizTitle,
         children: [
           Text(
-            _questions.isEmpty ? l10n.creatorQuizEmpty : l10n.creatorQuizIntro,
+            _questions.isNotEmpty
+                ? l10n.creatorQuizIntro
+                : widget.lesson.isQuiz
+                ? l10n.creatorSeparateQuizEmpty
+                : l10n.creatorQuizEmpty,
           ),
           for (final (index, question) in _questions.indexed)
             _QuestionEditor(
@@ -231,7 +235,6 @@ class _QuestionEditor extends StatelessWidget {
     final choices = question.choices;
     final problem = showProblem ? question.draft.problem : null;
     return Card(
-      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(Spacing.md),
         child: Column(

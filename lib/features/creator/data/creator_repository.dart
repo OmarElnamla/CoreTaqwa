@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
+import '../domain/creator_application.dart';
 import '../domain/managed_course.dart';
 
 final creatorRepositoryProvider = Provider<CreatorRepository>(
@@ -13,6 +14,12 @@ final creatorRepositoryProvider = Provider<CreatorRepository>(
 /// Every method throws an [AppFailure] when it fails. Changing a course that is
 /// locked or belongs to someone else throws a [PermissionFailure].
 abstract interface class CreatorRepository {
+  /// The user's own application to make courses. Null when there is none.
+  Future<CreatorApplication?> fetchApplication(String userId);
+
+  /// Sends an application, or a new one after a refusal.
+  Future<void> apply(ApplicationAnswers answers);
+
   /// The user's own courses, last changed first.
   Future<List<OwnCourse>> fetchOwn(
     String userId, {
@@ -34,7 +41,8 @@ abstract interface class CreatorRepository {
   Future<void> deleteSection(String id);
   Future<void> reorderSections(String courseId, List<String> ids);
 
-  Future<void> addLesson(String sectionId, LessonDetails details);
+  /// Returns the ID of the new lesson or separate quiz.
+  Future<String> addLesson(String sectionId, LessonDetails details);
   Future<void> updateLesson(String id, LessonDetails details);
   Future<void> deleteLesson(String id);
   Future<void> reorderLessons(String sectionId, List<String> ids);
@@ -47,10 +55,32 @@ abstract interface class CreatorRepository {
 
   /// Withdraws a submission, or takes a published course back for editing.
   Future<void> returnToDraft(String courseId);
+
+  /// Opens a closed course for some days, or for good when [days] is null.
+  Future<void> openAgain(String courseId, {required int? days});
 }
 
 class SupabaseCreatorRepository implements CreatorRepository {
   SupabaseClient get _client => Supabase.instance.client;
+
+  @override
+  Future<CreatorApplication?> fetchApplication(String userId) =>
+      guardSupabase(() async {
+        final row = await _client
+            .from('creator_applications')
+            .select()
+            .eq('user_id', userId)
+            .maybeSingle();
+        return row == null ? null : CreatorApplication.fromRow(row);
+      });
+
+  @override
+  Future<void> apply(ApplicationAnswers answers) => _call('apply_as_creator', {
+    'p_full_name': answers.fullName.trim(),
+    'p_subject': answers.subject.trim(),
+    'p_motivation': answers.motivation.trim(),
+    'p_link': answers.link,
+  });
 
   @override
   Future<List<OwnCourse>> fetchOwn(
@@ -60,7 +90,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
   }) => guardSupabase(() async {
     final rows = await _client
         .from('courses')
-        .select('id, title, language, status, rejection_reason')
+        .select('id, title, language, status, rejection_reason, closes_at')
         .eq('creator_id', userId)
         .order('updated_at', ascending: false)
         .order('id', ascending: true)
@@ -73,6 +103,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
           isArabic: row['language'] == 'ar',
           status: CourseStatus.fromCode(row['status'] as String),
           rejectionReason: row['rejection_reason'] as String?,
+          closesAt: _time(row['closes_at']),
         ),
     ];
   });
@@ -83,7 +114,8 @@ class SupabaseCreatorRepository implements CreatorRepository {
         .from('courses')
         .select(
           'id, creator_id, title, description, language, status, '
-          'rejection_reason, submitted_at, creator:profiles(nickname), '
+          'rejection_reason, submitted_at, trailer_video_id, open_days, '
+          'closes_at, creator:profiles(nickname), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
           'questions(type, prompt, position, '
@@ -131,13 +163,15 @@ class SupabaseCreatorRepository implements CreatorRepository {
       _call('reorder_sections', {'p_course_id': courseId, 'p_ids': ids});
 
   @override
-  Future<void> addLesson(String sectionId, LessonDetails details) =>
-      guardSupabase(
-        () => _client.from('lessons').insert({
-          'section_id': sectionId,
-          ..._lessonValues(details),
-        }),
-      );
+  Future<String> addLesson(String sectionId, LessonDetails details) =>
+      guardSupabase(() async {
+        final row = await _client
+            .from('lessons')
+            .insert({'section_id': sectionId, ..._lessonValues(details)})
+            .select('id')
+            .single();
+        return row['id'] as String;
+      });
 
   @override
   Future<void> updateLesson(String id, LessonDetails details) =>
@@ -184,10 +218,16 @@ class SupabaseCreatorRepository implements CreatorRepository {
   Future<void> returnToDraft(String courseId) =>
       _call('return_course_to_draft', {'p_course_id': courseId});
 
+  @override
+  Future<void> openAgain(String courseId, {required int? days}) =>
+      _call('reopen_course', {'p_course_id': courseId, 'p_days': days});
+
   Map<String, dynamic> _courseValues(CourseDetails details) => {
     'title': details.title.trim(),
     'description': details.description.trim(),
     'language': details.isArabic ? 'ar' : 'en',
+    'trailer_video_id': details.trailerVideoId,
+    'open_days': details.openDays,
   };
 
   Map<String, dynamic> _lessonValues(LessonDetails details) => {
@@ -226,10 +266,13 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
     title: row['title'] as String,
     description: row['description'] as String,
     isArabic: row['language'] == 'ar',
+    trailerVideoId: row['trailer_video_id'] as String?,
+    openDays: row['open_days'] as int?,
   ),
   status: CourseStatus.fromCode(row['status'] as String),
   rejectionReason: row['rejection_reason'] as String?,
   submittedAt: row['submitted_at'] as String?,
+  closesAt: _time(row['closes_at']),
   sections: [
     for (final section in _ordered(row['sections']))
       ManagedSection(
@@ -241,7 +284,7 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
               id: lesson['id'] as String,
               details: LessonDetails(
                 title: lesson['title'] as String,
-                videoId: lesson['youtube_video_id'] as String,
+                videoId: lesson['youtube_video_id'] as String?,
                 passPercent: lesson['pass_percent'] as int,
               ),
               quiz: [
@@ -253,6 +296,9 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
       ),
   ],
 );
+
+DateTime? _time(Object? value) =>
+    value == null ? null : DateTime.parse(value as String);
 
 QuestionDraft _question(Map<String, dynamic> row) {
   final choices = _ordered(row['answer_choices']);

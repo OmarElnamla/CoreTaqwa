@@ -8,10 +8,14 @@ import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
+import '../domain/youtube_link.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
+import 'number_field.dart';
+import 'open_days_field.dart';
+import 'video_link_field.dart';
 
-/// Title, description and language of a new or existing course.
+/// Title, description, language, trailer and open days of a new or existing course.
 class CourseFormScreen extends StatelessWidget {
   const CourseFormScreen({this.courseId, super.key});
 
@@ -46,6 +50,15 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
   late final _description = TextEditingController(
     text: widget.initial?.description,
   );
+  late final _initialTrailer = switch (widget.initial?.trailerVideoId) {
+    final id? => linkFromVideoId(id),
+    null => '',
+  };
+  late final _trailer = TextEditingController(text: _initialTrailer);
+  late final _initialDays =
+      '${widget.initial?.openDays ?? CourseDetails.defaultOpenDays}';
+  late final _days = TextEditingController(text: _initialDays);
+  late bool _isLimited = widget.initial?.openDays != null;
   late bool _isArabic;
   late bool _initialIsArabic;
 
@@ -67,12 +80,17 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
   void dispose() {
     _title.dispose();
     _description.dispose();
+    _trailer.dispose();
+    _days.dispose();
     super.dispose();
   }
 
   bool get _isDirty =>
       _title.text != (widget.initial?.title ?? '') ||
       _description.text != (widget.initial?.description ?? '') ||
+      _trailer.text != _initialTrailer ||
+      _isLimited != (widget.initial?.openDays != null) ||
+      (_isLimited && _days.text != _initialDays) ||
       _isArabic != _initialIsArabic;
 
   Future<void> _save() async {
@@ -81,6 +99,8 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
       title: _title.text,
       description: _description.text,
       isArabic: _isArabic,
+      trailerVideoId: videoIdFromLink(_trailer.text),
+      openDays: _isLimited ? numberFrom(_days.text) : null,
     );
     var id = widget.courseId;
     final saved = await submit(() async {
@@ -147,6 +167,18 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
                 labelText: l10n.creatorDescription,
                 alignLabelWithHint: true,
               ),
+            ),
+            VideoLinkField(
+              controller: _trailer,
+              label: l10n.creatorTrailer,
+              helper: l10n.creatorTrailerHelp,
+              isRequired: false,
+            ),
+            OpenDaysField(
+              controller: _days,
+              isLimited: _isLimited,
+              explanation: l10n.creatorLimitedBody,
+              onChanged: (value) => setState(() => _isLimited = value),
             ),
             if (widget.courseId == null) ...[
               Text(l10n.creatorTermsIntro),

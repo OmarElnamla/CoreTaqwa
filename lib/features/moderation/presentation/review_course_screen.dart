@@ -6,16 +6,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/video/lesson_player.dart';
+import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../creator/domain/managed_course.dart';
 import '../../creator/presentation/creator_providers.dart';
-import '../../lessons/presentation/lesson_player.dart';
 import '../data/moderation_repository.dart';
 import '../domain/moderation.dart';
 import 'moderation_providers.dart';
@@ -70,6 +72,12 @@ class _Review extends ConsumerStatefulWidget {
 class _ReviewState extends ConsumerState<_Review> with SubmitState {
   /// One lesson is open at a time, so only one video player exists.
   String? _openLessonId;
+
+  /// Stands for the trailer in [_openLessonId].
+  static const _trailer = 'trailer';
+
+  void _toggle(String id) =>
+      setState(() => _openLessonId = id == _openLessonId ? null : id);
 
   /// Kept when sending fails, so that it need not be typed again.
   var _reason = '';
@@ -167,8 +175,25 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
           ),
           _ => LinearProgressIndicator(semanticsLabel: l10n.commonLoading),
         },
+        if (_course.details.openDays case final days?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Tag(
+              icon: Icons.schedule,
+              tone: TagTone.time,
+              label: l10n.creatorOpenDays(days),
+            ),
+          ),
         if (_course.details.description.isNotEmpty)
           CourseText(_course.details.description, isArabic: isArabic),
+        if (_course.details.trailerVideoId case final trailer?)
+          _ItemReview(
+            title: Text(l10n.courseTrailer),
+            videoId: trailer,
+            isArabic: isArabic,
+            isOpen: _openLessonId == _trailer,
+            onTap: () => _toggle(_trailer),
+          ),
         for (final section in _course.sections) ...[
           CourseText(
             section.title,
@@ -176,15 +201,17 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
             style: theme.textTheme.titleMedium,
           ),
           for (final lesson in section.lessons)
-            _LessonReview(
-              lesson: lesson,
+            _ItemReview(
+              title: CourseText(lesson.details.title, isArabic: isArabic),
+              subtitle: lesson.isQuiz
+                  ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
+                  : l10n.creatorQuestionCount(lesson.quiz.length),
+              videoId: lesson.details.videoId,
+              quiz: lesson.quiz,
+              passPercent: lesson.details.passPercent,
               isArabic: isArabic,
               isOpen: lesson.id == _openLessonId,
-              onTap: () => setState(
-                () => _openLessonId = lesson.id == _openLessonId
-                    ? null
-                    : lesson.id,
-              ),
+              onTap: () => _toggle(lesson.id),
             ),
         ],
         if (failure case final failure?) FailureText(failure),
@@ -215,55 +242,70 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
   }
 }
 
-class _LessonReview extends ConsumerWidget {
-  const _LessonReview({
-    required this.lesson,
+/// The trailer, a lesson or a separate quiz. Tapping it shows the content.
+class _ItemReview extends StatelessWidget {
+  const _ItemReview({
+    required this.title,
+    required this.videoId,
     required this.isArabic,
     required this.isOpen,
     required this.onTap,
+    this.subtitle,
+    this.quiz = const [],
+    this.passPercent = 0,
   });
 
-  final ManagedLesson lesson;
+  final Widget title;
+  final String? subtitle;
+
+  /// Null for a separate quiz.
+  final String? videoId;
+  final List<QuestionDraft> quiz;
+  final int passPercent;
   final bool isArabic;
   final bool isOpen;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
             expanded: isOpen,
             child: ListTile(
-              title: CourseText(lesson.details.title, isArabic: isArabic),
-              subtitle: Text(l10n.creatorQuestionCount(lesson.quiz.length)),
+              leading: Icon(
+                videoId == null
+                    ? Icons.quiz_outlined
+                    : Icons.play_circle_outline,
+              ),
+              title: title,
+              subtitle: subtitle == null ? null : Text(subtitle!),
               trailing: Icon(isOpen ? Icons.expand_less : Icons.expand_more),
               onTap: onTap,
             ),
           ),
           if (isOpen) ...[
-            LayoutBuilder(
-              builder: (context, constraints) => SizedBox(
-                // YouTube requires at least 200.
-                height: max(200, constraints.maxWidth * 9 / 16),
-                child: _ReviewPlayer(videoId: lesson.details.videoId),
+            if (videoId case final videoId?) ...[
+              LayoutBuilder(
+                builder: (context, constraints) => SizedBox(
+                  height: max(minPlayerHeight, constraints.maxWidth * 9 / 16),
+                  child: _ReviewPlayer(videoId: videoId),
+                ),
               ),
-            ),
-            YouTubeLogo(videoId: lesson.details.videoId),
-            if (lesson.quiz.isNotEmpty)
+              YouTubeLogo(videoId: videoId),
+            ],
+            if (quiz.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.all(Spacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Spacing.md,
                   children: [
-                    Text(l10n.quizPassMark(lesson.details.passPercent)),
-                    for (final question in lesson.quiz)
+                    Text(l10n.quizPassMark(passPercent)),
+                    for (final question in quiz)
                       _QuestionReview(question: question, isArabic: isArabic),
                   ],
                 ),

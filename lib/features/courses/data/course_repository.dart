@@ -11,8 +11,9 @@ final courseRepositoryProvider = Provider<CourseRepository>(
 
 /// Every method throws an `AppFailure` when it fails.
 abstract interface class CourseRepository {
-  /// Published courses, newest first.
-  Future<List<CourseSummary>> fetchPublished({
+  /// Open courses: the newest first, or the best match for a search.
+  Future<List<CourseSummary>> fetchPublished(
+    CourseFilter filter, {
     required int offset,
     required int limit,
   });
@@ -28,16 +29,36 @@ class SupabaseCourseRepository implements CourseRepository {
   SupabaseClient get _client => Supabase.instance.client;
 
   @override
-  Future<List<CourseSummary>> fetchPublished({
+  Future<List<CourseSummary>> fetchPublished(
+    CourseFilter filter, {
     required int offset,
     required int limit,
   }) => guardSupabase(() async {
-    final rows = await _client
-        .from('course_cards')
-        .select()
-        .order('published_at', ascending: false)
-        .order('id', ascending: true)
-        .range(offset, offset + limit - 1);
+    final language = switch (filter.isArabic) {
+      true => 'ar',
+      false => 'en',
+      null => null,
+    };
+    final List<Map<String, dynamic>> rows;
+    if (filter.query.trim().isEmpty) {
+      var cards = _client.from('course_cards').select();
+      if (language != null) cards = cards.eq('language', language);
+      rows = await cards
+          .order('published_at', ascending: false)
+          .order('id', ascending: true)
+          .range(offset, offset + limit - 1);
+    } else {
+      final found = await _client.rpc<List<dynamic>>(
+        'search_courses',
+        params: {
+          'p_query': filter.query,
+          'p_language': language,
+          'p_offset': offset,
+          'p_limit': limit,
+        },
+      );
+      rows = found.cast<Map<String, dynamic>>();
+    }
     return [
       for (final row in rows)
         CourseSummary(
@@ -46,7 +67,9 @@ class SupabaseCourseRepository implements CourseRepository {
           isArabic: row['language'] == 'ar',
           creatorNickname: row['creator_nickname'] as String? ?? '',
           lessonCount: row['lesson_count'] as int,
+          quizCount: row['quiz_count'] as int,
           coverVideoId: row['cover_video_id'] as String?,
+          closesAt: _time(row['closes_at']),
         ),
     ];
   });
@@ -58,6 +81,7 @@ class SupabaseCourseRepository implements CourseRepository {
         .from('courses')
         .select(
           'id, title, description, language, creator_id, '
+          'trailer_video_id, closes_at, '
           'creator:profiles(nickname), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
           'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
@@ -80,6 +104,8 @@ class SupabaseCourseRepository implements CourseRepository {
           coverVideoId: row['cover_video_id'] as String?,
           lessonCount: row['lesson_count'] as int,
           completedCount: row['completed_count'] as int,
+          closesAt: _time(row['closes_at']),
+          isClosed: row['is_closed'] as bool,
         ),
     ];
   });
@@ -94,6 +120,8 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
   creatorId: row['creator_id'] as String,
   creatorNickname:
       (row['creator'] as Map<String, dynamic>?)?['nickname'] as String? ?? '',
+  trailerVideoId: row['trailer_video_id'] as String?,
+  closesAt: _time(row['closes_at']),
   sections: [
     for (final section in _ordered(row['sections']))
       Section(
@@ -103,13 +131,16 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
             Lesson(
               id: lesson['id'] as String,
               title: lesson['title'] as String,
-              videoId: lesson['youtube_video_id'] as String,
+              videoId: lesson['youtube_video_id'] as String?,
               progress: _progress(lesson['lesson_progress'] as List<dynamic>),
             ),
         ],
       ),
   ],
 );
+
+DateTime? _time(Object? value) =>
+    value == null ? null : DateTime.parse(value as String);
 
 List<Map<String, dynamic>> _ordered(Object? rows) =>
     (rows! as List<dynamic>).cast<Map<String, dynamic>>().toList()

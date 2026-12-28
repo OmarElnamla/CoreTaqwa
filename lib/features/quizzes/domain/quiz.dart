@@ -1,4 +1,4 @@
-/// The questions under a lesson's video. It never contains correct answers.
+/// The questions below a video or of a separate quiz. It never contains correct answers.
 class Quiz {
   const Quiz({
     required this.passPercent,

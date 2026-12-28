@@ -12,6 +12,7 @@ import '../features/auth/presentation/set_password_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/courses/presentation/course_screen.dart';
+import '../features/creator/presentation/apply_screen.dart';
 import '../features/creator/presentation/course_editor_screen.dart';
 import '../features/creator/presentation/course_form_screen.dart';
 import '../features/creator/presentation/create_screen.dart';
@@ -20,6 +21,7 @@ import '../features/creator/presentation/quiz_editor_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/learning/presentation/learning_screen.dart';
 import '../features/lessons/presentation/lesson_screen.dart';
+import '../features/moderation/presentation/applications_screen.dart';
 import '../features/moderation/presentation/blocked_creators_screen.dart';
 import '../features/moderation/presentation/report_screen.dart';
 import '../features/moderation/presentation/reports_screen.dart';
@@ -147,6 +149,13 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
         ),
       ),
       idPage(
+        'section/:sectionId/new-quiz',
+        (ids) => LessonEditorScreen.createQuiz(
+          courseId: ids['courseId']!,
+          sectionId: ids['sectionId']!,
+        ),
+      ),
+      idPage(
         Routes.lessonSegment,
         (ids) => LessonEditorScreen.edit(
           courseId: ids['courseId']!,
@@ -194,6 +203,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
         tab(Routes.learning, const LearningScreen(), [courseRoute()]),
         tab(Routes.create, const CreateScreen(), [
           page('new', const CourseFormScreen()),
+          page('apply', const ApplyScreen()),
           editorRoute(),
         ]),
         tab(Routes.profile, const ProfileScreen(), [
@@ -204,6 +214,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
           page('nickname', const NicknameScreen()),
           page('delete-account', const DeleteAccountScreen()),
           page('blocked', const BlockedCreatorsScreen()),
+          page('applications', const ApplicationsScreen()),
           page('review', const ReviewQueueScreen(), [
             reviewRoute(Routes.reviewQueue),
           ]),

@@ -7,15 +7,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/video/lesson_player.dart';
+import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../quizzes/presentation/quiz_controller.dart';
 import '../domain/watch_tracker.dart';
-import 'lesson_player.dart';
 import 'progress_controller.dart';
 import 'quiz_section.dart';
 
@@ -41,7 +43,11 @@ class LessonScreen extends ConsumerWidget {
     final course = value.value;
     final lesson = course?.lesson(lessonId);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.lessonTitle)),
+      appBar: AppBar(
+        title: Text(
+          lesson?.isQuiz ?? false ? l10n.quizTitle : l10n.lessonTitle,
+        ),
+      ),
       body: switch (value) {
         AsyncValue(hasValue: true) =>
           course == null || lesson == null
@@ -49,13 +55,22 @@ class LessonScreen extends ConsumerWidget {
                   icon: Icons.visibility_off_outlined,
                   message: l10n.courseUnavailable,
                 )
-              : _LessonBody(
-                  // A new lesson starts with a new player and tracker.
-                  key: ValueKey(lessonId),
-                  course: course,
-                  lesson: lesson,
-                  courseLocation: courseLocation,
-                ),
+              : switch (lesson.videoId) {
+                  final videoId? => _LessonBody(
+                    // A new lesson starts with a new player and tracker.
+                    key: ValueKey(lessonId),
+                    course: course,
+                    lesson: lesson,
+                    videoId: videoId,
+                    courseLocation: courseLocation,
+                  ),
+                  null => _QuizBody(
+                    key: ValueKey(lessonId),
+                    course: course,
+                    lesson: lesson,
+                    courseLocation: courseLocation,
+                  ),
+                },
         AsyncValue(hasError: true, isLoading: false) => ErrorView(
           error: value.error!,
           onRetry: () => ref.invalidate(courseProvider(courseId)),
@@ -66,8 +81,9 @@ class LessonScreen extends ConsumerWidget {
   }
 }
 
-class _LessonBody extends ConsumerStatefulWidget {
-  const _LessonBody({
+/// A quiz that stands alone between the lessons.
+class _QuizBody extends ConsumerWidget {
+  const _QuizBody({
     required this.course,
     required this.lesson,
     required this.courseLocation,
@@ -79,14 +95,104 @@ class _LessonBody extends ConsumerStatefulWidget {
   final String courseLocation;
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final progress =
+        ref.watch(progressControllerProvider).saved[lesson.id] ??
+        lesson.progress;
+    // Watched here, not only below, so scrolling never clears the answers.
+    final quiz = ref.watch(quizControllerProvider(lesson.id));
+    if (quiz.hasValue && quiz.value == null) {
+      return MessageView(
+        icon: Icons.quiz_outlined,
+        message: l10n.quizUnavailable,
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(Spacing.md),
+      children: [
+        CourseText(
+          lesson.title,
+          isArabic: course.isArabic,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: Spacing.sm),
+        if (progress.isCompleted)
+          const _Completed()
+        else
+          Text(l10n.quizItemRule),
+        const SizedBox(height: Spacing.lg),
+        QuizSection(
+          lessonId: lesson.id,
+          isArabic: course.isArabic,
+          progress: progress,
+          hasVideo: false,
+        ),
+        _NextButton(
+          next: course.lessonAfter(lesson.id),
+          courseLocation: courseLocation,
+        ),
+      ],
+    );
+  }
+}
+
+/// Opens the next lesson or quiz. Shows nothing after the last one.
+class _NextButton extends StatelessWidget {
+  const _NextButton({required this.next, required this.courseLocation});
+
+  final Lesson? next;
+  final String courseLocation;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final next = this.next;
+    if (next == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: Spacing.lg),
+      child: OutlinedButton(
+        onPressed: () => context.go(Routes.lesson(courseLocation, next.id)),
+        child: Text(next.isQuiz ? l10n.quizOpenNext : l10n.lessonOpenNext),
+      ),
+    );
+  }
+}
+
+class _Completed extends StatelessWidget {
+  const _Completed();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Tag(
+      icon: Icons.check_circle,
+      tone: TagTone.primary,
+      label: AppLocalizations.of(context).lessonCompleted,
+    ),
+  );
+}
+
+class _LessonBody extends ConsumerStatefulWidget {
+  const _LessonBody({
+    required this.course,
+    required this.videoId,
+    required this.lesson,
+    required this.courseLocation,
+    super.key,
+  });
+
+  final Course course;
+  final Lesson lesson;
+  final String videoId;
+  final String courseLocation;
+
+  @override
   ConsumerState<_LessonBody> createState() => _LessonBodyState();
 }
 
 class _LessonBodyState extends ConsumerState<_LessonBody> {
   static const _saveEvery = Duration(seconds: 10);
-
-  /// YouTube requires the player to be at least this big.
-  static const _minPlayerHeight = 200.0;
 
   final _tracker = WatchTracker();
   // Read once, because `ref` cannot be used in dispose.
@@ -95,8 +201,6 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
   var _durationSeconds = 0;
   var _wasPlaying = false;
   var _started = false;
-  var _playerAttempt = 0;
-  PlayerProblem? _problem;
 
   @override
   void initState() {
@@ -127,7 +231,6 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
       // Starts the server's clock and adds the course to My Learning.
       _send(const []);
     }
-    if (reading.isPlaying && _problem != null) setState(() => _problem = null);
     if (_wasPlaying && !reading.isPlaying) _save();
     _wasPlaying = reading.isPlaying;
   }
@@ -140,19 +243,10 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
 
   void _send(List<PlayedRange> ranges) => _progress.add(
     widget.lesson.id,
-    videoId: widget.lesson.videoId,
+    videoId: widget.videoId,
     ranges: ranges,
     durationSeconds: _durationSeconds,
   );
-
-  void _onProblem(PlayerProblem problem) {
-    if (mounted && problem != _problem) setState(() => _problem = problem);
-  }
-
-  void _retryPlayer() => setState(() {
-    _problem = null;
-    _playerAttempt++;
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -163,74 +257,41 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
     final progress = state.saved[lesson.id] ?? lesson.progress;
     // Watched here, not only below, so scrolling never clears the answers.
     final quiz = ref.watch(quizControllerProvider(lesson.id)).value;
-    final next = widget.course.lessonAfter(lesson.id);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final playerHeight = max(
-          _minPlayerHeight,
-          min(constraints.maxWidth * 9 / 16, constraints.maxHeight * 0.6),
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Nothing may be drawn over the player, so messages go below it.
-            SizedBox(
-              height: playerHeight,
-              child: ref.watch(lessonPlayerBuilderProvider)(
-                key: ValueKey(_playerAttempt),
-                videoId: lesson.videoId,
-                onReading: _onReading,
-                onProblem: _onProblem,
-              ),
+    return VideoStage(
+      videoId: widget.videoId,
+      onReading: _onReading,
+      children: [
+        CourseText(
+          lesson.title,
+          isArabic: widget.course.isArabic,
+          style: theme.textTheme.headlineSmall,
+        ),
+        YouTubeLogo(videoId: widget.videoId),
+        _WatchProgress(
+          progress: progress,
+          durationSeconds: _durationSeconds,
+          hasQuiz: quiz != null,
+        ),
+        if (state.unsaved.contains(lesson.id)) ...[
+          const SizedBox(height: Spacing.sm),
+          Text(
+            l10n.lessonNotSaved,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.error,
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(Spacing.md),
-                children: [
-                  if (_problem case final problem?) ...[
-                    _ProblemNotice(problem: problem, onRetry: _retryPlayer),
-                    const SizedBox(height: Spacing.md),
-                  ],
-                  CourseText(
-                    lesson.title,
-                    isArabic: widget.course.isArabic,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                  YouTubeLogo(videoId: lesson.videoId),
-                  _WatchProgress(
-                    progress: progress,
-                    durationSeconds: _durationSeconds,
-                    hasQuiz: quiz != null,
-                  ),
-                  if (state.unsaved.contains(lesson.id)) ...[
-                    const SizedBox(height: Spacing.sm),
-                    Text(
-                      l10n.lessonNotSaved,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
-                  QuizSection(
-                    lessonId: lesson.id,
-                    isArabic: widget.course.isArabic,
-                    progress: progress,
-                  ),
-                  if (next != null) ...[
-                    const SizedBox(height: Spacing.lg),
-                    OutlinedButton(
-                      onPressed: () => context.go(
-                        Routes.lesson(widget.courseLocation, next.id),
-                      ),
-                      child: Text(l10n.lessonOpenNext),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ],
+        QuizSection(
+          lessonId: lesson.id,
+          isArabic: widget.course.isArabic,
+          progress: progress,
+          hasVideo: true,
+        ),
+        _NextButton(
+          next: widget.course.lessonAfter(lesson.id),
+          courseLocation: widget.courseLocation,
+        ),
+      ],
     );
   }
 }
@@ -254,15 +315,7 @@ class _WatchProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    if (progress.isCompleted) {
-      return Row(
-        children: [
-          Icon(Icons.check_circle, color: theme.colorScheme.primary),
-          const SizedBox(width: Spacing.sm),
-          Text(l10n.lessonCompleted, style: theme.textTheme.titleMedium),
-        ],
-      );
-    }
+    if (progress.isCompleted) return const _Completed();
     if (progress.isWatched) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,55 +347,6 @@ class _WatchProgress extends StatelessWidget {
           style: theme.textTheme.bodySmall,
         ),
       ],
-    );
-  }
-}
-
-class _ProblemNotice extends StatelessWidget {
-  const _ProblemNotice({required this.problem, required this.onRetry});
-
-  final PlayerProblem problem;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final (icon, message) = switch (problem) {
-      PlayerProblem.unavailable => (
-        Icons.videocam_off_outlined,
-        l10n.lessonVideoUnavailable,
-      ),
-      PlayerProblem.notLoaded => (
-        Icons.cloud_off_outlined,
-        l10n.lessonVideoNotLoaded,
-      ),
-    };
-    return Card(
-      margin: EdgeInsets.zero,
-      color: colors.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: colors.onErrorContainer),
-                const SizedBox(width: Spacing.md),
-                Expanded(
-                  child: Text(
-                    message,
-                    style: TextStyle(color: colors.onErrorContainer),
-                  ),
-                ),
-              ],
-            ),
-            if (problem == PlayerProblem.notLoaded)
-              TextButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
-          ],
-        ),
-      ),
     );
   }
 }

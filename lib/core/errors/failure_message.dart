@@ -23,6 +23,7 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) =>
         ValidationReason.nicknameInvalid => l10n.nicknameInvalid,
         ValidationReason.alreadyReported => l10n.reportAlready,
         ValidationReason.courseChanged => l10n.reviewChanged,
+        ValidationReason.applicationChanged => l10n.applicationChanged,
         ValidationReason.quizChanged => l10n.quizChanged,
         ValidationReason.tooManyAttempts => l10n.quizTooMany,
       },

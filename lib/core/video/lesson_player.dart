@@ -73,6 +73,9 @@ class _YoutubeLessonPlayerState extends State<YoutubeLessonPlayer> {
     _controller ??= _createController(
       Localizations.localeOf(context).languageCode,
     );
+    // Nothing may cover a playing video, and it must not go on behind another
+    // page, such as the trailer behind the first lesson.
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) _controller!.pauseVideo();
   }
 
   YoutubePlayerController _createController(String languageCode) {

@@ -20,6 +20,8 @@ void main() {
       'language': 'ar',
       'creator_id': 'badr-id',
       'creator': {'nickname': 'badr'},
+      'trailer_video_id': 'trailer',
+      'closes_at': '2026-12-30T00:00:00Z',
       'sections': [
         {'title': 'Second', 'position': 1, 'lessons': <dynamic>[]},
         {
@@ -29,7 +31,8 @@ void main() {
             {
               'id': 'l2',
               'title': 'B',
-              'youtube_video_id': 'v2',
+              // A separate quiz.
+              'youtube_video_id': null,
               'position': 1,
               'lesson_progress': <dynamic>[],
             },
@@ -57,6 +60,9 @@ void main() {
     expect(course.lesson('l1')!.progress.isWatched, isTrue);
     expect(course.lesson('l1')!.progress.isCompleted, isTrue);
     expect(course.nextLesson!.id, 'l2');
+    expect(course.lesson('l2')!.isQuiz, isTrue);
+    expect(course.trailerVideoId, 'trailer');
+    expect(course.closesAt, DateTime.utc(2026, 12, 30));
   });
 
   test('the next lesson continues into the next section', () {

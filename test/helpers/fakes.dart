@@ -2,15 +2,16 @@ import 'dart:async';
 
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
+import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/courses/domain/course.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
+import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/domain/watch_tracker.dart';
-import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
 import 'package:coretaqwa/features/moderation/domain/moderation.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
@@ -219,18 +220,35 @@ class FakeCourseRepository implements CourseRepository {
     }
   }
 
-  String? _cover(Course course) => course.lessons.firstOrNull?.videoId;
+  /// Limited courses whose time is over.
+  final closed = <String>{};
+
+  /// Every search and language choice that was asked for.
+  final filters = <CourseFilter>[];
+
+  String? _cover(Course course) =>
+      course.trailerVideoId ??
+      course.lessons.where((lesson) => !lesson.isQuiz).firstOrNull?.videoId;
 
   @override
-  Future<List<CourseSummary>> fetchPublished({
+  Future<List<CourseSummary>> fetchPublished(
+    CourseFilter filter, {
     required int offset,
     required int limit,
   }) async {
+    filters.add(filter);
     _maybeFail();
     return [
       for (final course
           in courses
               .where((course) => !unavailable.contains(course.id))
+              .where((course) => !closed.contains(course.id))
+              .where((course) => course.title.contains(filter.query))
+              .where(
+                (course) =>
+                    filter.isArabic == null ||
+                    filter.isArabic == course.isArabic,
+              )
               .where((course) => !blocked.contains(course.creatorId))
               .skip(offset)
               .take(limit))
@@ -239,8 +257,10 @@ class FakeCourseRepository implements CourseRepository {
           title: course.title,
           isArabic: course.isArabic,
           creatorNickname: course.creatorNickname,
-          lessonCount: course.lessons.length,
+          lessonCount: course.lessons.where((l) => !l.isQuiz).length,
+          quizCount: course.lessons.where((l) => l.isQuiz).length,
           coverVideoId: _cover(course),
+          closesAt: course.closesAt,
         ),
     ];
   }
@@ -248,7 +268,7 @@ class FakeCourseRepository implements CourseRepository {
   @override
   Future<Course?> fetchCourse(String id) async {
     _maybeFail();
-    if (unavailable.contains(id)) return null;
+    if (unavailable.contains(id) || closed.contains(id)) return null;
     return courses
         .where((course) => course.id == id)
         .firstOrNull
@@ -265,6 +285,8 @@ class FakeCourseRepository implements CourseRepository {
             id: course.id,
             title: unavailable.contains(course.id) ? null : course.title,
             isArabic: course.isArabic,
+            closesAt: course.closesAt,
+            isClosed: closed.contains(course.id),
             coverVideoId: unavailable.contains(course.id)
                 ? null
                 : _cover(course),
@@ -332,6 +354,9 @@ class FakeQuizRepository implements QuizRepository {
   final submitted = <Map<String, String>>[];
   AppFailure? nextFailure;
 
+  /// Quizzes without a video.
+  final separate = <String>{};
+
   /// When set, the next submit waits for it.
   Completer<void>? gate;
 
@@ -376,7 +401,8 @@ class FakeQuizRepository implements QuizRepository {
     final before = _progress.saved[lessonId] ?? const LessonProgress();
     final after = before.updated(
       isCompleted:
-          before.isWatched && !_progress.openQuizzes.contains(lessonId),
+          (before.isWatched || separate.contains(lessonId)) &&
+          !_progress.openQuizzes.contains(lessonId),
     );
     _progress.saved[lessonId] = after;
     return QuizResult(
@@ -496,6 +522,46 @@ const sampleQuizKey = {'q1': 'q1-right', 'q2': 'q2-right'};
 /// Keeps courses in memory and follows the server's rules about status.
 class FakeCreatorRepository implements CreatorRepository {
   final courses = <String, ManagedCourse>{};
+  final applications = <String, CreatorApplication>{};
+
+  /// Lets a user make courses without going through the form.
+  void approve(String userId) => decide(userId, ApplicationStatus.approved);
+
+  void decide(String userId, ApplicationStatus status, {String? reason}) {
+    final old = applications[userId];
+    applications[userId] = CreatorApplication(
+      userId: userId,
+      answers:
+          old?.answers ??
+          const ApplicationAnswers(
+            fullName: 'Badr Example',
+            subject: 'Reading the Quran',
+            motivation: 'I have taught it for years.',
+          ),
+      status: status,
+      rejectionReason: reason,
+      submittedAt: old?.submittedAt ?? _newId('time'),
+    );
+  }
+
+  @override
+  Future<CreatorApplication?> fetchApplication(String userId) async {
+    _maybeFail();
+    return applications[userId];
+  }
+
+  @override
+  Future<void> apply(ApplicationAnswers answers) async {
+    _maybeFail();
+    applications['member-id'] = CreatorApplication(
+      userId: 'member-id',
+      answers: answers,
+      status: ApplicationStatus.pending,
+      rejectionReason: null,
+      submittedAt: _newId('time'),
+    );
+  }
+
   AppFailure? nextFailure;
 
   /// Only for loading a course, for example after a change was saved.
@@ -517,6 +583,7 @@ class FakeCreatorRepository implements CreatorRepository {
     CourseStatus? status,
     String? rejectionReason,
     List<ManagedSection>? sections,
+    DateTime? closesAt,
   }) {
     final old = courses[id]!;
     courses[id] = ManagedCourse(
@@ -530,6 +597,7 @@ class FakeCreatorRepository implements CreatorRepository {
           ? _newId('time')
           : old.submittedAt,
       sections: sections ?? old.sections,
+      closesAt: closesAt,
     );
   }
 
@@ -591,6 +659,7 @@ class FakeCreatorRepository implements CreatorRepository {
           isArabic: course.isArabic,
           status: course.status,
           rejectionReason: course.rejectionReason,
+          closesAt: course.closesAt,
         ),
     ];
   }
@@ -666,24 +735,23 @@ class FakeCreatorRepository implements CreatorRepository {
       );
 
   @override
-  Future<void> addLesson(String sectionId, LessonDetails details) async =>
-      _editSection(
-        sectionId,
-        (section) => [
-          ManagedSection(
-            id: section.id,
-            title: section.title,
-            lessons: [
-              ...section.lessons,
-              ManagedLesson(
-                id: _newId('lesson'),
-                details: details,
-                quiz: const [],
-              ),
-            ],
-          ),
-        ],
-      );
+  Future<String> addLesson(String sectionId, LessonDetails details) async {
+    final id = _newId('lesson');
+    _editSection(
+      sectionId,
+      (section) => [
+        ManagedSection(
+          id: section.id,
+          title: section.title,
+          lessons: [
+            ...section.lessons,
+            ManagedLesson(id: id, details: details, quiz: const []),
+          ],
+        ),
+      ],
+    );
+    return id;
+  }
 
   @override
   Future<void> updateLesson(String id, LessonDetails details) async =>
@@ -731,6 +799,11 @@ class FakeCreatorRepository implements CreatorRepository {
     if (sections.any((section) => section.lessons.isEmpty)) {
       return [CourseProblem.emptySection];
     }
+    if (sections
+        .expand((section) => section.lessons)
+        .any((lesson) => lesson.isQuiz && lesson.quiz.isEmpty)) {
+      return [CourseProblem.emptyQuiz];
+    }
     replace(courseId, status: CourseStatus.pendingReview);
     return [];
   }
@@ -739,6 +812,16 @@ class FakeCreatorRepository implements CreatorRepository {
   Future<void> returnToDraft(String courseId) async {
     _maybeFail();
     replace(courseId, status: CourseStatus.draft);
+  }
+
+  @override
+  Future<void> openAgain(String courseId, {required int? days}) async {
+    _maybeFail();
+    if (!courses[courseId]!.isClosed) throw const PermissionFailure();
+    replace(
+      courseId,
+      closesAt: days == null ? null : DateTime.now().add(Duration(days: days)),
+    );
   }
 }
 
@@ -843,7 +926,49 @@ class FakeModerationRepository implements ModerationRepository {
   Future<void> approve(String courseId, {required String submittedAt}) async {
     _maybeFail();
     _checkSubmission(courseId, submittedAt);
-    _creator.replace(courseId, status: CourseStatus.published);
+    final days = _creator.courses[courseId]!.details.openDays;
+    _creator.replace(
+      courseId,
+      status: CourseStatus.published,
+      closesAt: days == null ? null : DateTime.now().add(Duration(days: days)),
+    );
+  }
+
+  @override
+  Future<List<PendingApplication>> fetchApplications({
+    required int offset,
+    required int limit,
+  }) async {
+    _maybeFail();
+    return [
+      for (final application
+          in _creator.applications.values
+              .where((a) => a.status == ApplicationStatus.pending)
+              .skip(offset)
+              .take(limit))
+        PendingApplication(
+          nickname: 'nickname of ${application.userId}',
+          application: application,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> decideApplication(
+    CreatorApplication application, {
+    String? refusal,
+  }) async {
+    _maybeFail();
+    final current = _creator.applications[application.userId]!;
+    if (current.status != ApplicationStatus.pending ||
+        current.submittedAt != application.submittedAt) {
+      throw const ValidationFailure(ValidationReason.applicationChanged);
+    }
+    _creator.decide(
+      application.userId,
+      refusal == null ? ApplicationStatus.approved : ApplicationStatus.rejected,
+      reason: refusal,
+    );
   }
 
   @override

@@ -27,11 +27,10 @@ class ReviewQueueScreen extends ConsumerWidget {
           message: l10n.reviewQueueEmpty,
         ),
         itemBuilder: (course) => Card(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
           child: ListTile(
             title: CourseText(course.title, isArabic: course.isArabic),
             subtitle: Text(l10n.courseBy(course.creatorNickname)),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () =>
                 context.go(Routes.review(Routes.reviewQueue, course.id)),
           ),

@@ -1,52 +1,55 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import 'creator_providers.dart';
 
 class CourseStatusLabel extends StatelessWidget {
-  const CourseStatusLabel({required this.status, super.key});
+  const CourseStatusLabel({
+    required this.status,
+    required this.isClosed,
+    super.key,
+  });
 
   final CourseStatus status;
+
+  /// Published, but its time is over.
+  final bool isClosed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final (icon, label, color) = switch (status) {
+    final (icon, label, tone) = switch (status) {
       CourseStatus.draft => (
         Icons.edit_outlined,
         l10n.statusDraft,
-        colors.onSurfaceVariant,
+        TagTone.neutral,
       ),
       CourseStatus.pendingReview => (
         Icons.hourglass_empty,
         l10n.statusPending,
-        colors.tertiary,
+        TagTone.time,
+      ),
+      CourseStatus.published when isClosed => (
+        Icons.lock_clock_outlined,
+        l10n.courseClosed,
+        TagTone.time,
       ),
       CourseStatus.published => (
         Icons.public,
         l10n.statusPublished,
-        colors.primary,
+        TagTone.primary,
       ),
       CourseStatus.rejected => (
         Icons.error_outline,
         l10n.statusRejected,
-        colors.error,
+        TagTone.error,
       ),
     };
-    return Row(
-      children: [
-        Icon(icon, size: Spacing.md, color: color),
-        const SizedBox(width: Spacing.sm),
-        Expanded(
-          child: Text(label, style: TextStyle(color: color)),
-        ),
-      ],
-    );
+    return Tag(icon: icon, label: label, tone: tone);
   }
 }
 

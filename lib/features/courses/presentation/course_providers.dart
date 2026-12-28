@@ -28,10 +28,35 @@ final publishedCoursesProvider =
       PagedList<CourseSummary>
     >(PublishedCourses.new);
 
+final courseFilterProvider =
+    NotifierProvider<CourseFilterController, CourseFilter>(
+      CourseFilterController.new,
+    );
+
+/// What the user searches for. It starts empty for another user.
+class CourseFilterController extends Notifier<CourseFilter> {
+  @override
+  CourseFilter build() {
+    ref.watch(currentUserIdProvider);
+    return (query: '', isArabic: null);
+  }
+
+  void search(String query) =>
+      state = (query: query.trim(), isArabic: state.isArabic);
+
+  void showLanguage({required bool? isArabic}) =>
+      state = (query: state.query, isArabic: isArabic);
+}
+
 /// The Home list.
 class PublishedCourses extends PagedNotifier<CourseSummary> {
+  late CourseFilter _filter;
+
   @override
-  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+  bool watchDependencies() {
+    _filter = ref.watch(courseFilterProvider);
+    return ref.watch(currentUserIdProvider) != null;
+  }
 
   @override
   Future<List<CourseSummary>> fetchPage({
@@ -39,7 +64,7 @@ class PublishedCourses extends PagedNotifier<CourseSummary> {
     required int limit,
   }) => ref
       .read(courseRepositoryProvider)
-      .fetchPublished(offset: offset, limit: limit);
+      .fetchPublished(_filter, offset: offset, limit: limit);
 
   @override
   String idOf(CourseSummary item) => item.id;

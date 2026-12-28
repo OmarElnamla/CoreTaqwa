@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
+import '../../creator/domain/creator_application.dart';
 import '../domain/moderation.dart';
 
 final moderationRepositoryProvider = Provider<ModerationRepository>(
@@ -48,6 +49,19 @@ abstract interface class ModerationRepository {
   Future<void> remove(String courseId, String reason);
   Future<void> dismissReport(String id);
   Future<String?> fetchCreatorEmail(String creatorId);
+
+  /// Applications to make courses, the oldest first.
+  Future<List<PendingApplication>> fetchApplications({
+    required int offset,
+    required int limit,
+  });
+
+  /// Approves when [refusal] is null. Fails with
+  /// [ValidationReason.applicationChanged] if [application] is outdated.
+  Future<void> decideApplication(
+    CreatorApplication application, {
+    String? refusal,
+  });
 }
 
 class SupabaseModerationRepository implements ModerationRepository {
@@ -201,15 +215,50 @@ class SupabaseModerationRepository implements ModerationRepository {
     ),
   );
 
-  Future<void> _decide(String function, Map<String, dynamic> params) =>
-      guardSupabase(() async {
-        try {
-          await _client.rpc<void>(function, params: params);
-        } on PostgrestException catch (error) {
-          if (error.code != 'CT001') rethrow;
-          throw const ValidationFailure(ValidationReason.courseChanged);
-        }
-      });
+  @override
+  Future<List<PendingApplication>> fetchApplications({
+    required int offset,
+    required int limit,
+  }) => guardSupabase(() async {
+    final rows = await _client
+        .from('creator_applications')
+        .select('*, applicant:profiles(nickname)')
+        .eq('status', 'pending')
+        .order('submitted_at', ascending: true)
+        .order('user_id', ascending: true)
+        .range(offset, offset + limit - 1);
+    return [
+      for (final row in rows)
+        PendingApplication(
+          nickname: _nickname(row['applicant']),
+          application: CreatorApplication.fromRow(row),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> decideApplication(
+    CreatorApplication application, {
+    String? refusal,
+  }) => _decide('review_application', {
+    'p_user_id': application.userId,
+    'p_approve': refusal == null,
+    'p_reason': refusal,
+    'p_submitted_at': application.submittedAt,
+  }, outdated: ValidationReason.applicationChanged);
+
+  Future<void> _decide(
+    String function,
+    Map<String, dynamic> params, {
+    ValidationReason outdated = ValidationReason.courseChanged,
+  }) => guardSupabase(() async {
+    try {
+      await _client.rpc<void>(function, params: params);
+    } on PostgrestException catch (error) {
+      if (error.code != 'CT001') rethrow;
+      throw ValidationFailure(outdated);
+    }
+  });
 
   static String _nickname(Object? creator) =>
       (creator as Map<String, dynamic>?)?['nickname'] as String? ?? '';

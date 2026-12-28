@@ -32,8 +32,8 @@ class MessageView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(icon, size: Sizes.icon, color: theme.colorScheme.primary),
-              const SizedBox(height: Spacing.md),
+              Center(child: IconBadge(icon)),
+              const SizedBox(height: Spacing.lg),
               if (title case final title?) ...[
                 Text(
                   title,
@@ -56,6 +56,28 @@ class MessageView extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A large icon in a soft circle.
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, {super.key});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.lg),
+        child: Icon(icon, size: Sizes.icon, color: colors.onPrimaryContainer),
       ),
     );
   }
@@ -96,9 +118,12 @@ class RefreshableList<T> extends StatelessWidget {
     required this.empty,
     required this.itemCount,
     required this.itemBuilder,
+    this.header,
     super.key,
   });
 
+  /// Scrolls with the list and stays in every state.
+  final Widget? header;
   final AsyncValue<T> value;
   final Future<Object?> Function() onRefresh;
   final bool Function(T data) isEmpty;
@@ -122,29 +147,37 @@ class RefreshableList<T> extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (!value.hasValue) {
-      return value.hasError && !value.isLoading
-          ? ErrorView(error: value.error!, onRetry: () => _refresh(context))
-          : const Center(child: CircularProgressIndicator());
-    }
-    final data = value.requireValue;
-    return RefreshIndicator(
-      onRefresh: () => _refresh(context),
-      child: isEmpty(data)
-          // Scrollable, so that pull to refresh also works when empty.
-          ? CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [SliverFillRemaining(child: empty)],
-            )
-          : ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Spacing.md),
-              itemCount: itemCount(data),
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: () => _refresh(context),
+    child: CustomScrollView(
+      // Scrollable, so that pull to refresh also works on a short list.
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        if (header case final header?) SliverToBoxAdapter(child: header),
+        if (value.hasValue && !isEmpty(value.requireValue))
+          SliverSafeArea(
+            top: false,
+            minimum: const EdgeInsets.all(Spacing.md),
+            sliver: SliverList.separated(
+              itemCount: itemCount(value.requireValue),
               separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
               itemBuilder: (context, index) =>
-                  itemBuilder(context, data, index),
+                  itemBuilder(context, value.requireValue, index),
             ),
-    );
-  }
+          )
+        else
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: value.hasValue
+                ? empty
+                : value.hasError && !value.isLoading
+                ? ErrorView(
+                    error: value.error!,
+                    onRetry: () => _refresh(context),
+                  )
+                : const Center(child: CircularProgressIndicator()),
+          ),
+      ],
+    ),
+  );
 }

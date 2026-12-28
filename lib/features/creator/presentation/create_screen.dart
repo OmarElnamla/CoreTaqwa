@@ -4,18 +4,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_title.dart';
+import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../moderation/presentation/moderation_providers.dart';
 import '../../profile/presentation/nickname_controller.dart';
+import '../domain/creator_application.dart';
 import '../domain/managed_course.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
 
-/// The Create tab: the user's own courses, or what is needed to make one.
+/// The Create tab: the user's own courses, or what is needed to make one. That
+/// is an account, then a nickname, then an approved application.
 class CreateScreen extends ConsumerWidget {
   const CreateScreen({super.key});
 
@@ -23,9 +28,8 @@ class CreateScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     if (ref.watch(authControllerProvider) is! Registered) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.navCreate)),
-        body: MessageView(
+      return _Step(
+        child: MessageView(
           icon: Icons.video_call_outlined,
           title: l10n.createGuestTitle,
           message: l10n.createGuestBody,
@@ -44,37 +48,119 @@ class CreateScreen extends ConsumerWidget {
     }
 
     final nickname = ref.watch(nicknameControllerProvider);
-    final hasNickname = nickname.value != null;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.creatorMyCourses)),
-      body: switch (nickname) {
-        AsyncValue(hasValue: true) =>
-          hasNickname
-              ? const _OwnCourseList()
-              : MessageView(
-                  icon: Icons.badge_outlined,
-                  message: l10n.creatorNeedsNickname,
-                  actions: [
-                    FilledButton(
-                      onPressed: () => context.go(Routes.nickname),
-                      child: Text(l10n.profileNoNickname),
-                    ),
-                  ],
-                ),
-        AsyncValue(hasError: true, isLoading: false) => ErrorView(
-          error: nickname.error!,
+    if (!nickname.hasValue) {
+      return _Step(
+        child: _Waiting(
+          value: nickname,
           onRetry: () => ref.invalidate(nicknameControllerProvider),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
-      floatingActionButton: hasNickname
-          ? FloatingActionButton.extended(
-              onPressed: () => context.go(Routes.newCourse),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.creatorNewCourse),
-            )
-          : null,
-    );
+      );
+    }
+    if (nickname.value == null) {
+      return _Step(
+        child: MessageView(
+          icon: Icons.badge_outlined,
+          message: l10n.creatorNeedsNickname,
+          actions: [
+            FilledButton(
+              onPressed: () => context.go(Routes.nickname),
+              child: Text(l10n.profileNoNickname),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Admins need no application. This only decides what to show: the server
+    // checks both again.
+    final isAdmin = ref.watch(isAdminProvider);
+    final application = ref.watch(myApplicationProvider);
+    if (isAdmin.value ?? false) return const _OwnCourseList();
+    if (!application.hasValue || (isAdmin.isLoading && !isAdmin.hasError)) {
+      return _Step(
+        child: _Waiting(
+          value: application,
+          onRetry: () => ref.invalidate(myApplicationProvider),
+        ),
+      );
+    }
+    return application.value?.status == ApplicationStatus.approved
+        ? const _OwnCourseList()
+        : _Step(child: _ApplicationView(application: application.value));
+  }
+}
+
+/// A page that explains what is missing.
+class _Step extends StatelessWidget {
+  const _Step({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BrandTitle(AppLocalizations.of(context).navCreate),
+        Expanded(child: child),
+      ],
+    ),
+  );
+}
+
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.value, required this.onRetry});
+
+  final AsyncValue<Object?> value;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => value.hasError && !value.isLoading
+      ? ErrorView(error: value.error!, onRetry: onRetry)
+      : const Center(child: CircularProgressIndicator());
+}
+
+/// The way to become a creator: apply, wait, and perhaps apply again.
+class _ApplicationView extends ConsumerWidget {
+  const _ApplicationView({required this.application});
+
+  final CreatorApplication? application;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    void apply() => context.go(Routes.apply);
+    return switch (application) {
+      null => MessageView(
+        icon: Icons.school_outlined,
+        title: l10n.applyTitle,
+        message: l10n.applyBody,
+        actions: [FilledButton(onPressed: apply, child: Text(l10n.applyStart))],
+      ),
+      CreatorApplication(
+        status: ApplicationStatus.rejected,
+        :final rejectionReason,
+      ) =>
+        MessageView(
+          icon: Icons.feedback_outlined,
+          title: l10n.applyRefusedTitle,
+          message: l10n.creatorRejectionReason(rejectionReason ?? ''),
+          actions: [
+            FilledButton(onPressed: apply, child: Text(l10n.applyAgain)),
+          ],
+        ),
+      _ => MessageView(
+        icon: Icons.hourglass_empty,
+        title: l10n.applyWaitingTitle,
+        message: l10n.applyWaitingBody,
+        actions: [
+          OutlinedButton(
+            onPressed: () => ref.invalidate(myApplicationProvider),
+            child: Text(l10n.applyCheck),
+          ),
+        ],
+      ),
+    };
   }
 }
 
@@ -84,15 +170,23 @@ class _OwnCourseList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return PagedListView(
-      value: ref.watch(ownCoursesProvider),
-      onRefresh: () => ref.refresh(ownCoursesProvider.future),
-      onLoadMore: () => ref.read(ownCoursesProvider.notifier).loadMore(),
-      empty: MessageView(
-        icon: Icons.video_call_outlined,
-        message: l10n.creatorEmpty,
+    return Scaffold(
+      body: PagedListView(
+        header: BrandTitle(l10n.creatorMyCourses),
+        value: ref.watch(ownCoursesProvider),
+        onRefresh: () => ref.refresh(ownCoursesProvider.future),
+        onLoadMore: () => ref.read(ownCoursesProvider.notifier).loadMore(),
+        empty: MessageView(
+          icon: Icons.video_call_outlined,
+          message: l10n.creatorEmpty,
+        ),
+        itemBuilder: (course) => _OwnCourseCard(course: course),
       ),
-      itemBuilder: (course) => _OwnCourseCard(course: course),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.go(Routes.newCourse),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.creatorNewCourse),
+      ),
     );
   }
 }
@@ -106,8 +200,6 @@ class _OwnCourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
       child: InkWell(
         onTap: () => context.go(Routes.editCourse(course.id)),
         child: Padding(
@@ -121,7 +213,20 @@ class _OwnCourseCard extends StatelessWidget {
                 isArabic: course.isArabic,
                 style: theme.textTheme.titleMedium,
               ),
-              CourseStatusLabel(status: course.status),
+              Wrap(
+                spacing: Spacing.sm,
+                runSpacing: Spacing.sm,
+                children: [
+                  CourseStatusLabel(
+                    status: course.status,
+                    isClosed: course.isClosed,
+                  ),
+                  if (course.closesAt case final closesAt?
+                      when course.status == CourseStatus.published &&
+                          !course.isClosed)
+                    ClosingTag(closesAt: closesAt),
+                ],
+              ),
               if (course.status == CourseStatus.rejected)
                 RejectionReason(reason: course.rejectionReason ?? ''),
             ],

@@ -56,6 +56,9 @@ enum ValidationReason {
   /// The course was resubmitted, or another admin decided first.
   courseChanged,
 
+  /// The applicant or another admin was faster.
+  applicationChanged,
+
   /// The creator changed the quiz while the learner had it open.
   quizChanged,
 

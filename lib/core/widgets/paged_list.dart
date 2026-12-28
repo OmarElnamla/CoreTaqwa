@@ -92,8 +92,12 @@ class PagedListView<T> extends StatelessWidget {
     required this.onLoadMore,
     required this.empty,
     required this.itemBuilder,
+    this.header,
     super.key,
   });
+
+  /// Scrolls with the list and stays in every state.
+  final Widget? header;
 
   final AsyncValue<PagedList<T>> value;
   final Future<Object?> Function() onRefresh;
@@ -103,6 +107,7 @@ class PagedListView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RefreshableList(
+    header: header,
     value: value,
     onRefresh: onRefresh,
     isEmpty: (list) => list.items.isEmpty && !list.hasMore,

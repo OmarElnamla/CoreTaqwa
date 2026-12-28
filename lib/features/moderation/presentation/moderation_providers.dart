@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_failure.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../courses/presentation/course_providers.dart';
+import '../../creator/domain/creator_application.dart';
 import '../data/moderation_repository.dart';
 import '../domain/moderation.dart';
 
@@ -84,6 +86,43 @@ class ReviewQueue extends PagedNotifier<PendingCourse> {
 
   @override
   String idOf(PendingCourse item) => item.id;
+}
+
+final applicationsProvider =
+    AsyncNotifierProvider.autoDispose<
+      Applications,
+      PagedList<PendingApplication>
+    >(Applications.new);
+
+/// People who want to make courses.
+class Applications extends PagedNotifier<PendingApplication> {
+  @override
+  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+
+  @override
+  Future<List<PendingApplication>> fetchPage({
+    required int offset,
+    required int limit,
+  }) => ref
+      .read(moderationRepositoryProvider)
+      .fetchApplications(offset: offset, limit: limit);
+
+  @override
+  String idOf(PendingApplication item) => item.application.userId;
+
+  /// Approves when [refusal] is null. An outdated
+  /// application fails, and the list then shows its new version.
+  Future<void> decide(CreatorApplication application, {String? refusal}) async {
+    try {
+      await ref
+          .read(moderationRepositoryProvider)
+          .decideApplication(application, refusal: refusal);
+      if (ref.mounted) ref.invalidateSelf();
+    } on ValidationFailure {
+      if (ref.mounted) ref.invalidateSelf();
+      rethrow;
+    }
+  }
 }
 
 final openReportsProvider =

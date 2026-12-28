@@ -23,6 +23,7 @@ class QuizState {
   const QuizState({
     required this.quiz,
     this.answers = const {},
+    this.index = 0,
     this.isSubmitting = false,
     this.failure,
     this.result,
@@ -32,6 +33,9 @@ class QuizState {
 
   /// The chosen choice ID, by question ID.
   final Map<String, String> answers;
+
+  /// The question on screen. Kept here, so that scrolling does not lose it.
+  final int index;
   final bool isSubmitting;
 
   /// Why the last submit failed. The answers are kept.
@@ -40,6 +44,8 @@ class QuizState {
   /// Null until the answers are graded.
   final QuizResult? result;
 
+  Question get question => quiz.questions[index];
+  bool get isLastQuestion => index == quiz.questions.length - 1;
   bool get canAnswer => !isSubmitting && result == null;
   bool get hasAllAnswers => answers.length == quiz.questions.length;
 }
@@ -58,14 +64,26 @@ class QuizController extends AsyncNotifier<QuizState?> {
     final quiz = await ref.watch(quizRepositoryProvider).fetchQuiz(lessonId);
     if (quiz == null) return null;
     final draft = ref.watch(_draftsProvider)[lessonId] ?? const {};
+    final answers = {
+      // The creator may have changed the quiz in the meantime.
+      for (final question in quiz.questions)
+        if (question.choices.any((c) => c.id == draft[question.id]))
+          question.id: draft[question.id]!,
+    };
+    final open = quiz.questions.indexWhere((q) => !answers.containsKey(q.id));
     return QuizState(
       quiz: quiz,
-      answers: {
-        // The creator may have changed the quiz in the meantime.
-        for (final question in quiz.questions)
-          if (question.choices.any((c) => c.id == draft[question.id]))
-            question.id: draft[question.id]!,
-      },
+      answers: answers,
+      index: open < 0 ? quiz.questions.length - 1 : open,
+    );
+  }
+
+  /// Shows another question. The answers stay.
+  void goTo(int index) {
+    final current = state.value;
+    if (current == null || !current.canAnswer) return;
+    state = AsyncData(
+      QuizState(quiz: current.quiz, answers: current.answers, index: index),
     );
   }
 
@@ -74,7 +92,9 @@ class QuizController extends AsyncNotifier<QuizState?> {
     if (current == null || !current.canAnswer) return;
     final answers = {...current.answers, questionId: choiceId};
     ref.read(_draftsProvider)[lessonId] = answers;
-    state = AsyncData(QuizState(quiz: current.quiz, answers: answers));
+    state = AsyncData(
+      QuizState(quiz: current.quiz, answers: answers, index: current.index),
+    );
   }
 
   /// Sends the answers to be graded. [progress] is what the lesson shows now.
@@ -85,6 +105,7 @@ class QuizController extends AsyncNotifier<QuizState?> {
       QuizState(
         quiz: current.quiz,
         answers: current.answers,
+        index: current.index,
         isSubmitting: true,
       ),
     );
@@ -117,6 +138,7 @@ class QuizController extends AsyncNotifier<QuizState?> {
         QuizState(
           quiz: current.quiz,
           answers: current.answers,
+          index: current.index,
           failure: failure,
         ),
       );

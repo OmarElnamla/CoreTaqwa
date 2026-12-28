@@ -24,7 +24,12 @@ class FormPage extends StatelessWidget {
           // Not a ListView: it drops rows that scroll out of view, and a dropped
           // form field would no longer be validated.
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Spacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.md,
+              Spacing.sm,
+              Spacing.md,
+              Spacing.xl,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Spacing.md,

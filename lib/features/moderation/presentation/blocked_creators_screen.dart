@@ -41,11 +41,13 @@ class BlockedCreatorsScreen extends ConsumerWidget {
           icon: Icons.person_off_outlined,
           message: l10n.blockedEmpty,
         ),
-        itemBuilder: (creator) => ListTile(
-          title: Text(creator.nickname),
-          trailing: TextButton(
-            onPressed: () => _unblock(context, ref, creator),
-            child: Text(l10n.blockUndo),
+        itemBuilder: (creator) => Card(
+          child: ListTile(
+            title: Text(creator.nickname),
+            trailing: TextButton(
+              onPressed: () => _unblock(context, ref, creator),
+              child: Text(l10n.blockUndo),
+            ),
           ),
         ),
       ),

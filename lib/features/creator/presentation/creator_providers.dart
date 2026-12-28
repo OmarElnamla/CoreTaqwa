@@ -5,7 +5,17 @@ import '../../../core/widgets/paged_list.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../data/creator_repository.dart';
+import '../domain/creator_application.dart';
 import '../domain/managed_course.dart';
+
+/// The user's own application to make courses. Null when there is none.
+final myApplicationProvider = FutureProvider.autoDispose<CreatorApplication?>((
+  ref,
+) async {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return null;
+  return ref.watch(creatorRepositoryProvider).fetchApplication(userId);
+});
 
 final ownCoursesProvider =
     AsyncNotifierProvider.autoDispose<OwnCourses, PagedList<OwnCourse>>(
@@ -91,6 +101,12 @@ class ManagedCourseController extends AsyncNotifier<ManagedCourse?> {
   Future<void> returnToDraft() async {
     await run((repository) => repository.returnToDraft(courseId));
     // A published course has just left Home.
+    if (ref.mounted) ref.invalidate(publishedCoursesProvider);
+  }
+
+  /// Null [days] means without a time limit.
+  Future<void> openAgain({required int? days}) async {
+    await run((repository) => repository.openAgain(courseId, days: days));
     if (ref.mounted) ref.invalidate(publishedCoursesProvider);
   }
 

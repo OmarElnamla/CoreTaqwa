@@ -88,6 +88,7 @@ void main() {
     const member = Registered('member-id', email: 'member@example.com');
     final app = TestApp(tester, language, status: member);
     app.profiles.nicknames['member-id'] = 'Member';
+    app.creator.approve('member-id');
     await app.start();
     await app.tap(app.l10n.navCreate);
     await app.tap(app.l10n.creatorNewCourse);

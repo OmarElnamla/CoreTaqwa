@@ -36,6 +36,8 @@ abstract final class Routes {
   static const lessonSegment = 'lesson/:lessonId';
 
   static const newCourse = '$create/new';
+  static const apply = '$create/apply';
+  static const applications = '$profile/applications';
   static const reviewQueue = '$profile/review';
   static const reports = '$profile/reports';
   static const blocked = '$profile/blocked';
@@ -45,6 +47,8 @@ abstract final class Routes {
       '${editCourse(courseId)}/details';
   static String newLesson(String courseId, String sectionId) =>
       '${editCourse(courseId)}/section/$sectionId/new-lesson';
+  static String newQuiz(String courseId, String sectionId) =>
+      '${editCourse(courseId)}/section/$sectionId/new-quiz';
   static String editLesson(String courseId, String lessonId) =>
       '${editCourse(courseId)}/lesson/$lessonId';
   static String editQuiz(String courseId, String lessonId) =>
@@ -79,6 +83,7 @@ String? redirectFor({
     case Guest():
       if (path == Routes.nickname ||
           path == Routes.deleteAccount ||
+          under(Routes.applications) ||
           under(Routes.reviewQueue) ||
           under(Routes.reports)) {
         return Routes.profile;

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
+import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -49,8 +51,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
+        top: false,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const BrandHeader(child: Center(child: BrandMark())),
             Expanded(
               child: PageView(
                 controller: _pages,
@@ -58,7 +63,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                 children: [
                   MessageView(
                     icon: Icons.translate,
-                    title: l10n.appName,
                     message: l10n.onboardingLanguageTitle,
                     actions: const [LanguageSelector()],
                   ),
@@ -76,37 +80,39 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
               ),
             ),
             _PageDots(count: _pageCount, current: _page),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Sizes.maxFormWidth),
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (failure case final failure?) ...[
-                      FailureText(failure),
-                      const SizedBox(height: Spacing.md),
-                    ],
-                    if (_isLast)
-                      TextButton(
-                        onPressed: () => context.go(Routes.onboardingLegal),
-                        child: Text(
-                          l10n.onboardingConsent,
-                          textAlign: TextAlign.center,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: Sizes.maxFormWidth),
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (failure case final failure?) ...[
+                        FailureText(failure),
+                        const SizedBox(height: Spacing.md),
+                      ],
+                      if (_isLast)
+                        TextButton(
+                          onPressed: () => context.go(Routes.onboardingLegal),
+                          child: Text(
+                            l10n.onboardingConsent,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
+                      BusyButton(
+                        label: _isLast ? l10n.onboardingStart : l10n.commonNext,
+                        busy: busy,
+                        onPressed: _continue,
                       ),
-                    BusyButton(
-                      label: _isLast ? l10n.onboardingStart : l10n.commonNext,
-                      busy: busy,
-                      onPressed: _continue,
-                    ),
-                    TextButton(
-                      onPressed: busy
-                          ? null
-                          : () => context.go(Routes.onboardingLogIn),
-                      child: Text(l10n.onboardingHaveAccount),
-                    ),
-                  ],
+                      TextButton(
+                        onPressed: busy
+                            ? null
+                            : () => context.go(Routes.onboardingLogIn),
+                        child: Text(l10n.onboardingHaveAccount),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

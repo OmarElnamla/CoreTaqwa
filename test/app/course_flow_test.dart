@@ -1,7 +1,7 @@
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/language.dart';
+import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
-import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +29,7 @@ void main() {
     expect(find.text(app.l10n.courseLessons(1)), findsOneWidget);
     expect(find.text(app.l10n.videoSource), findsWidgets);
 
-    await tester.scrollUntilVisible(find.text('Flutter basics'), 200);
+    await app.scrollTo('Flutter basics');
     expect(
       tester.widget<Text>(find.text('Flutter basics')).textDirection,
       TextDirection.ltr,
@@ -41,7 +41,7 @@ void main() {
     language,
   ) async {
     final app = await open(tester, language);
-    await tester.scrollUntilVisible(find.text('Flutter basics'), 200);
+    await app.scrollTo('Flutter basics');
     await app.tap('Flutter basics');
     expect(find.text('A course for beginners.'), findsOneWidget);
     expect(find.text(app.l10n.lessonNext), findsOneWidget);
@@ -87,8 +87,13 @@ void main() {
     language,
   ) async {
     final app = await open(tester, language);
-    await tester.scrollUntilVisible(find.text('Flutter basics'), 200);
+    await app.scrollTo('Flutter basics');
     await app.tap('Flutter basics');
+    await tester.scrollUntilVisible(
+      find.text('State'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await app.tap('State');
     expect(app.player.videoId, 'video-e3');
     expect(find.text(app.l10n.lessonOpenNext), findsNothing);
@@ -170,8 +175,7 @@ void main() {
 
     // A failed refresh keeps the list.
     app.courses.nextFailure = const OfflineFailure();
-    await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
-    await tester.pumpAndSettle();
+    await app.refresh();
     expect(find.text('أساسيات البرمجة'), findsOneWidget);
     expect(find.text(app.l10n.errorOffline), findsOneWidget);
   });

@@ -1,3 +1,5 @@
+import '../../creator/domain/creator_application.dart';
+
 /// Why a learner reports a course.
 enum ReportReason {
   inappropriate,
@@ -47,6 +49,14 @@ class PendingCourse {
   final String title;
   final bool isArabic;
   final String creatorNickname;
+}
+
+/// An application to make courses that waits for an admin.
+class PendingApplication {
+  const PendingApplication({required this.nickname, required this.application});
+
+  final String nickname;
+  final CreatorApplication application;
 }
 
 class BlockedCreator {

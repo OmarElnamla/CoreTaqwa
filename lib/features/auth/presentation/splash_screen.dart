@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
+import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'auth_controller.dart';
@@ -12,32 +15,34 @@ class SplashScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: switch (ref.watch(startupProvider)) {
-          AsyncError(:final error) => ErrorView(
+    final startup = ref.watch(startupProvider);
+    if (startup case AsyncError(:final error)) {
+      return Scaffold(
+        body: SafeArea(
+          child: ErrorView(
             error: error,
             onRetry: () => ref.invalidate(startupProvider),
           ),
-          _ => Center(
+        ),
+      );
+    }
+    return Scaffold(
+      body: SizedBox.expand(
+        child: BrandBackground(
+          child: SafeArea(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: Spacing.lg,
               children: [
-                Icon(
-                  Icons.school_outlined,
-                  size: Sizes.icon,
-                  color: theme.colorScheme.primary,
+                const BrandMark(),
+                CircularProgressIndicator(
+                  color: BrandColors.of(context).onHeader,
+                  semanticsLabel: AppLocalizations.of(context).commonLoading,
                 ),
-                const SizedBox(height: Spacing.md),
-                Text(l10n.appName, style: theme.textTheme.headlineMedium),
-                const SizedBox(height: Spacing.lg),
-                CircularProgressIndicator(semanticsLabel: l10n.commonLoading),
               ],
             ),
           ),
-        },
+        ),
       ),
     );
   }

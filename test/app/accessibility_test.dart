@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +79,10 @@ void main() {
       await check(app, 'lesson', contrast: false);
       await app.tap('لون');
       await check(app, 'quiz', contrast: false);
+      await app.tap(app.l10n.commonNext);
+      await app.tap('صحيح');
+      await app.tap(app.l10n.quizSubmit);
+      await check(app, 'quiz result');
       await app.back();
       await app.back();
       await app.tap(app.l10n.navLearning);
@@ -85,6 +90,12 @@ void main() {
       await app.tap(app.l10n.navCreate);
       await check(app, 'create as a guest');
       await app.tap(app.l10n.navProfile);
+      // Away from a heading that the bottom bar cuts off.
+      await app.tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, -80),
+      );
+      await app.tester.pumpAndSettle();
       await check(app, 'profile of a guest');
       await app.tap(app.l10n.authLogIn);
       await check(app, 'log in', contrast: false);
@@ -124,9 +135,25 @@ void main() {
       await app.creator.submit(id);
       await app.tap(app.l10n.creatorNewCourse);
       await check(app, 'course form', contrast: false);
+      await app.tap(app.l10n.creatorLimited);
+      // Down to the end, but without a button that is half scrolled out.
+      await app.tester.ensureVisible(find.text(app.l10n.commonSave));
+      await app.tester.pumpAndSettle();
+      await app.tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 60),
+      );
+      await app.tester.pumpAndSettle();
+      await check(app, 'end of the course form', contrast: false);
+      // Without changes, Back does not ask.
+      await app.tap(app.l10n.creatorLimited);
       await app.back();
       await app.tap(app.l10n.navProfile);
       await check(app, 'profile');
+      app.creator.decide('badr-id', ApplicationStatus.pending);
+      await app.tap(app.l10n.applicationsTitle);
+      await check(app, 'applications');
+      await app.back();
       await app.tap(app.l10n.reviewQueue);
       await check(app, 'review queue');
       await app.tap('Waiting course');

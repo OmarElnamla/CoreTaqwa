@@ -1,8 +1,8 @@
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/language.dart';
+import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
-import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +15,7 @@ void main() {
     WidgetTester tester,
     AppLanguage language, {
     String? nickname = 'member',
+    bool isApproved = true,
   }) async {
     final app = TestApp(
       tester,
@@ -22,6 +23,7 @@ void main() {
       status: const Registered('member-id', email: 'member@example.com'),
     );
     if (nickname != null) app.profiles.nicknames['member-id'] = nickname;
+    if (isApproved) app.creator.approve('member-id');
     await app.start();
     await app.tap(app.l10n.navCreate);
     return app;
@@ -154,12 +156,7 @@ void main() {
     List<String> titles() => [
       for (final s in app.creator.courses[course.id]!.sections) s.title,
     ];
-    await tester.fling(
-      find.byType(CustomScrollView),
-      const Offset(0, 400),
-      1000,
-    );
-    await tester.pumpAndSettle();
+    await app.refresh();
     await app.tap('My course');
 
     await menu(app, 'First section', l10n.creatorMoveDown);
@@ -213,12 +210,7 @@ void main() {
     final app = await open(tester, language);
     final l10n = app.l10n;
     final course = await addCourse(app);
-    await tester.fling(
-      find.byType(CustomScrollView),
-      const Offset(0, 400),
-      1000,
-    );
-    await tester.pumpAndSettle();
+    await app.refresh();
     await app.tap('My course');
     await app.tap('First lesson');
     await app.type(l10n.creatorLink, 'https://youtu.be/aqz-KE-bpKQ');
@@ -251,12 +243,7 @@ void main() {
     final l10n = app.l10n;
     final course = await addCourse(app);
     app.creator.replace(course.id, status: CourseStatus.published);
-    await tester.fling(
-      find.byType(CustomScrollView),
-      const Offset(0, 400),
-      1000,
-    );
-    await tester.pumpAndSettle();
+    await app.refresh();
     await app.tap('My course');
     expect(find.text(l10n.creatorPublishedBody), findsOneWidget);
     await app.tap(l10n.creatorReopen);
@@ -276,12 +263,7 @@ void main() {
     final app = await open(tester, language);
     final l10n = app.l10n;
     final course = await addCourse(app);
-    await tester.fling(
-      find.byType(CustomScrollView),
-      const Offset(0, 400),
-      1000,
-    );
-    await tester.pumpAndSettle();
+    await app.refresh();
     await app.tap('My course');
     await app.tap(l10n.creatorAddLesson);
     await app.type(l10n.creatorTitle, 'Second lesson');
@@ -308,12 +290,7 @@ void main() {
     final app = await open(tester, language);
     final l10n = app.l10n;
     await addCourse(app);
-    await tester.fling(
-      find.byType(CustomScrollView),
-      const Offset(0, 400),
-      1000,
-    );
-    await tester.pumpAndSettle();
+    await app.refresh();
     await app.tap('My course');
     await app.tap(l10n.creatorAddSection);
     await app.type(l10n.creatorTitle, 'Typed once');

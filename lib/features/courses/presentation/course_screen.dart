@@ -5,9 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/video/video_stage.dart';
+import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/dialogs.dart';
+import '../../../core/widgets/list_group.dart';
+import '../../../core/widgets/progress_summary.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tag.dart';
+import '../../../core/widgets/video_thumbnail.dart';
+import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../lessons/presentation/progress_controller.dart';
@@ -142,64 +149,140 @@ class _CourseBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final next = course.nextLesson;
-    return ListView(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.md),
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CourseText(
-                course.title,
+    final content = [
+      _CourseIntro(course: course),
+      for (final section in course.sections) ...[
+        const SizedBox(height: Spacing.lg),
+        CourseText(
+          section.title,
+          isArabic: course.isArabic,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: Spacing.sm),
+        ListGroup(
+          children: [
+            for (final lesson in section.lessons)
+              _LessonTile(
+                lesson: lesson,
                 isArabic: course.isArabic,
-                style: theme.textTheme.headlineSmall,
+                isNext: lesson.id == course.nextLesson?.id,
+                onTap: () => context.go(Routes.lesson(location, lesson.id)),
               ),
-              const SizedBox(height: Spacing.xs),
-              Text(
-                l10n.courseBy(course.creatorNickname),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+          ],
+        ),
+      ],
+    ];
+    if (course.trailerVideoId case final trailer?) {
+      return VideoStage(
+        videoId: trailer,
+        children: [
+          Row(
+            children: [
+              Expanded(child: YouTubeLogo(videoId: trailer)),
+              Tag(icon: Icons.movie_outlined, label: l10n.courseTrailer),
+            ],
+          ),
+          ...content,
+        ],
+      );
+    }
+    final cover = course.lessons
+        .where((lesson) => !lesson.isQuiz)
+        .firstOrNull
+        ?.videoId;
+    return ListView(
+      padding: const EdgeInsets.all(Spacing.md),
+      children: [
+        if (cover != null) ...[
+          VideoThumbnail(videoId: cover),
+          const SizedBox(height: Spacing.md),
+        ],
+        ...content,
+      ],
+    );
+  }
+}
+
+/// Title, creator, facts, description and the progress so far.
+class _CourseIntro extends StatelessWidget {
+  const _CourseIntro({required this.course});
+
+  final Course course;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final quizzes = course.lessons.where((lesson) => lesson.isQuiz).length;
+    final lessons = course.lessons.length - quizzes;
+    final done = course.lessons
+        .where((lesson) => lesson.progress.isCompleted)
+        .length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CourseText(
+          course.title,
+          isArabic: course.isArabic,
+          style: theme.textTheme.headlineSmall,
+        ),
+        const SizedBox(height: Spacing.xs),
+        Text(
+          l10n.courseBy(course.creatorNickname),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: Spacing.md),
+        Wrap(
+          spacing: Spacing.sm,
+          runSpacing: Spacing.sm,
+          children: [
+            Tag(
+              icon: Icons.translate,
+              tone: TagTone.primary,
+              label: course.isArabic
+                  ? l10n.languageArabic
+                  : l10n.languageEnglish,
+            ),
+            if (lessons > 0)
+              Tag(
+                icon: Icons.play_circle_outline,
+                label: l10n.courseLessons(lessons),
               ),
-              if (course.description.isNotEmpty) ...[
-                const SizedBox(height: Spacing.md),
-                CourseText(course.description, isArabic: course.isArabic),
-              ],
-              if (next == null && course.lessons.isNotEmpty) ...[
-                const SizedBox(height: Spacing.md),
-                Text(
+            if (quizzes > 0)
+              Tag(
+                icon: Icons.quiz_outlined,
+                label: l10n.courseQuizzes(quizzes),
+              ),
+            if (course.closesAt case final closesAt?)
+              ClosingTag(closesAt: closesAt),
+          ],
+        ),
+        if (course.description.isNotEmpty) ...[
+          const SizedBox(height: Spacing.md),
+          CourseText(course.description, isArabic: course.isArabic),
+        ],
+        if (course.isStarted) ...[
+          const SizedBox(height: Spacing.lg),
+          ProgressSummary(done: done, total: course.lessons.length),
+        ],
+        if (course.nextLesson == null && course.lessons.isNotEmpty) ...[
+          const SizedBox(height: Spacing.sm),
+          Row(
+            spacing: Spacing.sm,
+            children: [
+              Icon(Icons.emoji_events, color: theme.colorScheme.primary),
+              Expanded(
+                child: Text(
                   l10n.courseCompleted,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.primary,
                   ),
                 ),
-              ],
+              ),
             ],
           ),
-        ),
-        for (final section in course.sections) ...[
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              Spacing.md,
-              Spacing.lg,
-              Spacing.md,
-              Spacing.xs,
-            ),
-            child: CourseText(
-              section.title,
-              isArabic: course.isArabic,
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
-          for (final lesson in section.lessons)
-            _LessonTile(
-              lesson: lesson,
-              isArabic: course.isArabic,
-              isNext: lesson.id == next?.id,
-              onTap: () => context.go(Routes.lesson(location, lesson.id)),
-            ),
         ],
       ],
     );
@@ -222,17 +305,30 @@ class _LessonTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     final isDone = lesson.progress.isCompleted;
-    final status = isDone
-        ? l10n.lessonCompleted
-        : isNext
-        ? l10n.lessonNext
-        : null;
+    final facts = [
+      if (lesson.isQuiz) l10n.quizTitle,
+      if (isDone) l10n.lessonCompleted else if (isNext) l10n.lessonNext,
+    ];
     return ListTile(
       selected: isNext,
-      leading: Icon(isDone ? Icons.check_circle : Icons.play_circle_outline),
+      selectedTileColor: colors.primaryContainer,
+      selectedColor: colors.onPrimaryContainer,
+      leading: Icon(
+        isDone
+            ? Icons.check_circle
+            : lesson.isQuiz
+            ? Icons.quiz_outlined
+            : Icons.play_circle_outline,
+      ),
       title: CourseText(lesson.title, isArabic: isArabic),
-      subtitle: status == null ? null : Text(status),
+      subtitle: facts.isEmpty
+          ? null
+          : Wrap(
+              spacing: Spacing.md,
+              children: [for (final fact in facts) Text(fact)],
+            ),
       onTap: onTap,
     );
   }

@@ -38,8 +38,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Answers both questions, from the first one, and submits.
   Future<void> answer(TestApp app, String first, String second) async {
     await app.tap(first);
+    await app.tap(app.l10n.commonNext);
     await app.tap(second);
     await app.tap(app.l10n.quizSubmit);
   }
@@ -55,9 +57,19 @@ void main() {
       tester.widget<Text>(find.text('ما المتغير؟')).textDirection,
       TextDirection.rtl,
     );
-    expect(canSubmit(tester, app), isFalse);
+    expect(find.text(app.l10n.quizQuestionNumber(1, 2)), findsOneWidget);
+    expect(find.text('يمكن تغيير قيمته.'), findsNothing);
+    await app.tap(app.l10n.commonNext);
+    expect(
+      find.text(app.l10n.quizQuestionNumber(1, 2)),
+      findsOneWidget,
+      reason: 'the answer is missing',
+    );
     await app.tap('لون');
+    await app.tap(app.l10n.commonNext);
+    expect(find.text(app.l10n.quizQuestionNumber(2, 2)), findsOneWidget);
     expect(canSubmit(tester, app), isFalse, reason: 'one answer is missing');
+    await app.tap(app.l10n.commonPrevious);
 
     await answer(app, 'لون', 'صحيح');
     expect(find.text(app.l10n.quizNotPassed), findsOneWidget);
@@ -70,19 +82,14 @@ void main() {
     expect(find.text(app.l10n.quizRight), findsOneWidget);
     expect(find.text(app.l10n.quizWrong), findsOneWidget);
 
-    // Graded answers cannot be changed.
-    await app.tap('اسم لقيمة');
-    expect(app.quizzes.submitted, hasLength(1));
-    expect(
-      tester
-          .widget<RadioGroup<String>>(find.byType(RadioGroup<String>).first)
-          .groupValue,
-      'q1-wrong',
-    );
+    // The result repeats the given answers. They cannot be changed.
+    expect(find.text('لون'), findsOneWidget);
+    expect(find.text('اسم لقيمة'), findsNothing);
+    expect(find.byType(RadioGroup<String>), findsNothing);
 
     await app.tap(app.l10n.quizRetry);
     expect(find.text(app.l10n.quizWrong), findsNothing);
-    expect(canSubmit(tester, app), isFalse, reason: 'answers are cleared');
+    expect(find.text(app.l10n.quizChoose), findsOneWidget);
     await answer(app, 'اسم لقيمة', 'صحيح');
     expect(find.text(app.l10n.quizPassed), findsOneWidget);
     expect(find.text(app.l10n.quizScore(100)), findsOneWidget);
@@ -166,8 +173,13 @@ void main() {
     app.progress.openQuizzes.clear();
     await app.back();
     await app.back();
-    await tester.scrollUntilVisible(find.text('Flutter basics'), 200);
+    await app.scrollTo('Flutter basics');
     await app.tap('Flutter basics');
+    await tester.scrollUntilVisible(
+      find.text('State'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await app.tap('State');
     expect(find.text(app.l10n.quizTitle), findsNothing);
     expect(find.text(app.l10n.lessonRule), findsOneWidget);
@@ -182,6 +194,7 @@ void main() {
     await tester.pumpAndSettle();
     final gate = app.quizzes.gate = Completer<void>();
     await app.tap('اسم لقيمة');
+    await app.tap(app.l10n.commonNext);
     await app.tap('صحيح');
     final submit = find.widgetWithText(FilledButton, app.l10n.quizSubmit);
     await tester.ensureVisible(submit);
@@ -207,6 +220,7 @@ void main() {
     await app.tap('اسم لقيمة');
     await app.back();
     await app.tap(app.l10n.courseStart);
+    // It continues at the first question without an answer.
     await app.tap('صحيح');
     await app.tap(app.l10n.quizSubmit);
     expect(find.text(app.l10n.quizPassed), findsOneWidget);
@@ -215,7 +229,8 @@ void main() {
     await app.back();
     await app.tap(app.l10n.commonContinue);
     await tester.pumpAndSettle();
-    expect(canSubmit(tester, app), isFalse);
+    expect(find.text(app.l10n.quizQuestionNumber(1, 2)), findsOneWidget);
+    expect(find.text(app.l10n.quizChoose), findsOneWidget);
   });
 
   testInBothLanguages('too many attempts are explained', (

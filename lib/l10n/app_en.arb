@@ -62,8 +62,8 @@
   },
   "courseStart": "Start",
   "courseCompleted": "Course complete",
-  "courseUnavailable": "This course is no longer available.",
-  "learningProgress": "{done} of {total} lessons complete",
+  "courseUnavailable": "This course is closed or no longer available.",
+  "learningProgress": "{done} of {total} complete",
   "@learningProgress": {
     "placeholders": {
       "done": {
@@ -122,7 +122,6 @@
       }
     }
   },
-  "quizAnswerAll": "Answer every question to submit.",
   "quizSubmit": "Submit answers",
   "quizRight": "Right",
   "quizWrong": "Wrong",
@@ -247,7 +246,7 @@
   "creatorDescription": "Description",
   "creatorAddSection": "Add section",
   "creatorAddLesson": "Add lesson",
-  "creatorSectionEmpty": "No lessons yet.",
+  "creatorSectionEmpty": "Nothing here yet.",
   "creatorOptionsFor": "Options for {name}",
   "@creatorOptionsFor": {
     "placeholders": {
@@ -296,7 +295,7 @@
   "creatorLocked": "This course can't be changed now.",
   "creatorNotSubmitted": "The course is not ready yet:",
   "creatorNoSections": "Add at least one section.",
-  "creatorEmptySection": "Every section needs a lesson.",
+  "creatorEmptySection": "Every section needs a lesson or a quiz.",
   "creatorMissingAnswer": "Every question needs a correct answer.",
   "creatorLink": "YouTube link",
   "creatorLinkHelp": "For example: https://youtu.be/...",
@@ -400,5 +399,117 @@
   "reportsTitle": "Reports",
   "reportsEmpty": "No open reports.",
   "reportOpenCourse": "Open course",
-  "reportDismiss": "Dismiss"
+  "reportDismiss": "Dismiss",
+  "commonPrevious": "Previous",
+  "commonMinLength": "Use at least {count} characters.",
+  "@commonMinLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHeadline": "What do you want to learn?",
+  "searchHint": "Search courses and creators",
+  "searchClear": "Clear search",
+  "filterAll": "All",
+  "searchEmpty": "Nothing found. Try other words or another language.",
+  "courseQuizzes": "{count, plural, =1{1 quiz} other{{count} quizzes}}",
+  "@courseQuizzes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "courseClosesDays": "{count, plural, =1{Closes in 1 day} other{Closes in {count} days}}",
+  "@courseClosesDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "courseClosesHours": "{count, plural, =1{Closes in 1 hour} other{Closes in {count} hours}}",
+  "@courseClosesHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "courseClosed": "Closed",
+  "courseTrailer": "Trailer",
+  "learningClosed": "This course is closed now. Your progress is kept.",
+  "quizChoose": "Choose an answer to continue.",
+  "quizYourAnswers": "Your answers",
+  "quizItemRule": "Pass this quiz to complete it.",
+  "quizOpenNext": "Next quiz",
+  "quizUnavailable": "This quiz is no longer available.",
+  "applyTitle": "Teach on CoreTaqwa",
+  "applyBody": "Tell us who you are and what you want to teach. An admin reads every application, so that learners can trust the courses.",
+  "applyStart": "Apply",
+  "applyName": "Your real name",
+  "applySubject": "What do you want to teach?",
+  "applyMotivation": "Why do you want to teach it?",
+  "applyMotivationHelp": "For example, your studies or experience.",
+  "applyLink": "YouTube channel or website (optional)",
+  "applyLinkInvalid": "This is not a web address.",
+  "applyPrivate": "Only you and the admins can read your answers. Learners see only your nickname.",
+  "applySend": "Send application",
+  "applyWaitingTitle": "We got your application",
+  "applyWaitingBody": "An admin will read it. Come back here to see the answer.",
+  "applyCheck": "Check again",
+  "applyRefusedTitle": "Not approved this time",
+  "applyAgain": "Apply again",
+  "applicationsTitle": "Creator applications",
+  "applicationsEmpty": "No applications are waiting.",
+  "applicationName": "Real name",
+  "applicationSubject": "Wants to teach",
+  "applicationMotivation": "Why",
+  "applicationReason": "Reason for the applicant",
+  "applicationApproved": "{nickname} can now make courses.",
+  "@applicationApproved": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "applicationRefused": "The application was rejected.",
+  "applicationChanged": "This application changed since you opened the list. Please look at it again.",
+  "creatorTrailer": "Trailer link (optional)",
+  "creatorTrailerHelp": "A short YouTube video at the top of the course page.",
+  "creatorLimited": "Open for a limited time",
+  "creatorLimitedBody": "The time starts when an admin approves the course. Then it closes by itself.",
+  "creatorDays": "Number of days",
+  "creatorDaysInvalid": "Enter a number from 1 to 365.",
+  "creatorOpenDays": "{count, plural, =1{Open for 1 day after approval} other{Open for {count} days after approval}}",
+  "@creatorOpenDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorClosedBody": "The time is over, so learners can no longer open this course.",
+  "creatorOpenAgain": "Open again",
+  "creatorOpenAgainBody": "Learners can open it right away. No new review is needed.",
+  "creatorAddQuiz": "Add quiz",
+  "creatorSeparateQuiz": "Separate quiz",
+  "creatorSeparateQuizIntro": "A quiz without a video, between the lessons. You add the questions in the next step.",
+  "creatorSeparateQuizEmpty": "Add the first question.",
+  "creatorSeparateQuizCount": "{count, plural, =0{No questions yet} =1{1 question} other{{count} questions}}",
+  "@creatorSeparateQuizCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorDeleteQuizTitle": "Delete this quiz?",
+  "creatorDeleteQuizBody": "Its questions, and the progress learners made in it, will be deleted too.",
+  "creatorEmptyQuiz": "Every separate quiz needs a question.",
+  "profileAdmin": "Admin",
+  "profileMore": "More"
 }

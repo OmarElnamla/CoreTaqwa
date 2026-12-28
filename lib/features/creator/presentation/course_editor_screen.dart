@@ -4,15 +4,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/creator_repository.dart';
 import '../domain/managed_course.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
+import 'open_days_field.dart';
 
 /// A creator's own course: its content, and its way to being public.
 class CourseEditorScreen extends ConsumerWidget {
@@ -85,6 +89,15 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     if (confirmed && mounted) await submit(_controller.returnToDraft);
   }
 
+  Future<void> _openAgain() async {
+    final choice = await showOpenAgainDialog(
+      context,
+      days: _course.details.openDays,
+    );
+    if (choice == null || !mounted) return;
+    await submit(() => _controller.openAgain(days: choice.days));
+  }
+
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showConfirmation(
@@ -150,8 +163,12 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showConfirmation(
       context,
-      title: l10n.creatorDeleteLessonTitle,
-      body: l10n.creatorDeleteLessonBody,
+      title: lesson.isQuiz
+          ? l10n.creatorDeleteQuizTitle
+          : l10n.creatorDeleteLessonTitle,
+      body: lesson.isQuiz
+          ? l10n.creatorDeleteQuizBody
+          : l10n.creatorDeleteLessonBody,
       confirm: l10n.commonDelete,
       isDestructive: true,
     );
@@ -169,7 +186,17 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     return FormPage(
       title: l10n.creatorEditCourse,
       children: [
-        CourseStatusLabel(status: _course.status),
+        Wrap(
+          spacing: Spacing.sm,
+          runSpacing: Spacing.sm,
+          children: [
+            CourseStatusLabel(
+              status: _course.status,
+              isClosed: _course.isClosed,
+            ),
+            CourseExtras(course: _course),
+          ],
+        ),
         if (_course.status == CourseStatus.rejected)
           RejectionReason(reason: _course.rejectionReason ?? ''),
         CourseText(
@@ -265,6 +292,18 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
               onPressed: () => submit(_controller.returnToDraft),
             ),
           ],
+          CourseStatus.published when _course.isClosed => [
+            Text(l10n.creatorClosedBody),
+            BusyButton(
+              label: l10n.creatorOpenAgain,
+              busy: busy,
+              onPressed: _openAgain,
+            ),
+            OutlinedButton(
+              onPressed: busy ? null : _editPublished,
+              child: Text(l10n.creatorReopen),
+            ),
+          ],
           CourseStatus.published => [
             Text(l10n.creatorPublishedBody),
             BusyButton(
@@ -274,6 +313,35 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
             ),
           ],
         },
+      ],
+    );
+  }
+}
+
+/// The trailer and the time limit, if any.
+class CourseExtras extends StatelessWidget {
+  const CourseExtras({required this.course, super.key});
+
+  final ManagedCourse course;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isPublished = course.status == CourseStatus.published;
+    return Wrap(
+      spacing: Spacing.sm,
+      runSpacing: Spacing.sm,
+      children: [
+        if (course.details.trailerVideoId != null)
+          Tag(icon: Icons.movie_outlined, label: l10n.courseTrailer),
+        if (isPublished && !course.isClosed && course.closesAt != null)
+          ClosingTag(closesAt: course.closesAt!)
+        else if (!isPublished && course.details.openDays != null)
+          Tag(
+            icon: Icons.schedule,
+            tone: TagTone.time,
+            label: l10n.creatorOpenDays(course.details.openDays!),
+          ),
       ],
     );
   }
@@ -303,52 +371,58 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final canEdit = menu != null;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            title: CourseText(
-              section.title,
-              isArabic: course.isArabic,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            trailing: menu,
+    return ListGroup(
+      children: [
+        ListTile(
+          title: CourseText(
+            section.title,
+            isArabic: course.isArabic,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-          for (final lesson in section.lessons)
-            ListTile(
-              leading: const Icon(Icons.play_circle_outline),
-              title: CourseText(
-                lesson.details.title,
-                isArabic: course.isArabic,
-              ),
-              subtitle: Text(l10n.creatorQuestionCount(lesson.quiz.length)),
-              trailing: lessonMenu?.call(lesson),
-              onTap: canEdit
-                  ? () => context.go(Routes.editLesson(course.id, lesson.id))
-                  : null,
+          trailing: menu,
+        ),
+        for (final lesson in section.lessons)
+          ListTile(
+            leading: Icon(
+              lesson.isQuiz ? Icons.quiz_outlined : Icons.play_circle_outline,
             ),
-          if (section.lessons.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-              child: Text(l10n.creatorSectionEmpty),
+            title: CourseText(lesson.details.title, isArabic: course.isArabic),
+            subtitle: Text(
+              lesson.isQuiz
+                  ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
+                  : l10n.creatorQuestionCount(lesson.quiz.length),
             ),
-          if (canEdit)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () =>
-                    context.go(Routes.newLesson(course.id, section.id)),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.creatorAddLesson),
-              ),
-            )
-          else
-            const SizedBox(height: Spacing.sm),
-        ],
-      ),
+            trailing: lessonMenu?.call(lesson),
+            onTap: canEdit
+                ? () => context.go(Routes.editLesson(course.id, lesson.id))
+                : null,
+          ),
+        if (section.lessons.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(Spacing.md),
+            child: Text(l10n.creatorSectionEmpty),
+          ),
+        if (canEdit)
+          Padding(
+            padding: const EdgeInsets.all(Spacing.xs),
+            child: Wrap(
+              children: [
+                TextButton.icon(
+                  onPressed: () =>
+                      context.go(Routes.newLesson(course.id, section.id)),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.creatorAddLesson),
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      context.go(Routes.newQuiz(course.id, section.id)),
+                  icon: const Icon(Icons.quiz_outlined),
+                  label: Text(l10n.creatorAddQuiz),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -422,6 +496,7 @@ class _ProblemList extends StatelessWidget {
                   Text(switch (problem) {
                     CourseProblem.noSections => l10n.creatorNoSections,
                     CourseProblem.emptySection => l10n.creatorEmptySection,
+                    CourseProblem.emptyQuiz => l10n.creatorEmptyQuiz,
                     CourseProblem.missingAnswer => l10n.creatorMissingAnswer,
                   }),
               ],

@@ -1,3 +1,6 @@
+/// What Home shows: the searched words and the language of the courses.
+typedef CourseFilter = ({String query, bool? isArabic});
+
 /// A published course as listed on Home.
 class CourseSummary {
   const CourseSummary({
@@ -7,6 +10,8 @@ class CourseSummary {
     required this.creatorNickname,
     required this.lessonCount,
     required this.coverVideoId,
+    this.quizCount = 0,
+    this.closesAt,
   });
 
   final String id;
@@ -17,8 +22,14 @@ class CourseSummary {
   final String creatorNickname;
   final int lessonCount;
 
-  /// The first lesson's video. Null when the course has no lessons.
+  /// Separate quizzes, not those below a video.
+  final int quizCount;
+
+  /// The trailer, or else the first lesson. Null when there is no video.
   final String? coverVideoId;
+
+  /// Null when the course stays open.
+  final DateTime? closesAt;
 }
 
 /// A course the user has started, as listed in My Learning.
@@ -30,6 +41,8 @@ class StartedCourse {
     required this.coverVideoId,
     required this.lessonCount,
     required this.completedCount,
+    this.closesAt,
+    this.isClosed = false,
   });
 
   final String id;
@@ -38,8 +51,14 @@ class StartedCourse {
   final String? title;
   final bool isArabic;
   final String? coverVideoId;
+
+  /// Lessons and separate quizzes.
   final int lessonCount;
   final int completedCount;
+  final DateTime? closesAt;
+
+  /// The time of a limited course is over.
+  final bool isClosed;
 }
 
 /// A course with all its lessons.
@@ -52,6 +71,8 @@ class Course {
     required this.creatorId,
     required this.creatorNickname,
     required this.sections,
+    this.trailerVideoId,
+    this.closesAt,
   });
 
   final String id;
@@ -61,6 +82,8 @@ class Course {
   final String creatorId;
   final String creatorNickname;
   final List<Section> sections;
+  final String? trailerVideoId;
+  final DateTime? closesAt;
 
   List<Lesson> get lessons => [
     for (final section in sections) ...section.lessons,
@@ -86,6 +109,8 @@ class Course {
     isArabic: isArabic,
     creatorId: creatorId,
     creatorNickname: creatorNickname,
+    trailerVideoId: trailerVideoId,
+    closesAt: closesAt,
     sections: [
       for (final section in sections)
         Section(
@@ -111,6 +136,7 @@ class Section {
   final List<Lesson> lessons;
 }
 
+/// A video, a video with a quiz, or a quiz alone.
 class Lesson {
   const Lesson({
     required this.id,
@@ -121,8 +147,12 @@ class Lesson {
 
   final String id;
   final String title;
-  final String videoId;
+
+  /// Null for a separate quiz.
+  final String? videoId;
   final LessonProgress progress;
+
+  bool get isQuiz => videoId == null;
 }
 
 /// What the server has recorded for one lesson.

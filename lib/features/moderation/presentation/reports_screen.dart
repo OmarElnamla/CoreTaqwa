@@ -8,6 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/moderation.dart';
 import 'moderation_providers.dart';
@@ -59,7 +60,6 @@ class _ReportCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Card(
-      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(Spacing.md),
         child: Column(
@@ -71,7 +71,14 @@ class _ReportCard extends StatelessWidget {
               isArabic: report.isArabic,
               style: theme.textTheme.titleMedium,
             ),
-            Text(reportReasonText(report.reason, l10n)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Tag(
+                icon: Icons.flag_outlined,
+                tone: TagTone.error,
+                label: reportReasonText(report.reason, l10n),
+              ),
+            ),
             if (report.details.isNotEmpty) Text(report.details),
             Wrap(
               spacing: Spacing.sm,

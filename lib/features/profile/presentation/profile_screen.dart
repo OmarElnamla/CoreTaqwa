@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/domain/auth_status.dart';
@@ -46,67 +49,222 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final titleStyle = Theme.of(context).textTheme.titleMedium;
     final status = ref.watch(authControllerProvider);
-    return FormPage(
-      title: l10n.navProfile,
-      children: [
-        if (status is Registered)
-          _RegisteredCard(email: status.email)
-        else
-          const _GuestCard(),
-        if (failure case final failure?) FailureText(failure),
-        Text(l10n.settingsLanguage, style: titleStyle),
-        const LanguageSelector(),
-        Text(l10n.settingsTheme, style: titleStyle),
-        const ThemeSelector(),
-        const Divider(),
-        // The server refuses everyone else, even if they open these screens.
-        if (ref.watch(isAdminProvider).value ?? false) ...[
-          ListTile(
-            leading: const Icon(Icons.rate_review_outlined),
-            title: Text(l10n.reviewQueue),
-            onTap: () => context.go(Routes.reviewQueue),
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BrandTitle(
+              l10n.navProfile,
+              child: _Identity(
+                email: status is Registered ? status.email : null,
+              ),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: Sizes.maxFormWidth),
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Spacing.md,
+                    children: _sections(status),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _sections(AuthStatus status) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      if (status is Registered) const _NicknameCard() else const _GuestCard(),
+      if (failure case final failure?) FailureText(failure),
+      // The server refuses everyone else, even if they open these screens.
+      if (ref.watch(isAdminProvider).value ?? false)
+        _Group(
+          title: l10n.profileAdmin,
+          children: [
+            _Link(
+              icon: Icons.how_to_reg_outlined,
+              label: l10n.applicationsTitle,
+              route: Routes.applications,
+            ),
+            _Link(
+              icon: Icons.rate_review_outlined,
+              label: l10n.reviewQueue,
+              route: Routes.reviewQueue,
+            ),
+            _Link(
+              icon: Icons.flag_outlined,
+              label: l10n.reportsTitle,
+              route: Routes.reports,
+            ),
+          ],
+        ),
+      _Group(
+        title: l10n.profileSettings,
+        children: [
+          _Setting(
+            label: l10n.settingsLanguage,
+            selector: const LanguageSelector(),
           ),
-          ListTile(
-            leading: const Icon(Icons.flag_outlined),
-            title: Text(l10n.reportsTitle),
-            onTap: () => context.go(Routes.reports),
-          ),
+          _Setting(label: l10n.settingsTheme, selector: const ThemeSelector()),
         ],
-        ListTile(
-          leading: const Icon(Icons.person_off_outlined),
-          title: Text(l10n.blockedTitle),
-          onTap: () => context.go(Routes.blocked),
-        ),
-        ListTile(
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: Text(l10n.legalTitle),
-          onTap: () => context.go(Routes.profileLegal),
-        ),
-        if (status is Registered) ...[
+      ),
+      _Group(
+        title: l10n.profileMore,
+        children: [
+          _Link(
+            icon: Icons.person_off_outlined,
+            label: l10n.blockedTitle,
+            route: Routes.blocked,
+          ),
+          _Link(
+            icon: Icons.privacy_tip_outlined,
+            label: l10n.legalTitle,
+            route: Routes.profileLegal,
+          ),
           ListTile(
             leading: const Icon(Icons.logout),
-            title: Text(l10n.authLogOut),
+            title: Text(
+              status is Registered ? l10n.authLogOut : l10n.profileLeaveGuest,
+            ),
             enabled: !busy,
-            onTap: _logOut,
+            onTap: status is Registered ? _logOut : _leaveGuest,
           ),
-          ListTile(
-            leading: const Icon(Icons.delete_outline),
-            title: Text(l10n.deleteAccountTitle),
-            enabled: !busy,
-            onTap: () => context.go(Routes.deleteAccount),
+          if (status is Registered)
+            _Link(
+              icon: Icons.delete_outline,
+              label: l10n.deleteAccountTitle,
+              route: Routes.deleteAccount,
+              enabled: !busy,
+            ),
+        ],
+      ),
+    ];
+  }
+}
+
+/// Who is using the app: a letter, the nickname, and the own email.
+class _Identity extends ConsumerWidget {
+  const _Identity({required this.email});
+
+  /// Null for a guest.
+  final String? email;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final brand = BrandColors.of(context);
+    final nickname = email == null
+        ? null
+        : ref.watch(nicknameControllerProvider).value;
+    final name = email == null ? l10n.profileGuest : nickname;
+    return Row(
+      spacing: Spacing.md,
+      children: [
+        ExcludeSemantics(
+          child: CircleAvatar(
+            radius: 28,
+            backgroundColor: brand.onHeader,
+            foregroundColor: brand.header,
+            child: nickname == null
+                ? const Icon(Icons.person_outline)
+                : Text(
+                    nickname.characters.first.toUpperCase(),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: brand.header,
+                    ),
+                  ),
           ),
-        ] else
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.profileLeaveGuest),
-            enabled: !busy,
-            onTap: _leaveGuest,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (name != null)
+                Text(
+                  name,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: brand.onHeader,
+                  ),
+                ),
+              if (email case final email?)
+                Text(email, textDirection: TextDirection.ltr),
+            ],
           ),
+        ),
       ],
     );
   }
+}
+
+/// A titled card of rows.
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Spacing.sm,
+    children: [
+      Semantics(
+        header: true,
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      ),
+      ListGroup(children: children),
+    ],
+  );
+}
+
+class _Link extends StatelessWidget {
+  const _Link({
+    required this.icon,
+    required this.label,
+    required this.route,
+    this.enabled = true,
+  });
+
+  final IconData icon;
+  final String label;
+  final String route;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Icon(icon),
+    title: Text(label),
+    trailing: const Icon(Icons.chevron_right),
+    enabled: enabled,
+    onTap: () => context.go(route),
+  );
+}
+
+class _Setting extends StatelessWidget {
+  const _Setting({required this.label, required this.selector});
+
+  final String label;
+  final Widget selector;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(Spacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.sm,
+      children: [Text(label), selector],
+    ),
+  );
 }
 
 class _GuestCard extends StatelessWidget {
@@ -122,10 +280,6 @@ class _GuestCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Spacing.sm,
           children: [
-            Text(
-              l10n.profileGuest,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
             Text(l10n.profileGuestBody),
             FilledButton(
               onPressed: () => context.go(Routes.profileSignUp),
@@ -142,10 +296,8 @@ class _GuestCard extends StatelessWidget {
   }
 }
 
-class _RegisteredCard extends ConsumerWidget {
-  const _RegisteredCard({required this.email});
-
-  final String email;
+class _NicknameCard extends ConsumerWidget {
+  const _NicknameCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,13 +311,10 @@ class _RegisteredCard extends ConsumerWidget {
           spacing: Spacing.sm,
           children: [
             switch (ref.watch(nicknameControllerProvider)) {
-              AsyncData(value: final nickname?) => ListTile(
+              AsyncData(value: _?) => ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(
-                  nickname,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                subtitle: Text(l10n.nicknameTitle),
+                leading: const Icon(Icons.badge_outlined),
+                title: Text(l10n.nicknameTitle),
                 trailing: const Icon(Icons.edit_outlined),
                 onTap: edit,
               ),
@@ -184,10 +333,6 @@ class _RegisteredCard extends ConsumerWidget {
               ),
               _ => LinearProgressIndicator(semanticsLabel: l10n.commonLoading),
             },
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(email, textDirection: TextDirection.ltr),
-            ),
             const EmailHiddenNote(),
           ],
         ),

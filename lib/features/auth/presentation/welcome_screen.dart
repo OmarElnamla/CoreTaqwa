@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/brand_header.dart';
+import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -34,28 +36,40 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
-        child: MessageView(
-          icon: Icons.school_outlined,
-          title: l10n.welcomeTitle,
-          message: l10n.welcomeBody,
-          actions: [
-            if (failure case final failure?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Spacing.sm),
-                child: FailureText(failure),
-              ),
-            BusyButton(
-              label: l10n.authLogIn,
-              busy: false,
-              onPressed: () => busy ? null : context.go(Routes.welcomeLogIn),
-            ),
-            OutlinedButton(
-              onPressed: busy
-                  ? null
-                  : () => submit(
-                      ref.read(authControllerProvider.notifier).startGuest,
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BrandHeader(child: Center(child: BrandMark())),
+            Expanded(
+              child: MessageView(
+                icon: Icons.waving_hand_outlined,
+                title: l10n.welcomeTitle,
+                message: l10n.welcomeBody,
+                actions: [
+                  if (failure case final failure?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Spacing.sm),
+                      child: FailureText(failure),
                     ),
-              child: Text(busy ? l10n.commonLoading : l10n.welcomeGuest),
+                  BusyButton(
+                    label: l10n.authLogIn,
+                    busy: false,
+                    onPressed: () =>
+                        busy ? null : context.go(Routes.welcomeLogIn),
+                  ),
+                  OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => submit(
+                            ref
+                                .read(authControllerProvider.notifier)
+                                .startGuest,
+                          ),
+                    child: Text(busy ? l10n.commonLoading : l10n.welcomeGuest),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

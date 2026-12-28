@@ -2,18 +2,17 @@ import 'package:coretaqwa/app/app.dart';
 import 'package:coretaqwa/core/links/links.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
+import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
-import 'package:coretaqwa/features/lessons/presentation/lesson_player.dart';
 import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/settings/presentation/legal_screen.dart';
 import 'package:coretaqwa/l10n/generated/app_localizations.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +39,10 @@ class TestApp {
   /// Addresses opened outside the app.
   final openedLinks = <Uri>[];
   var canOpenLinks = true;
+
+  static final englishTexts = lookupAppLocalizations(
+    AppLanguage.english.locale,
+  );
 
   AppLocalizations get l10n => lookupAppLocalizations(language.locale);
 
@@ -80,6 +83,41 @@ class TestApp {
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
     await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  /// Scrolls the page down until [text] is there.
+  Future<void> scrollTo(String text) => tester.scrollUntilVisible(
+    find.text(text),
+    200,
+    // A search field scrolls too, so the page is named.
+    scrollable: find
+        .descendant(
+          of: find.byType(CustomScrollView).last,
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+
+  /// Pulls the list down to load it again.
+  Future<void> refresh() async {
+    tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView).last,
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position
+        .jumpTo(0);
+    await tester.pump();
+    await tester.fling(
+      find.byType(CustomScrollView).last,
+      const Offset(0, 400),
+      1000,
+    );
     await tester.pumpAndSettle();
   }
 

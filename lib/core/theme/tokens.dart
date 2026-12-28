@@ -10,11 +10,17 @@ abstract final class Spacing {
 }
 
 abstract final class Radii {
-  static const BorderRadius md = BorderRadius.all(Radius.circular(12));
+  static const BorderRadius md = BorderRadius.all(Radius.circular(14));
+  static const BorderRadius lg = BorderRadius.all(Radius.circular(20));
+
+  /// The lower edge of a colored page header.
+  static const BorderRadius header = BorderRadius.vertical(
+    bottom: Radius.circular(28),
+  );
 }
 
 abstract final class Sizes {
-  static const double icon = 64;
+  static const double icon = 40;
   static const double maxFormWidth = 480;
-  static const Size button = Size.fromHeight(48);
+  static const Size button = Size.fromHeight(52);
 }
