@@ -1,4 +1,4 @@
-Last updated: 27 December 2026
+Last updated: 28 December 2026
 
 These terms apply when you use CoreTaqwa. If you do not agree with them, please do not use the app. "We" means the developer of CoreTaqwa, named on its Google Play page.
 
@@ -29,9 +29,11 @@ In courses, quizzes, nicknames and reports you must not:
 You must also not attack the app, avoid its limits, or create many accounts or guests with a script.
 
 # If you create courses
+- You first send an application, and an admin decides about it. Give your real name and true answers. We can refuse an application, and we tell you the reason in the app.
 - Your texts and quizzes stay yours. You allow us to store them and show them to the users of the app, for as long as they are in the app.
 - Videos stay on YouTube and belong to their owners. Use only videos that YouTube allows other apps to show.
 - An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
+- You can open a course for a limited number of days. After that, learners can no longer open it until you open it again.
 - We can reject or remove a course that breaks these terms, and we tell you the reason in the app.
 
 # Reports and blocking

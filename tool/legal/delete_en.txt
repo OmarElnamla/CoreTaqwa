@@ -15,6 +15,7 @@ We cannot recognise a guest by email. Guests that were not used for 180 days are
 
 # What is deleted
 - your email, password, nickname and the data from Google
+- your application to make courses, with your real name
 - your progress, quiz results and blocked creators
 - the courses you made, including the progress of the people learning them
 

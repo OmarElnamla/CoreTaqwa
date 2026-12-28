@@ -1,4 +1,4 @@
-Last updated: 27 December 2026
+Last updated: 28 December 2026
 
 This policy explains what CoreTaqwa knows about you, why, and how you can delete it. "We" means the developer of CoreTaqwa, named on its Google Play page.
 
@@ -22,6 +22,10 @@ If you create an account, also:
 - the nickname you choose
 - the courses, lessons and quizzes you make
 
+If you apply to make courses, also:
+- your real name, what you want to teach, why, and the link to your channel or website if you add one
+- the answer to your application
+
 If you use "Continue with Google", Google also sends us your name, the address of your profile picture and an ID of your Google account. They are stored with your account, and the app does not show them to anyone. We never get your Google password.
 
 On your phone the app keeps your language, your theme, your sign-in and progress that was not sent yet.
@@ -30,12 +34,14 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 - to save your progress and show it on every phone where you log in
 - to check quizzes and show results
 - to send codes when you create an account or reset your password
+- to decide who can make courses
 - to review courses and handle reports
 - to protect the app against misuse
 
 # Who can see it
 - Other users see only your nickname and your published courses.
 - Only you can see your progress, your quiz results and your blocked creators in the app.
+- Only you and the admins can read your application to make courses. Learners never see your real name.
 - Admins see the courses you submit and the reports. A report does not show them who sent it. When they review your course, they can also see your email.
 - Supabase stores the data for us, and an email service delivers our codes. They may use servers in other countries, and may use the data only to provide their service to us.
 - We share data with others only if the law requires it.
@@ -44,6 +50,9 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 CoreTaqwa uses YouTube API Services to play videos. When you see a video or its picture, your phone connects to YouTube, which belongs to Google. Google then receives data such as your IP address, your device and what you watch, may keep cookies or similar data on your phone, and may show ads in the player. Google's own policy applies to this.
 [Google Privacy Policy](http://www.google.com/policies/privacy)
 If you use "Continue with Google", Google knows that you use CoreTaqwa. We do not ask for access to your videos, emails, contacts or anything else in your Google account, and we do not tell Google what you learn here.
+
+# Searching
+The words you search for are sent to our server to find courses. We do not save them.
 
 # How long we keep it
 - Account data: until you delete the account.

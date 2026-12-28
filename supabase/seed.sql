@@ -93,3 +93,33 @@ insert into public.answer_keys (question_id, choice_id) values
   ('9e000000-0000-0000-0000-000000000006', 'ac000000-0000-0000-0000-000000000061'),
   ('9e000000-0000-0000-0000-000000000007', 'ac000000-0000-0000-0000-000000000071')
 on conflict (question_id) do nothing;
+
+-- Phase 6: a course with a trailer and a separate quiz, and a course that is
+-- open for 7 days from the first time this file runs.
+update public.courses set trailer_video_id = 'b_sQ9bMltGU'
+where id = 'c0000000-0000-0000-0000-000000000001' and trailer_video_id is null;
+
+update public.courses set open_days = 7, closes_at = now() + interval '7 days'
+where id = 'c0000000-0000-0000-0000-000000000003' and open_days is null;
+
+insert into public.lessons (id, section_id, title, youtube_video_id, position) values
+  ('1e000000-0000-0000-0000-000000000011', '5ec00000-0000-0000-0000-000000000001', 'Test yourself', null, 3)
+on conflict (id) do nothing;
+
+insert into public.questions (id, lesson_id, type, prompt, position) values
+  ('9e000000-0000-0000-0000-000000000008', '1e000000-0000-0000-0000-000000000011', 'multiple_choice', 'Which widget makes a child fill the free space in a Row?', 0),
+  ('9e000000-0000-0000-0000-000000000009', '1e000000-0000-0000-0000-000000000011', 'true_false', 'Wrap starts a new line when its children do not fit.', 1)
+on conflict (id) do nothing;
+
+insert into public.answer_choices (id, question_id, label, position) values
+  ('ac000000-0000-0000-0000-000000000081', '9e000000-0000-0000-0000-000000000008', 'SafeArea', 0),
+  ('ac000000-0000-0000-0000-000000000082', '9e000000-0000-0000-0000-000000000008', 'Expanded', 1),
+  ('ac000000-0000-0000-0000-000000000083', '9e000000-0000-0000-0000-000000000008', 'Center', 2),
+  ('ac000000-0000-0000-0000-000000000091', '9e000000-0000-0000-0000-000000000009', 'True', 0),
+  ('ac000000-0000-0000-0000-000000000092', '9e000000-0000-0000-0000-000000000009', 'False', 1)
+on conflict (id) do nothing;
+
+insert into public.answer_keys (question_id, choice_id) values
+  ('9e000000-0000-0000-0000-000000000008', 'ac000000-0000-0000-0000-000000000082'),
+  ('9e000000-0000-0000-0000-000000000009', 'ac000000-0000-0000-0000-000000000091')
+on conflict (question_id) do nothing;
