@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-29
+- Phase 8 built at the owner's request: an AI helper that turns a playlist into a draft course, and a WhatsApp or Telegram link for a course.
+- Decided with the owner: the helper only organizes and writes no quizzes, it uses Claude Opus 5.6 with 10 uses per creator in a day, and only registered users see a group link. Group links were out of scope before.
+- First server function outside the database (`organize-course`), because the keys must never be in the app.
+- Checked with stand-ins for Claude and YouTube, on the emulator and against the real function. The real services still have to be tried, with the owner's keys.
+- The privacy policy, the terms and the data safety table now cover both.
+
 ## 2026-12-28
 - Courses can open and close at a chosen day and time, at the owner's request (FR-41, FR-51). Decided with the owner: the opening time is optional, the number of days stays as a second choice, and learners see a course before it opens but not its lessons. The server decides, not the clock of the phone.
 - Phase 7 built at the owner's request: time filter, typed answers, profile pictures, creator ranks and certificates. Six courses of the owner added to the local database.

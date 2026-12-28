@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 | Phase | State |
 |---|---|
@@ -13,6 +13,7 @@ Last updated: 2026-12-28
 | 6 Requests of the owner | Built, and checked on an Android 36 emulator |
 | 7 More requests of the owner | Built, and checked on an Android 36 emulator |
 | After 7: opening and closing at a day and time | Built, and checked on an Android 36 emulator |
+| 8 AI helper and group links | Built, and checked on an Android 36 emulator with stand-ins for Claude and YouTube. Needs two keys |
 
 ## Waiting for the owner
 
@@ -26,8 +27,10 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 6. Create the upload key and the Google Play account, and find 12 testers.
 7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md), [Phase 5](../docs/phase-5-checklist.md), [Phase 6](../docs/phase-6-checklist.md) and [Phase 7](../docs/phase-7-checklist.md).
 8. Done in the local database on 2026-12-28: the owner's account is an admin and owns the six courses of `supabase/owner_courses.sql`. Both have to be set up again in the hosted project.
+9. Get the two keys for the AI helper, [ai-helper.md](../docs/ai-helper.md), and try it with a real playlist. Then the [Phase 8 checklist](../docs/phase-8-checklist.md).
 
 ## Next for Claude
 
+- When the owner has the keys: restart the local Supabase with Google sign-in on, and check a real suggestion together.
 - Push the legal pages when the repository and the address exist.
 - Fix what the phone test and the testers find.
