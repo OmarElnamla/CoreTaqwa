@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/creator/domain/course_plan.dart';
 import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
 import 'package:coretaqwa/features/creator/presentation/course_schedule_fields.dart';
@@ -136,6 +137,33 @@ void main() {
       await app.creator.submit(id);
       await app.tap(app.l10n.creatorNewCourse);
       await check(app, 'course form', contrast: false);
+      app.plans.answer = const CoursePlan(
+        title: 'Planned course',
+        description: '',
+        isArabic: false,
+        sections: [
+          PlanSection(
+            title: 'First',
+            lessons: [
+              PlanLesson(
+                title: 'One',
+                videoId: 'jNQXAC9IVRw',
+                youtubeTitle: 'One | Channel',
+              ),
+            ],
+          ),
+        ],
+      );
+      await app.tap(app.l10n.planEntry);
+      await check(app, 'AI helper', contrast: false);
+      await app.type(
+        app.l10n.planLinks,
+        'https://youtube.com/playlist?list=PLMnrQYtC5_9M',
+      );
+      await app.tap(app.l10n.planStart);
+      await check(app, 'suggestion of the AI helper', contrast: false);
+      await app.back();
+      await app.tap(app.l10n.unsavedDiscard);
       await app.tap(app.l10n.creatorLimited);
       await app.tap(app.l10n.creatorCloseAtTime);
       await app.tap(app.l10n.creatorOpenLater);
