@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 | Phase | State |
 |---|---|
@@ -10,6 +10,7 @@ Last updated: 2026-12-27
 | 3 Quizzes | Built, and checked on an Android 36 emulator |
 | 4 Creator tools and moderation | Built, and checked on an Android 36 emulator |
 | 5 Launch | Built, and checked as a release build on an Android 36 emulator. Not published |
+| 6 Requests of the owner | Built, and checked on an Android 36 emulator |
 
 ## Waiting for the owner
 
@@ -18,10 +19,10 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 1. Create the support address.
 2. Set up the hosted Supabase project, with an email service. Run `npx supabase db push --remote`.
 3. The public repository `coretaqwa-legal` exists and is empty. Claude pushes the three pages when the support address exists and the owner has read the texts.
-4. For "Continue with Google", follow [google-sign-in.md](../docs/google-sign-in.md). Until then the button is hidden. It is untested with a real Google account.
+4. For "Continue with Google", follow [google-sign-in.md](../docs/google-sign-in.md). Until then the button is hidden in the hosted version. On the local backend a real Google account signed in on 2026-12-28.
 5. Read the legal texts and the data safety answers.
 6. Create the upload key and the Google Play account, and find 12 testers.
-7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md) and [Phase 5](../docs/phase-5-checklist.md).
+7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md), [Phase 5](../docs/phase-5-checklist.md) and [Phase 6](../docs/phase-6-checklist.md).
 
 ## Next for Claude
 

@@ -92,7 +92,7 @@ Type a plain `|` in the subject. New accounts use the **Change email address** t
    ```
 
 ### 7. Make yourself an admin
-The admin tools are in Profile: Review queue and Reports.
+The admin tools are in Profile: Creator applications, Review queue and Reports. An admin can create courses without an application.
 1. Create an account in the app.
 2. Open the SQL editor in the dashboard and run, with your own email:
    ```sql

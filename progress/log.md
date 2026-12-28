@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-28
+- Phase 6 built at the owner's request: creator applications, separate quizzes, search, trailers, limited courses, and a new look for the whole app.
+- Decided with the owner: an admin approves creators, a limited course closes for everyone and can be opened again, the only filter is Arabic or English, and every screen gets the new look.
+- Phase 6 checked on an Android 36 emulator. It found three small problems, all fixed: the keyboard after a search, the question field for screen readers, and the message when a course closes during a quiz.
+- The privacy policy, the terms and the data safety table now cover the applications.
+- A real Google account signed in, against the local backend.
+
 ## 2026-12-27
 - The owner asked for Google sign-in, which was out of scope before. Built for Android: a guest keeps the progress, and existing accounts are joined by email. Checked against a local login server with a pretend Google.
 - Fixed: deleting an account again after a lost connection, and the Flutter icon on iOS.

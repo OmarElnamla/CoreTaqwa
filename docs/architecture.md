@@ -61,7 +61,8 @@ bilingual_learning_app/
 │   │   ├── errors/             AppFailure and mapping
 │   │   ├── links/              web addresses and opening them
 │   │   ├── theme/              colors, spacing, text styles
-│   │   └── widgets/            state views, paged lists, dialogs
+│   │   ├── video/              the YouTube player, for lessons and trailers
+│   │   └── widgets/            state views, paged lists, dialogs, brand header
 │   ├── l10n/                   app_en.arb, app_ar.arb
 │   └── features/
 │       ├── auth/
@@ -72,12 +73,12 @@ bilingual_learning_app/
 │       ├── profile/
 │       ├── settings/           language and theme controls, about and legal pages
 │       ├── courses/            course data and the course page
-│       ├── lessons/            video player, watch tracking, lesson page with its quiz
+│       ├── lessons/            watch tracking, lesson page with its quiz
 │       ├── quizzes/            quiz data, answers and results
-│       ├── home/               published courses
+│       ├── home/               published courses, search and language filter
 │       ├── learning/           started courses
-│       ├── creator/            My courses, and the course, lesson and quiz editors
-│       └── moderation/         reports, blocking, review queue
+│       ├── creator/            application, My courses, and the course, lesson and quiz editors
+│       └── moderation/         applications, reports, blocking, review queue
 └── test/                       mirrors lib/
 ```
 

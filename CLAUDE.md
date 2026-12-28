@@ -11,7 +11,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 3 (quizzes): built. Open points are in `docs/phase-3-checklist.md`.
 - Phase 4 (creator tools and moderation): built. Open points are in `docs/phase-4-checklist.md`. Editing a published course sends it back to draft (Q2).
 - Phase 5 (launch): built. What the owner must do is in `docs/launch.md`, open points are in `docs/phase-5-checklist.md`.
-- Phase 6 (creator applications, separate quizzes, search, trailers, limited courses, new look): in progress, see `docs/roadmap.md`.
+- Phase 6 (creator applications, separate quizzes, search, trailers, limited courses, new look): built. Open points are in `docs/phase-6-checklist.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
