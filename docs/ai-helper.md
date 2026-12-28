@@ -22,7 +22,7 @@ To use a cheaper model, change `model` in `supabase/functions/organize-course/in
 Google allows 10,000 units a day for free. One use of the helper costs about 3 to 8.
 
 ## 3. Give the keys to the server
-**On this PC:** open `supabase/functions/.env` and paste each key after its `=`. Git ignores this file. Then restart the local server:
+**On this PC:** open `supabase/functions/.env` and paste each key after its `=`. Git ignores this file. Then restart the local server, or ask Claude to do it. Claude also turns "Continue with Google" on again, which a normal restart leaves off:
 
 ```bash
 npx supabase stop
