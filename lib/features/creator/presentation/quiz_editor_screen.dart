@@ -235,6 +235,8 @@ class _QuestionEditor extends StatelessWidget {
     final choices = question.choices;
     final problem = showProblem ? question.draft.problem : null;
     return Card(
+      // Or a screen reader reads the whole card as part of the question field.
+      semanticContainer: false,
       child: Padding(
         padding: const EdgeInsets.all(Spacing.md),
         child: Column(
