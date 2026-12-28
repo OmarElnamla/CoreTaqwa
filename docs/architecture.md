@@ -60,6 +60,9 @@ bilingual_learning_app/
 │   │   ├── settings/           language, theme and the settings store
 │   │   ├── errors/             AppFailure and mapping
 │   │   ├── links/              web addresses and opening them
+│   │   ├── certificates/       the look of a certificate, and sharing it
+│   │   ├── pictures/           choosing a picture and making it small
+│   │   ├── ranks/              number of learners to rank
 │   │   ├── theme/              colors, spacing, text styles
 │   │   ├── video/              the YouTube player, for lessons and trailers
 │   │   └── widgets/            state views, paged lists, dialogs, brand header
@@ -73,11 +76,12 @@ bilingual_learning_app/
 │       ├── profile/
 │       ├── settings/           language and theme controls, about and legal pages
 │       ├── courses/            course data and the course page
+│       ├── certificates/       design editor, a learner's certificates
 │       ├── lessons/            watch tracking, lesson page with its quiz
 │       ├── quizzes/            quiz data, answers and results
-│       ├── home/               published courses, search and language filter
+│       ├── home/               published courses, search, language and time filter
 │       ├── learning/           started courses
-│       ├── creator/            application, My courses, and the course, lesson and quiz editors
+│       ├── creator/            application, My courses, the course, lesson and quiz editors, and marking typed answers
 │       └── moderation/         applications, reports, blocking, review queue
 └── test/                       mirrors lib/
 ```

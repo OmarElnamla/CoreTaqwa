@@ -40,12 +40,17 @@ flowchart TD
     Learning --> Course
     Course --> Lesson[S15 Lesson and quiz]
     Course --> Report[S20 Report course]
+    Course --> Certificate[S31 Certificate]
+    Profile --> Certificates[S32 My certificates]
+    Certificates --> Certificate
     Profile --> Blocked[S21 Blocked creators]
 
     Create -->|registered| MyCourses[S16 My courses]
     MyCourses --> CourseEditor[S17 Course editor]
     CourseEditor --> LessonEditor[S18 Lesson editor]
     LessonEditor --> QuizEditor[S19 Quiz editor]
+    CourseEditor --> Design[S30 Certificate design]
+    Create --> Marking[S29 Answers to mark]
 
     Profile -->|admin| Queue[S22 Review queue]
     Queue --> Review[S23 Review course]
@@ -142,6 +147,21 @@ Dialogs:
 | **S17 Course editor** | Trailer link and days in the course details. "Add quiz" next to "Add lesson" | Closed: choose days or no limit, then open again | Owner |
 | **S27 Apply to teach** | Real name, subject, reason, optional link, and who can read it | Waiting. Refused: reason and a new form | Registered, not approved |
 | **S28 Applications** | Waiting applications, oldest first, with all answers, Approve and Refuse | Empty. Already handled by another admin | Admin |
+
+## Phase 7: More requests of the owner
+
+| Screen | Purpose and elements | Specific states | Access |
+|---|---|---|---|
+| **S04 Home** | "Time" filter next to the language: under 1 hour, 1 to 3 hours and so on | A course without a time is hidden while a time is chosen | All |
+| **S14 Course details** | Picture, rank and number of learners of the creator. Certificate: how many quizzes are passed, then "Get my certificate" | Guest who passed every quiz: asked to create an account | All |
+| **S15 Quiz** | Questions with a typed answer, with the note that the creator reads them without a name | Waiting for the creator, then the result with the marks | All |
+| **S07 Profile and settings** | Picture: choose, change, remove. Own rank with the next one, for creators. "My certificates" | Not a picture, offline | Registered |
+| **S17 Course editor** | How long the course takes. Certificate on or off | A certificate without a quiz cannot be submitted | Owner |
+| **S23 Review course** | The certificate. Remove the creator's picture | As before | Admin |
+| **S29 Answers to mark** | Typed answers that wait, oldest first, right or wrong for each | Empty. Already marked | Registered, approved |
+| **S30 Certificate design** | Three designs of the app or an own picture. Font. For a picture also place, size and color of the name | Picture cannot be used. The course is locked: not available | Owner |
+| **S31 Certificate** | Name, asked once with a confirmation. Then the certificate, with "Save or share" | Not every quiz passed: not available | Registered |
+| **S32 My certificates** | Every certificate, also of courses that closed | Empty | Registered |
 
 ## Right-to-left rules
 

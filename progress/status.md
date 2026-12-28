@@ -11,6 +11,7 @@ Last updated: 2026-12-28
 | 4 Creator tools and moderation | Built, and checked on an Android 36 emulator |
 | 5 Launch | Built, and checked as a release build on an Android 36 emulator. Not published |
 | 6 Requests of the owner | Built, and checked on an Android 36 emulator |
+| 7 More requests of the owner | Built, and checked on an Android 36 emulator |
 
 ## Waiting for the owner
 
@@ -22,7 +23,8 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 4. For "Continue with Google", follow [google-sign-in.md](../docs/google-sign-in.md). Until then the button is hidden in the hosted version. On the local backend a real Google account signed in on 2026-12-28.
 5. Read the legal texts and the data safety answers.
 6. Create the upload key and the Google Play account, and find 12 testers.
-7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md), [Phase 5](../docs/phase-5-checklist.md) and [Phase 6](../docs/phase-6-checklist.md).
+7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md), [Phase 5](../docs/phase-5-checklist.md), [Phase 6](../docs/phase-6-checklist.md) and [Phase 7](../docs/phase-7-checklist.md).
+8. Create an account in the app with the address meant for the admin, and choose a nickname. Claude then makes it an admin in the local database and gives it the six courses of `supabase/owner_courses.sql`.
 
 ## Next for Claude
 

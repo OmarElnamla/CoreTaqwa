@@ -3,6 +3,11 @@
 Newest first.
 
 ## 2026-12-28
+- Phase 7 built at the owner's request: time filter, typed answers, profile pictures, creator ranks and certificates. Six courses of the owner added to the local database.
+- Decided with the owner: the creator marks typed answers, creators use a design of the app or their own picture for certificates, and each rank has three levels. Certificates were out of scope before.
+- Certificates depend on passed quizzes only, because YouTube forbids rewards for watching videos.
+- Pictures are kept in the database, not in Supabase Storage, so they are deleted with the account and follow the same rules.
+- Phase 7 checked on an Android 36 emulator, from a new course to a shared certificate.
 - Phase 6 built at the owner's request: creator applications, separate quizzes, search, trailers, limited courses, and a new look for the whole app.
 - Decided with the owner: an admin approves creators, a limited course closes for everyone and can be opened again, the only filter is Arabic or English, and every screen gets the new look.
 - Phase 6 checked on an Android 36 emulator. It found three small problems, all fixed: the keyboard after a search, the question field for screen readers, and the message when a course closes during a quiz.
