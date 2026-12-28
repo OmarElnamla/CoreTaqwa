@@ -170,7 +170,7 @@ Dialogs:
 | **S14 Course details** | The course group, with a warning before WhatsApp or Telegram opens | Guest: asked to create an account | All |
 | **S17 Course editor** | Link to the course group: add, change, remove | Not an invite link. The course is locked: only shown | Owner |
 | **S23 Review course** | The group link, which opens the group | As before | Admin |
-| **S33 AI helper** | From "New course". Language and links, with the note what is sent to Claude. Then the suggestion: title, description, sections and lessons with the title on YouTube. Rename, move, delete, save as draft, start again, report | Waiting up to two minutes. No playable video, too many videos, limit of the day, helper not available. Videos that were left out | Registered, approved |
+| **S33 AI helper** | From "New course". Language and links, with the note what is sent to Groq. Then the suggestion: title, description, sections and lessons with the title on YouTube. Rename, move, delete, save as draft, start again, report | Waiting up to two minutes. No playable video, too many videos, limit of the day, helper not available. Videos that were left out | Registered, approved |
 | **S25 Reports** | Reports about the AI helper, without a course | As before | Admin |
 
 ## Right-to-left rules

@@ -101,11 +101,11 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 
 ## AI helper
 
-- The keys for Claude and YouTube exist only on the server, as secrets of the function `organize-course`. They are never in the app, the repository or a log.
+- The keys for Groq and YouTube exist only on the server, as secrets of the function `organize-course`. They are never in the app, the repository or a log.
 - The function has no database key of its own. It asks the database with the session of the user, so a guest, a learner or a refused applicant gets nowhere.
-- Claude gets public titles and descriptions, and nothing about the user. The log names only the kind of an error.
+- Groq gets public titles and descriptions, and nothing about the user. The log names only the kind of an error.
 - Titles and descriptions come from strangers and could contain instructions for the AI. The answer can only be a plan: the server accepts a fixed form, takes video IDs from its own list and not from the AI, and shortens every text. The creator and an admin then see it before any learner does.
-- The daily limit is counted in the database with a lock, so parallel requests cannot go around it. The credit in the Claude Console is the last limit on costs.
+- The daily limit is counted in the database with a lock, so parallel requests cannot go around it. The free plan of Groq is the last limit: it stops instead of costing money.
 
 ## Keys and sessions
 

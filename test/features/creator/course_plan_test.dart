@@ -45,8 +45,8 @@ https://www.youtube.com/watch?v=jNQXAC9IVRw''');
       String videos(int count) =>
           [for (var i = 0; i < count; i++) 'youtu.be/${'$i'.padLeft(11, 'x')}']
               .join('\n');
-      expect(PlanLinks.fromText(videos(100)).isTooMany, isFalse);
-      expect(PlanLinks.fromText(videos(101)).isTooMany, isTrue);
+      expect(PlanLinks.fromText(videos(50)).isTooMany, isFalse);
+      expect(PlanLinks.fromText(videos(51)).isTooMany, isTrue);
     });
   });
 

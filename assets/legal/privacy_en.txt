@@ -1,4 +1,4 @@
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 This policy explains what CoreTaqwa knows about you, why, and how you can delete it. "We" means the developer of CoreTaqwa, named on its Google Play page.
 
@@ -58,7 +58,7 @@ CoreTaqwa uses YouTube API Services to play videos. When you see a video or its 
 If you use "Continue with Google", Google knows that you use CoreTaqwa. We do not ask for access to your videos, emails, contacts or anything else in your Google account, and we do not tell Google what you learn here.
 
 # AI helper for creators
-If you make courses, you can let an AI organize your videos. We read the public titles and descriptions of these videos from YouTube and send them to Claude, an AI service of the company Anthropic. We do not send your name, your email or anything else about you. Anthropic may keep these texts for a limited time, usually up to 30 days. Nothing is saved in the app until you save the course. If you report a suggestion, the admins see its text.
+If you make courses, you can let an AI organize your videos. We read the public titles and descriptions of these videos from YouTube and send them to Groq, a company in the United States that runs AI models. We do not send your name, your email or anything else about you. Groq may keep these texts for up to 30 days to find errors and abuse, and may not train AI models with them. Nothing is saved in the app until you save the course. If you report a suggestion, the admins see its text.
 
 # WhatsApp and Telegram
 A course can have a link to a group on WhatsApp or Telegram. Only people with an account see the link. The app asks you before it opens the group. The creator runs the group, not we. Others in the group can see what WhatsApp or Telegram shows them, such as your phone number, name and picture. We do not learn whether you joined.

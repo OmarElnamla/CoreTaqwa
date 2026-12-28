@@ -124,7 +124,7 @@ Time filter, typed answers, profile pictures, creator ranks and certificates.
 
 An AI helper that turns a playlist into a draft course, and a link from a course to its WhatsApp or Telegram group. Tables: `course_groups`, `private.ai_uses`. First server function outside the database: `organize-course`.
 
-**Decided (2026-12-28):** the helper only organizes and writes no quizzes, because it cannot see the videos. It uses Claude Opus 5.6, paid by the owner, with 10 uses per creator in a day. Group links were out of scope before; the owner asked for them. Only registered users see a link, after a warning about their phone number.
+**Decided (2026-12-28):** the helper only organizes and writes no quizzes, because it cannot see the videos. It uses Groq, which is free (changed from Claude Opus 5.6 on 2026-12-29), with 10 uses per creator in a day. Group links were out of scope before; the owner asked for them. Only registered users see a link, after a warning about their phone number.
 
 **Done when**
 - A playlist becomes a draft course that the creator checked first, in Arabic and English

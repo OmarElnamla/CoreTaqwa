@@ -7,6 +7,8 @@ Newest first.
 - Decided with the owner: the helper only organizes and writes no quizzes, it uses Claude Opus 5.6 with 10 uses per creator in a day, and only registered users see a group link. Group links were out of scope before.
 - First server function outside the database (`organize-course`), because the keys must never be in the app.
 - Checked with stand-ins for Claude and YouTube, on the emulator and against the real function. The real services still have to be tried, with the owner's keys.
+- The owner wanted a free AI and has a key from Groq. Changed from Claude Opus 5.6 to Groq. Its terms allow an app with users from 13. Google's Gemini does not. The helper now takes 50 videos, not 100, because of the free plan.
+- Tried with real playlists. The AI made up episode numbers, so the server now checks every number against the YouTube title.
 - The privacy policy, the terms and the data safety table now cover both.
 
 ## 2026-12-28

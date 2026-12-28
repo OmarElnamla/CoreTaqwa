@@ -3,17 +3,15 @@
 // It saves nothing. The creator checks the plan in the app, and the app then
 // saves it with create_planned_course.
 
-import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
-
 import {
   planFrom,
   planSchema,
   PlanError,
   type Problem,
+  type Prompt,
   promptFor,
   readRequest,
   systemPrompt,
-  type Video,
 } from "./plan.ts";
 import { findVideos } from "./youtube.ts";
 
@@ -34,22 +32,17 @@ Deno.serve(async (request) => {
     const problem = error instanceof PlanError ? error.problem : "unavailable";
     // Only the kind of error: a message can repeat what was sent.
     if (!(error instanceof PlanError)) {
-      console.error(
-        "Unexpected:",
-        error instanceof Anthropic.APIError
-          ? `Claude ${error.status} ${error.type}`
-          : (error as Error)?.name,
-      );
+      console.error("Unexpected:", (error as Error)?.name);
     }
     return Response.json({ problem }, { status: statusOf[problem] });
   }
 });
 
 async function organize(request: Request) {
-  const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
+  const groqKey = Deno.env.get("GROQ_API_KEY");
   const youtubeKey = Deno.env.get("YOUTUBE_API_KEY");
-  if (!anthropicKey || !youtubeKey) {
-    console.error("ANTHROPIC_API_KEY or YOUTUBE_API_KEY is not set");
+  if (!groqKey || !youtubeKey) {
+    console.error("GROQ_API_KEY or YOUTUBE_API_KEY is not set");
     throw new PlanError("unavailable");
   }
 
@@ -62,11 +55,11 @@ async function organize(request: Request) {
       "https://www.googleapis.com/youtube/v3",
   });
   await useHelper(request, true);
-  const answer = await askClaude(
-    anthropicKey,
+  const answer = await askGroq(
+    groqKey,
     promptFor(input.language, playlistTitles, videos),
   );
-  return { ...planFrom(answer, videos as Video[], input.language), skipped };
+  return { ...planFrom(answer, videos, input.language), skipped };
 }
 
 /**
@@ -99,28 +92,62 @@ async function useHelper(request: Request, count: boolean) {
   throw new PlanError("unavailable");
 }
 
-async function askClaude(apiKey: string, prompt: string): Promise<string> {
-  const message = await new Anthropic({ apiKey }).beta.messages.create(
-    {
-      model: "claude-opus-5-6",
-      max_tokens: 20_000,
-      system: systemPrompt,
-      messages: [{ role: "user", content: prompt }],
-      output_config: {
-        effort: "medium",
-        format: { type: "json_schema", schema: planSchema },
+async function askGroq(apiKey: string, prompt: Prompt): Promise<string> {
+  const ask = () =>
+    fetch(
+      // Only tests set another address.
+      `${Deno.env.get("GROQ_API_URL") ?? "https://api.groq.com/openai/v1"}` +
+        "/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-120b",
+          // More thinking leaves too little room for 50 videos.
+          reasoning_effort: "low",
+          max_completion_tokens: prompt.answerTokens,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: prompt.text },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: { name: "course_plan", strict: true, schema: planSchema },
+          },
+        }),
+        signal: AbortSignal.timeout(45_000),
       },
-      // Another Claude model answers if the first declines by mistake.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-    },
-    // Supabase stops a function after 150 seconds, retries included.
-    { signal: AbortSignal.timeout(130_000), timeout: 130_000 },
-  );
-  const text = message.content.findLast((block) => block.type === "text");
-  if (message.stop_reason !== "end_turn" || !text) {
-    console.error(`Claude stopped: ${message.stop_reason}`);
+    );
+
+  // The free plan allows a number of tokens in each minute, for all creators
+  // together. Supabase stops a function after 150 seconds.
+  const lastStart = Date.now() + 85_000;
+  let response = await ask();
+  let brokenBefore = false;
+  while (response.status === 429 || (response.status === 400 && !brokenBefore)) {
+    // 400: the answer did not have the fixed form. That is worth one more try.
+    if (response.status === 400) brokenBefore = true;
+    const seconds = response.status === 400
+      ? 0
+      : Number(response.headers.get("retry-after") ?? "60") + 1;
+    if (!(Date.now() + seconds * 1000 < lastStart)) break;
+    await response.body?.cancel();
+    await new Promise((done) => setTimeout(done, seconds * 1000));
+    response = await ask();
+  }
+  if (!response.ok) {
+    await response.body?.cancel();
+    if (response.status === 413) throw new PlanError("too_many_videos");
+    console.error(`Groq: ${response.status}`);
     throw new PlanError("unavailable");
   }
-  return text.text;
+  const { choices: [choice] } = await response.json();
+  if (choice.finish_reason !== "stop" || !choice.message.content) {
+    console.error(`Groq stopped: ${choice.finish_reason}`);
+    throw new PlanError("unavailable");
+  }
+  return choice.message.content;
 }

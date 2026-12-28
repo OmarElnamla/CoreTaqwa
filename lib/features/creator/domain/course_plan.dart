@@ -30,7 +30,7 @@ class PlanLinks {
   }
 
   /// The server has the same limits.
-  static const maxVideos = 100;
+  static const maxVideos = 50;
   static const maxPlaylists = 5;
 
   final List<String> playlistIds;

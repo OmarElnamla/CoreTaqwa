@@ -56,7 +56,7 @@ Security
 - Never put an email or private data in `profiles`, a public view, a log or an error message.
 - Correct answers live only in `answer_keys`. Grade on the server.
 - `security definer` functions go in the `private` schema with `search_path = ''`.
-- Keys for Claude and YouTube exist only as secrets of the function `organize-course`. Never send anything about a user to Claude, and never save what the YouTube Data API returns.
+- Keys for Groq and YouTube exist only as secrets of the function `organize-course`. Never send anything about a user to Groq, and never save what the YouTube Data API returns.
 - Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.
 
 Auth

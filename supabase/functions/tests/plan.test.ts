@@ -6,7 +6,11 @@ import {
   maxVideos,
   planFrom,
   promptFor,
+  planSchema,
   readRequest,
+  systemPrompt,
+  tokensIn,
+  tokensPerMinute,
   type Video,
 } from "../organize-course/plan.ts";
 
@@ -57,17 +61,31 @@ test("bad requests are refused", () => {
   );
 });
 
-test("the prompt numbers the videos and shortens descriptions", () => {
+test("the prompt gives each video a key and shortens descriptions", () => {
   const prompt = JSON.parse(
     promptFor("ar", ["Series"], [{
       ...video(1),
       description: "a \n\n b" + "c".repeat(900),
-    }]),
+    }]).text,
   );
   assert.equal(prompt.course_language, "Arabic");
-  assert.equal(prompt.videos[0].number, 1);
+  assert.equal(prompt.videos[0].key, 1);
   assert.equal(prompt.videos[0].description.length, 300);
   assert.ok(prompt.videos[0].description.startsWith("a b"));
+});
+
+test("fifty Arabic videos fit the free plan", () => {
+  const many = Array.from({ length: maxVideos }, (_, i) => ({
+    ...video(i, "تفسير سورة الأحزاب الدرس رقم " + i),
+    description: "شرح مفصل للآيات ".repeat(100),
+  }));
+  const prompt = promptFor("ar", ["سلسلة التفسير"], many);
+  const total = prompt.answerTokens + tokensIn(prompt.text) +
+    tokensIn(systemPrompt + JSON.stringify(planSchema));
+  assert.ok(total <= tokensPerMinute, String(total));
+  const sent = JSON.parse(prompt.text).videos;
+  assert.equal(sent.length, maxVideos);
+  assert.ok(sent[0].description.length >= 20, sent[0].description);
 });
 
 test("a good answer becomes a plan", () => {
@@ -118,6 +136,21 @@ test("every video is used exactly once, whatever the answer says", () => {
     ["First", "Video 2", "Video 3"],
   );
   assert.equal(planFrom(answer([]), videos, "en").sections[0].lessons.length, 3);
+});
+
+test("a number that is not in the YouTube title is never kept", () => {
+  const titles = (youtube: string, suggested: string) =>
+    planFrom(
+      answer([{ title: "One", lessons: [{ video: 1, title: suggested }] }]),
+      [video(1, youtube)],
+      "ar",
+    ).sections[0].lessons[0].title;
+  assert.equal(titles("Series 01 | Faith | Channel", "01 - Faith"), "01 - Faith");
+  assert.equal(titles("Series 1 | Faith", "01 - Faith"), "01 - Faith");
+  assert.equal(titles("Series 01 | Faith", "02 - Faith"), "Faith");
+  assert.equal(titles("Teaser | Series", "01 - Teaser"), "Teaser");
+  assert.equal(titles("الدرس ٥ | الآيات ٧-١٧", "05 - الآيات 7-17"), "05 - الآيات 7-17");
+  assert.equal(titles("الدرس ٥ | الآيات ٧-١٧", "05 - الآيات 7-18"), "الدرس ٥ | الآيات ٧-١٧");
 });
 
 test("texts fit the database", () => {

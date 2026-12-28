@@ -109,7 +109,7 @@ Create the app in [Play Console](https://play.google.com/console): name **CoreTa
 | Device or other IDs | Yes, by the YouTube player | Yes, with YouTube | Required | App functionality |
 
 - Search words are used only to answer the search and are not saved, which Google calls ephemeral processing.
-- The AI helper sends only public titles and descriptions from YouTube to Anthropic, and nothing about the user. In the content rating or AI questions, say that the app creates text with AI, and that users can report it in the app.
+- The AI helper sends only public titles and descriptions from YouTube to Groq, and nothing about the user. In the content rating or AI questions, say that the app creates text with AI, and that users can report it in the app.
 - Encrypted in transit: yes.
 - Users can ask for deletion: yes.
 - Supabase and the email service work on your behalf, which Google does not count as sharing. The YouTube player runs in a web view inside the app, which Google does count.

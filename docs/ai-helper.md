@@ -1,17 +1,18 @@
 # AI helper: setup
 
-The app and the server are ready. The helper works once the server has two keys: one from Anthropic, which makes the AI Claude, and one from Google, to read YouTube playlists. Until then the app says that the helper does not work right now, and creators can still make courses by hand.
+The app and the server are ready. The helper works once the server has two free keys: one from Groq, which runs the AI, and one from Google, to read YouTube playlists. Until then the app says that the helper does not work right now, and creators can still make courses by hand.
 
-Both keys are **secret**. Never put them in the app, in the repository or in a chat. They go in one file on this PC, and later in the Supabase dashboard.
+Both keys are **secret**. Never put them in the app, in the repository or in a chat. They go in one file on this PC, and later in the Supabase dashboard. A key that was in a chat must be replaced before the app is published.
 
-## 1. Key for Claude (costs money)
-1. Open the [Claude Console](https://platform.claude.com/) and create an account. It is separate from a claude.ai subscription.
-2. Add a payment method and buy a small amount of credit, for example $5. When the credit is used up, the helper stops, so this is also your limit. Leave the automatic reload off.
-3. Under **API keys**, create a key named `coretaqwa` and copy it. It is shown only once.
+## 1. Key for Groq (free)
+You must be 18 or older to have an account.
 
-**What it costs.** Claude Opus 5.6 costs $4 for a million tokens (pieces of words) in, and $20 for a million out. For 50 videos that is roughly $0.10 to $0.20. This is an estimate: look at **Usage** in the console after the first few courses. Each creator can use the helper 10 times in 24 hours.
+1. Open the [Groq Console](https://console.groq.com/keys), log in and choose **Create API Key**. Name: `coretaqwa`. Copy it. It is shown only once.
+2. In the settings, open **Data Controls** and turn on **Zero Data Retention**. Without it, Groq may keep the texts for up to 30 days to find errors and abuse.
 
-To use a cheaper model, change `model` in `supabase/functions/organize-course/index.ts`. Ask Claude to do it, because other models need other settings.
+**The free plan has limits**, for all creators together. Groq shows yours under [Limits](https://console.groq.com/settings/limits). On 2026-12-29 its documentation listed 8,000 tokens (pieces of words) a minute and 100 requests a day for the model we use, `openai/gpt-oss-120b`. That is why the helper takes at most 50 videos, and sends less of each description when there are many. If two creators use it in the same minute, the second one waits up to a minute.
+
+With many creators you will need Groq's paid plan. Groq can also change or stop the free one.
 
 ## 2. Key for YouTube (free)
 1. Open the [YouTube Data API](https://console.cloud.google.com/apis/library/youtube.googleapis.com) in the same Google project as Google sign-in, and choose **Enable**.
@@ -29,7 +30,7 @@ npx supabase stop
 npx supabase start
 ```
 
-**Hosted project:** open [Edge Function Secrets](https://supabase.com/dashboard/project/_/functions/secrets) and add `ANTHROPIC_API_KEY` and `YOUTUBE_API_KEY`. Then install the function:
+**Hosted project:** open [Edge Function Secrets](https://supabase.com/dashboard/project/_/functions/secrets) and add `GROQ_API_KEY` and `YOUTUBE_API_KEY`. Then install the function:
 
 ```bash
 npx supabase functions deploy organize-course
@@ -48,27 +49,28 @@ docker logs --tail 20 supabase_edge_runtime_coretaqwa
 |---|---|
 | `... is not set` | A key is missing, or the server was not restarted |
 | `YouTube ...: 400` or `403` | Wrong key, the API is not enabled, the restriction is wrong, or the free units of the day are used up |
-| `Claude 401` | Wrong key |
-| `Claude 400 billing_error`, or another 400 | Usually no credit left. Look in the console |
-| `Claude 429` or `529` | Too many requests, or Claude is overloaded. Try again later |
+| `Groq: 401` | Wrong key |
+| `Groq: 429` | The free requests of the day are used up, or too many creators at once |
+| `Groq: 400` | The answer did not have the fixed form, or the model no longer exists. Try again, then look at the [deprecations](https://console.groq.com/docs/deprecations) |
+| `Groq stopped: length` | The answer was too long. Try fewer videos |
 
 ## How it works
 1. The app finds playlist and video IDs in the links and sends only those, with the language.
 2. The function `organize-course` asks the database, as the user, whether they may use the helper: only approved creators and admins with a nickname, 10 times in 24 hours.
-3. It reads the titles and descriptions from YouTube, and leaves out videos that are private, deleted or not allowed in other apps. At most 100 videos.
-4. It sends the titles and the first 300 characters of each description to Claude, without anything about the user. The answer must have a fixed form, and every video is used exactly once.
+3. It reads the titles and descriptions from YouTube, and leaves out videos that are private, deleted or not allowed in other apps. At most 50 videos.
+4. It sends the titles and up to 300 characters of each description to Groq, without anything about the user. The answer must have a fixed form, every video is used exactly once, and a number that is not in the YouTube title is refused.
 5. The app shows the suggestion next to the titles on YouTube. Nothing is saved until the creator has checked it and chooses **Save as draft**. Then it is a normal draft that an admin has to approve.
 
-A use counts just before Claude is asked, so a wrong link costs nothing. It also counts when Claude then fails.
+A use counts just before the AI is asked, so a wrong link costs nothing. It also counts when the AI then fails.
 
-If Claude declines a request by mistake, another Claude model answers it (`fallbacks`). Anthropic keeps requests to this model for 30 days.
+The first version used Claude Opus 5.6, which costs money and takes 100 videos. The owner chose the free Groq on 2026-12-29. The old version is in Git, commit `6fd8ed3`.
 
 **YouTube's rules.** Nothing that YouTube returns is saved. The titles in a course are the creator's own texts, which they checked. The titles from YouTube are only shown for comparison, marked "On YouTube".
 
 **Google Play's rules.** Apps with AI content need a way to report it inside the app. "Report this suggestion" sends it to the admins, in **Profile > Reports**.
 
 ## Sources
-- [Claude: structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs), [refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback), [paying for the API](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-api-usage)
+- Groq: [limits](https://console.groq.com/docs/rate-limits), [structured outputs](https://console.groq.com/docs/structured-outputs), [data](https://console.groq.com/docs/your-data), [services agreement](https://console.groq.com/docs/legal/services-agreement)
 - [YouTube Data API: quota](https://developers.google.com/youtube/v3/determine_quota_cost) and [developer policies](https://developers.google.com/youtube/terms/developer-policies)
 - [Supabase: function secrets](https://supabase.com/docs/guides/functions/secrets) and [limits](https://supabase.com/docs/guides/functions/limits)
 - [Google Play: AI-generated content](https://support.google.com/googleplay/android-developer/answer/13985936)
