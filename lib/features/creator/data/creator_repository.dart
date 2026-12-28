@@ -126,6 +126,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
           'rejection_reason, submitted_at, trailer_video_id, open_days, '
           'estimated_minutes, '
           'closes_at, creator:profiles(nickname), '
+          'certificate_designs(is_current), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
           'questions(type, prompt, position, '
@@ -333,6 +334,9 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
   rejectionReason: row['rejection_reason'] as String?,
   submittedAt: row['submitted_at'] as String?,
   closesAt: _time(row['closes_at']),
+  // Old designs stay as long as someone has a certificate with them.
+  hasCertificate: (row['certificate_designs'] as List<dynamic>? ?? const [])
+      .any((design) => (design as Map<String, dynamic>)['is_current'] == true),
   sections: [
     for (final section in _ordered(row['sections']))
       ManagedSection(

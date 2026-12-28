@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:coretaqwa/core/errors/app_failure.dart';
-import 'package:coretaqwa/core/pictures/avatar_picker.dart';
+import 'package:coretaqwa/core/pictures/picture_picker.dart';
 import 'package:coretaqwa/core/ranks/rank.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -639,5 +639,85 @@
         "type": "String"
       }
     }
+  },
+  "certificateTitle": "Certificate",
+  "certificateHeading": "Certificate",
+  "certificateGivenTo": "is given to",
+  "certificateFor": "for passing every quiz of the course",
+  "certificateOn": "On. Learners get it after passing every quiz.",
+  "certificateOff": "Off. Turn it on to reward learners who pass every quiz.",
+  "certificateEditorIntro": "Learners get this certificate after passing every quiz of the course. Watching the videos does not count.",
+  "certificateDesign": "Design",
+  "certificateClassic": "Classic",
+  "certificateModern": "Modern",
+  "certificateNight": "Night",
+  "certificateOwnPicture": "My own picture",
+  "certificateFont": "Font of the name",
+  "certificateFontPlex": "Plain",
+  "certificateFontAmiri": "Amiri",
+  "certificateFontKufi": "Kufi",
+  "certificateFontRuqaa": "Ruqaa",
+  "certificatePlaceHint": "Touch the picture where the name should be, or drag the name there.",
+  "certificatePlace": "Place of the name",
+  "certificateSize": "Size of the name",
+  "certificateColor": "Color of the name",
+  "colorBlack": "Black",
+  "colorWhite": "White",
+  "colorGreen": "Green",
+  "colorGold": "Gold",
+  "colorBlue": "Blue",
+  "colorRed": "Red",
+  "certificateChangePicture": "Choose another picture",
+  "certificatePictureNote": "Leave an empty place for the name in your picture. Only use pictures you may use.",
+  "certificateSampleName": "Name of the learner",
+  "certificateSave": "Save the certificate",
+  "certificateSaved": "Certificate saved.",
+  "certificateRemove": "Turn the certificate off",
+  "certificateRemoveBody": "Learners who already have it keep it.",
+  "certificateRemoved": "The course gives no certificate now.",
+  "creatorCertificateWithoutQuiz": "A certificate needs at least one quiz. Add a quiz or turn the certificate off.",
+  "certificateProgress": "{passed} of {total} quizzes passed. Pass them all to get the certificate.",
+  "certificateReady": "You passed every quiz. Your certificate is ready.",
+  "certificateNeedsAccount": "You passed every quiz. Create an account to get your certificate. Your progress stays.",
+  "certificateGet": "Get my certificate",
+  "certificateOpen": "Open my certificate",
+  "certificateNameIntro": "Type your name as it should be on the certificate. Only you can see it here. You cannot change it later.",
+  "certificateName": "Name on the certificate",
+  "certificateNameInvalid": "Use 2 to 60 characters on one line.",
+  "certificateConfirmTitle": "Is the name right?",
+  "certificateConfirmBody": "{name}\n\nYou cannot change it later.",
+  "certificateConfirm": "Yes, make it",
+  "certificateShare": "Save or share",
+  "certificateNotShared": "The certificate could not be shared.",
+  "certificateUnavailable": "This certificate is not available.",
+  "certificatesTitle": "My certificates",
+  "certificatesEmpty": "No certificates yet. Pass every quiz of a course that gives one.",
+  "certificateLabel": "Certificate for {name}, course {course}",
+  "@certificateProgress": {
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@certificateConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@certificateLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "course": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -268,6 +268,23 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
             icon: const Icon(Icons.add),
             label: Text(l10n.creatorAddSection),
           ),
+        ListGroup(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.workspace_premium_outlined),
+              title: Text(l10n.certificateTitle),
+              subtitle: Text(
+                _course.hasCertificate
+                    ? l10n.certificateOn
+                    : l10n.certificateOff,
+              ),
+              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
+              onTap: canEdit
+                  ? () => context.go(Routes.editCertificate(_course.id))
+                  : null,
+            ),
+          ],
+        ),
         if (_problems.isNotEmpty) _ProblemList(problems: _problems),
         if (failure case final failure?) FailureText(failure),
         ...switch (_course.status) {
@@ -501,6 +518,8 @@ class _ProblemList extends StatelessWidget {
                     CourseProblem.emptySection => l10n.creatorEmptySection,
                     CourseProblem.emptyQuiz => l10n.creatorEmptyQuiz,
                     CourseProblem.missingAnswer => l10n.creatorMissingAnswer,
+                    CourseProblem.certificateWithoutQuiz =>
+                      l10n.creatorCertificateWithoutQuiz,
                   }),
               ],
             ),

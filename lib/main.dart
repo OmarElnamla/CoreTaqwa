@@ -9,8 +9,15 @@ import 'core/settings/settings_store.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
-    final license = await rootBundle.loadString('assets/fonts/OFL.txt');
-    yield LicenseEntryWithLineBreaks(['IBM Plex Sans Arabic'], license);
+    for (final (font, file) in [
+      ('IBM Plex Sans Arabic', 'OFL'),
+      ('Amiri', 'OFL-Amiri'),
+      ('Aref Ruqaa', 'OFL-ArefRuqaa'),
+      ('Reem Kufi', 'OFL-ReemKufi'),
+    ]) {
+      final license = await rootBundle.loadString('assets/fonts/$file.txt');
+      yield LicenseEntryWithLineBreaks([font], license);
+    }
   });
   final settings = await DeviceSettingsStore.open();
   runApp(

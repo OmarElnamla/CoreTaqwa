@@ -18,7 +18,9 @@ import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/video_thumbnail.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../certificates/presentation/certificate_providers.dart';
 import '../../lessons/presentation/progress_controller.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../profile/presentation/creator_card_provider.dart';
@@ -154,6 +156,7 @@ class _CourseBody extends StatelessWidget {
     final theme = Theme.of(context);
     final content = [
       _CourseIntro(course: course),
+      _CertificateCard(course: course, location: location),
       for (final section in course.sections) ...[
         const SizedBox(height: Spacing.lg),
         CourseText(
@@ -294,6 +297,73 @@ class _CourseIntro extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// How to get the certificate, if the course gives one.
+class _CertificateCard extends ConsumerWidget {
+  const _CertificateCard({required this.course, required this.location});
+
+  final Course course;
+  final String location;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(certificateProgressProvider(course.id)).value;
+    if (progress == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final status = ref.watch(authControllerProvider);
+    final isReady = progress.passed == progress.total;
+    final hasIt =
+        isReady && ref.watch(certificateProvider(course.id)).value != null;
+    return Padding(
+      padding: const EdgeInsets.only(top: Spacing.md),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.sm,
+            children: [
+              Row(
+                spacing: Spacing.sm,
+                children: [
+                  Icon(
+                    Icons.workspace_premium_outlined,
+                    color: theme.colorScheme.tertiary,
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.certificateTitle,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+              if (!isReady)
+                Text(l10n.certificateProgress(progress.passed, progress.total))
+              else if (status is! Registered) ...[
+                Text(l10n.certificateNeedsAccount),
+                FilledButton(
+                  onPressed: () => context.go(Routes.profileSignUp),
+                  child: Text(l10n.authCreateAccount),
+                ),
+              ] else ...[
+                if (!hasIt) Text(l10n.certificateReady),
+                FilledButton(
+                  onPressed: () => context.go(Routes.certificate(location)),
+                  child: Text(
+                    hasIt ? l10n.certificateOpen : l10n.certificateGet,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

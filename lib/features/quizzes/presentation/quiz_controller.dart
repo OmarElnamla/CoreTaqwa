@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../certificates/presentation/certificate_providers.dart';
 import '../../courses/domain/course.dart';
 import '../../lessons/presentation/progress_controller.dart';
 import '../data/quiz_repository.dart';
@@ -128,6 +129,7 @@ class QuizController extends AsyncNotifier<QuizState?> {
           .submit(lessonId: lessonId, answers: current.answers);
       if (!ref.mounted || _userId != userId) return;
       ref.read(_draftsProvider).remove(lessonId);
+      if (result.isPassed) ref.invalidate(certificateProgressProvider);
       ref
           .read(progressControllerProvider.notifier)
           .recordQuiz(

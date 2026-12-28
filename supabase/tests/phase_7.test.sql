@@ -1,5 +1,5 @@
 -- Tests for Phase 7: the time a course takes, typed answers,
--- pictures and ranks.
+-- pictures and ranks, and certificates.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
@@ -169,6 +169,95 @@ set local role authenticated;
 select lives_ok($$select public.remove_profile_picture('00000000-0000-0000-0000-0000000000e1')$$, 'an admin removes a picture');
 reset role;
 select is_empty($$select 1 from public.profile_pictures where user_id = '00000000-0000-0000-0000-0000000000e1'$$, 'the picture is gone');
+
+-- ------------------------------------------------------------ certificates
+-- A course with one quiz that has a single question, and one video.
+insert into public.courses (id, creator_id, title, language) values
+  ('17000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000e1', 'Certified course', 'en'),
+  ('17000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000e1', 'Only a video', 'en');
+insert into public.sections (id, course_id, title, position) values
+  ('17500000-0000-0000-0000-000000000003', '17000000-0000-0000-0000-000000000003', 'S', 0),
+  ('17500000-0000-0000-0000-000000000004', '17000000-0000-0000-0000-000000000004', 'S', 0);
+insert into public.lessons (id, section_id, title, youtube_video_id, position) values
+  ('17e00000-0000-0000-0000-000000000003', '17500000-0000-0000-0000-000000000003', 'Quiz', null, 0),
+  ('17e00000-0000-0000-0000-000000000004', '17500000-0000-0000-0000-000000000003', 'Video', 'jNQXAC9IVRw', 1),
+  ('17e00000-0000-0000-0000-000000000005', '17500000-0000-0000-0000-000000000004', 'Video', 'jNQXAC9IVRw', 0);
+
+select pg_temp.login('e1');
+set local role authenticated;
+select lives_ok($$select public.save_quiz('17e00000-0000-0000-0000-000000000003',
+  '[{"type":"true_false","prompt":"Yes?","correct":0}]')$$, 'a quiz for the certificate');
+select lives_ok($$select public.save_certificate('17000000-0000-0000-0000-000000000003',
+  '{"template":"night","font":"amiri"}')$$, 'a creator picks a design');
+select lives_ok(format('select public.save_certificate(%L, %L)', '17000000-0000-0000-0000-000000000003',
+  json_build_object('picture', :'png', 'font', 'kufi', 'name_x', 0.4, 'name_y', 0.7, 'name_size', 0.05, 'name_color', '#FFFFFF')),
+  'or uploads one');
+select results_eq($$select template, font, name_y from public.certificate_designs where course_id = '17000000-0000-0000-0000-000000000003'$$,
+  $$values (null::text, 'kufi', 0.7::real)$$, 'the unused old design is gone');
+select throws_ok($$select public.save_certificate('17000000-0000-0000-0000-000000000003', '{"font":"amiri"}')$$,
+  '23514', null, 'a design needs a template or a picture');
+select throws_ok($$select public.save_certificate('17000000-0000-0000-0000-000000000003', '{"template":"night","font":"amiri","name_x":2}')$$,
+  '23514', null, 'the name stays on the picture');
+select throws_ok($$insert into public.certificate_designs (course_id, template, font)
+  values ('17000000-0000-0000-0000-000000000003', 'night', 'amiri')$$, '42501', null, 'designs are written by the function only');
+select lives_ok($$select public.save_certificate('17000000-0000-0000-0000-000000000004', '{"template":"night","font":"amiri"}')$$, 'a design for a course without a quiz');
+select is(public.submit_course('17000000-0000-0000-0000-000000000004'), array['certificate_without_quiz'], 'which cannot be submitted');
+select is(public.submit_course('17000000-0000-0000-0000-000000000003'), '{}', 'the other one can');
+select throws_ok($$select public.save_certificate('17000000-0000-0000-0000-000000000003', null)$$, '42501', null, 'a submitted design is locked');
+reset role;
+
+select pg_temp.login('e3');
+set local role authenticated;
+select is_empty('select * from public.certificate_designs', 'other creators do not see a design');
+select throws_ok($$select public.save_certificate('17000000-0000-0000-0000-000000000004', null)$$, '42501', null, 'or change it');
+reset role;
+select pg_temp.login('e4');
+set local role authenticated;
+select isnt_empty('select * from public.certificate_designs', 'an admin sees the designs');
+reset role;
+update public.courses set status = 'published', published_at = now() where id = '17000000-0000-0000-0000-000000000003';
+
+select pg_temp.login('e2');
+set local role authenticated;
+select results_eq($$select * from public.get_certificate_progress('17000000-0000-0000-0000-000000000003')$$, 'values (1, 0)', 'the video does not count');
+select is_empty($$select * from public.get_certificate_progress('17000000-0000-0000-0000-000000000004')$$, 'nothing about a course that is not public');
+select throws_ok($$select public.claim_certificate('17000000-0000-0000-0000-000000000003', 'Amal')$$, '42501', null, 'no certificate before the quiz is passed');
+reset role;
+insert into public.quiz_attempts (user_id, lesson_id, correct_count, question_count, score_percent, passed) values
+  ('00000000-0000-0000-0000-0000000000e2', '17e00000-0000-0000-0000-000000000003', 0, 1, 0, false);
+set local role authenticated;
+select throws_ok($$select public.claim_certificate('17000000-0000-0000-0000-000000000003', 'Amal')$$, '42501', null, 'or after a failed attempt');
+reset role;
+insert into public.quiz_attempts (user_id, lesson_id, correct_count, question_count, score_percent, passed) values
+  ('00000000-0000-0000-0000-0000000000e2', '17e00000-0000-0000-0000-000000000003', 1, 1, 100, true),
+  ('00000000-0000-0000-0000-0000000000e5', '17e00000-0000-0000-0000-000000000003', 1, 1, 100, true);
+set local role authenticated;
+select throws_ok($$select public.claim_certificate('17000000-0000-0000-0000-000000000003', ' A ')$$, '23514', null, 'a name has two characters or more');
+select throws_ok($$select public.claim_certificate('17000000-0000-0000-0000-000000000003', E'Am\nal')$$, '23514', null, 'and one line');
+select lives_ok($$select public.claim_certificate('17000000-0000-0000-0000-000000000003', ' أمل النملة ')$$, 'the learner gets the certificate without watching');
+select lives_ok($$select public.claim_certificate('17000000-0000-0000-0000-000000000003', 'Someone else')$$, 'asking again is no error');
+select results_eq('select name, course_title from public.certificates', $$values ('أمل النملة', 'Certified course')$$, 'and keeps the first name');
+select results_eq('select font from public.certificate_designs', $$values ('kufi')$$, 'the holder sees the design');
+select throws_ok($$update public.certificates set name = 'Other'$$, '42501', null, 'the name cannot be changed');
+reset role;
+
+select pg_temp.login('e5', true);
+set local role authenticated;
+select throws_ok($$select public.claim_certificate('17000000-0000-0000-0000-000000000003', 'Guest')$$, '42501', null, 'a guest gets none');
+reset role;
+
+-- The creator changes the design. The given certificate keeps the old one.
+update public.courses set status = 'draft' where id = '17000000-0000-0000-0000-000000000003';
+select pg_temp.login('e1');
+set local role authenticated;
+select lives_ok($$select public.save_certificate('17000000-0000-0000-0000-000000000003', '{"template":"modern","font":"plex"}')$$, 'a new design');
+select is_empty('select * from public.certificates', 'the creator does not see who holds a certificate');
+reset role;
+select pg_temp.login('e2');
+set local role authenticated;
+select results_eq('select d.font from public.certificates c join public.certificate_designs d on d.id = c.design_id', $$values ('kufi')$$, 'an old certificate keeps its design');
+select is((select count(*) from public.certificate_designs), 1::bigint, 'and the holder does not see the new one');
+reset role;
 
 select * from finish();
 rollback;

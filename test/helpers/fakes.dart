@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:coretaqwa/core/certificates/certificate_design.dart';
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/certificates/data/certificate_repository.dart';
+import 'package:coretaqwa/features/certificates/domain/certificate.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/courses/domain/course.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
@@ -648,6 +651,7 @@ class FakeCreatorRepository implements CreatorRepository {
     String? rejectionReason,
     List<ManagedSection>? sections,
     DateTime? closesAt,
+    bool? hasCertificate,
   }) {
     final old = courses[id]!;
     courses[id] = ManagedCourse(
@@ -662,6 +666,7 @@ class FakeCreatorRepository implements CreatorRepository {
           : old.submittedAt,
       sections: sections ?? old.sections,
       closesAt: closesAt,
+      hasCertificate: hasCertificate ?? old.hasCertificate,
     );
   }
 
@@ -886,6 +891,77 @@ class FakeCreatorRepository implements CreatorRepository {
       courseId,
       closesAt: days == null ? null : DateTime.now().add(Duration(days: days)),
     );
+  }
+}
+
+class FakeCertificateRepository implements CertificateRepository {
+  FakeCertificateRepository(this._creator);
+
+  final FakeCreatorRepository _creator;
+
+  /// All of these are by course ID.
+  final progress = <String, CertificateProgress>{};
+  final designs = <String, CertificateDesign>{};
+  final certificates = <String, Certificate>{};
+  AppFailure? nextFailure;
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<CertificateProgress?> fetchProgress(String courseId) async =>
+      progress[courseId];
+
+  @override
+  Future<void> claim(String courseId, String name) async {
+    _maybeFail();
+    certificates[courseId] ??= Certificate(
+      design: designs[courseId]!,
+      text: (
+        name: name,
+        courseTitle: 'title of $courseId',
+        creatorNickname: 'badr',
+        isArabic: false,
+        date: DateTime(2026, 12, 28),
+      ),
+    );
+  }
+
+  @override
+  Future<Certificate?> fetch(String courseId) async => certificates[courseId];
+
+  @override
+  Future<List<CertificateSummary>> fetchOwn({
+    required int offset,
+    required int limit,
+  }) async => [
+    for (final MapEntry(:key, :value)
+        in certificates.entries.skip(offset).take(limit))
+      CertificateSummary(
+        courseId: key,
+        courseTitle: value.text.courseTitle,
+        isArabic: value.text.isArabic,
+        date: value.text.date,
+      ),
+  ];
+
+  @override
+  Future<CertificateDesign?> fetchDesign(String courseId) async =>
+      designs[courseId];
+
+  @override
+  Future<void> saveDesign(String courseId, CertificateDesign? design) async {
+    _maybeFail();
+    if (design == null) {
+      designs.remove(courseId);
+    } else {
+      designs[courseId] = design;
+    }
+    _creator.replace(courseId, hasCertificate: design != null);
   }
 }
 

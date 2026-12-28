@@ -2,13 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:coretaqwa/app/app.dart';
+import 'package:coretaqwa/core/certificates/certificate_sharer.dart';
 import 'package:coretaqwa/core/links/links.dart';
-import 'package:coretaqwa/core/pictures/avatar_picker.dart';
+import 'package:coretaqwa/core/pictures/picture_picker.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/certificates/data/certificate_repository.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
@@ -37,11 +39,14 @@ class TestApp {
   late final courses = FakeCourseRepository(progress);
   late final quizzes = FakeQuizRepository(progress);
   final creator = FakeCreatorRepository();
+  late final certificates = FakeCertificateRepository(creator);
   late final moderation = FakeModerationRepository(creator, courses, profiles);
   final player = FakePlayer();
 
   /// The picture the user chooses, or null when they choose none.
   Uint8List? avatar = samplePng;
+
+  final sharedPictures = <Uint8List>[];
 
   /// Addresses opened outside the app.
   final openedLinks = <Uri>[];
@@ -73,7 +78,12 @@ class TestApp {
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
           appVersionProvider.overrideWith((ref) => '1.0.0 (1)'),
+          certificateRepositoryProvider.overrideWithValue(certificates),
           avatarPickerProvider.overrideWithValue(() async => avatar),
+          certificatePickerProvider.overrideWithValue(() async => avatar),
+          certificateSharerProvider.overrideWithValue(
+            (png, origin) async => sharedPictures.add(png),
+          ),
           linkOpenerProvider.overrideWithValue((address) async {
             openedLinks.add(address);
             return canOpenLinks;

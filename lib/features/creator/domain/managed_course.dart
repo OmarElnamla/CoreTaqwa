@@ -88,6 +88,7 @@ class ManagedCourse {
     required this.submittedAt,
     required this.sections,
     this.closesAt,
+    this.hasCertificate = false,
   });
 
   final String id;
@@ -102,6 +103,9 @@ class ManagedCourse {
   final String? submittedAt;
   final List<ManagedSection> sections;
   final DateTime? closesAt;
+
+  /// Learners who pass every quiz get a certificate.
+  final bool hasCertificate;
 
   bool get isClosed => _isClosed(status, closesAt);
 
@@ -254,7 +258,8 @@ enum CourseProblem {
   noSections('no_sections'),
   emptySection('empty_section'),
   emptyQuiz('empty_quiz'),
-  missingAnswer('missing_answer');
+  missingAnswer('missing_answer'),
+  certificateWithoutQuiz('certificate_without_quiz');
 
   const CourseProblem(this.code);
 

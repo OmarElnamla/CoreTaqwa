@@ -11,6 +11,9 @@ import '../features/auth/presentation/log_in_screen.dart';
 import '../features/auth/presentation/set_password_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
+import '../features/certificates/presentation/certificate_editor_screen.dart';
+import '../features/certificates/presentation/certificate_screen.dart';
+import '../features/certificates/presentation/certificates_screen.dart';
 import '../features/courses/presentation/course_screen.dart';
 import '../features/creator/presentation/apply_screen.dart';
 import '../features/creator/presentation/course_editor_screen.dart';
@@ -115,6 +118,12 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
         ),
       ),
       GoRoute(
+        path: 'certificate',
+        parentNavigatorKey: rootKey,
+        builder: (_, state) =>
+            CertificateScreen(courseId: state.pathParameters['courseId']!),
+      ),
+      GoRoute(
         path: 'report',
         parentNavigatorKey: rootKey,
         builder: (_, state) => ReportScreen(
@@ -142,6 +151,10 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
     (ids) => CourseEditorScreen(courseId: ids['courseId']!),
     [
       idPage('details', (ids) => CourseFormScreen(courseId: ids['courseId'])),
+      idPage(
+        'certificate',
+        (ids) => CertificateEditorScreen(courseId: ids['courseId']!),
+      ),
       idPage(
         'section/:sectionId/new-lesson',
         (ids) => LessonEditorScreen.create(
@@ -216,6 +229,12 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
           page('nickname', const NicknameScreen()),
           page('delete-account', const DeleteAccountScreen()),
           page('blocked', const BlockedCreatorsScreen()),
+          page('certificates', const CertificatesScreen(), [
+            idPage(
+              ':courseId',
+              (ids) => CertificateScreen(courseId: ids['courseId']!),
+            ),
+          ]),
           page('applications', const ApplicationsScreen()),
           page('review', const ReviewQueueScreen(), [
             reviewRoute(Routes.reviewQueue),

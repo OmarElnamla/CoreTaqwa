@@ -347,6 +347,35 @@ The answers of attempts that contain a typed one. Other attempts keep no answers
 | is_typed | boolean | |
 | is_right | boolean | null until a typed answer is marked |
 
+### `public.certificate_designs` (Phase 7)
+
+One row per saved design. A design never changes: saving makes a new row, and old rows that no certificate uses are deleted. So a certificate keeps the design an admin approved.
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | uuid | Primary key |
+| `course_id` | uuid | References `courses`, cascade |
+| `is_current` | boolean | At most one per course. Without one the course gives no certificate |
+| `template` | text | `classic`, `modern` or `night`, or null for an uploaded picture |
+| `picture` | text | A PNG in base64, at most 2,100,000 characters (about 1.5 MB). Exactly one of `template` and `picture` is set |
+| `font` | text | `plex`, `amiri`, `kufi` or `ruqaa` |
+| `name_x`, `name_y`, `name_size`, `name_color` | real, text | Where the name goes on an uploaded picture, as parts of its width and height |
+| `created_at` | timestamptz | |
+
+### `public.certificates` (Phase 7)
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | uuid | Primary key |
+| `user_id` | uuid | References `profiles`, cascade |
+| `course_id` | uuid | References `courses`, cascade. Unique together with `user_id` |
+| `design_id` | uuid | References `certificate_designs` |
+| `name` | text | 2 to 60 characters on one line, typed by the learner. Only the learner can read it |
+| `course_title`, `course_language`, `creator_nickname` | text | As they were on the day, because a course can change or close |
+| `created_at` | timestamptz | |
+
+A certificate stays when the course closes or goes back to draft. It is deleted with the learner's account, and with the course.
+
 ### `public.reports` (Phase 4)
 
 | Column | Type | Constraints |
@@ -398,10 +427,13 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `mark_attempt(attempt_id, marks)` | 7 | Course owner | Marks every typed answer, sets the score, and completes the lesson if it is passed. Final: a second time gives `CT001` |
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
-| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`. An empty list means submitted |
+| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`, `certificate_without_quiz`. An empty list means submitted |
 | `reopen_course(id, days)` | 6 | Course owner | Opens a closed course again. Null days means for good. An open course is refused |
 | `get_creator_card(user_id)` | 7 | Learner | Picture and number of learners of someone with an open course, of oneself, or for an admin of anyone. The app turns the number into a rank, so a rank is never stored |
 | `remove_profile_picture(user_id)` | 7 | Admin | Deletes someone's picture |
+| `save_certificate(course_id, design)` | 7 | Course owner | Saves a design while the course can be edited. Null turns the certificate off |
+| `get_certificate_progress(course_id)` | 7 | Learner | Number of quizzes of an open course, and how many the caller passed. No row when the course gives no certificate |
+| `claim_certificate(course_id, name)` | 7 | Registered learner | Gives the certificate after every quiz is passed. The name is final, and a second call changes nothing |
 | `apply_as_creator(full_name, subject, motivation, link)` | 6 | Registered, with a nickname | Sends an application, or a new one after a refusal |
 | `review_application(user_id, approve, reason, submitted_at)` | 6 | Admin | Approves or refuses. An outdated `submitted_at` is refused with `CT001`, as in `review_course` |
 | `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |

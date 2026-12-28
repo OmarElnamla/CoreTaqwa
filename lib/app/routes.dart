@@ -42,10 +42,15 @@ abstract final class Routes {
   static const reviewQueue = '$profile/review';
   static const reports = '$profile/reports';
   static const blocked = '$profile/blocked';
+  static const certificates = '$profile/certificates';
+
+  static String ownCertificate(String courseId) => '$certificates/$courseId';
 
   static String editCourse(String courseId) => '$create/course/$courseId';
   static String courseDetails(String courseId) =>
       '${editCourse(courseId)}/details';
+  static String editCertificate(String courseId) =>
+      '${editCourse(courseId)}/certificate';
   static String newLesson(String courseId, String sectionId) =>
       '${editCourse(courseId)}/section/$sectionId/new-lesson';
   static String newQuiz(String courseId, String sectionId) =>
@@ -59,6 +64,8 @@ abstract final class Routes {
   static String review(String list, String courseId) =>
       '$list/course/$courseId';
 
+  static String certificate(String courseLocation) =>
+      '$courseLocation/certificate';
   static String report(String courseLocation) => '$courseLocation/report';
   static String course(String tab, String courseId) => '$tab/course/$courseId';
   static String lesson(String courseLocation, String lessonId) =>
@@ -84,6 +91,7 @@ String? redirectFor({
     case Guest():
       if (path == Routes.nickname ||
           path == Routes.deleteAccount ||
+          under(Routes.certificates) ||
           under(Routes.applications) ||
           under(Routes.reviewQueue) ||
           under(Routes.reports)) {

@@ -54,6 +54,9 @@ enum ValidationReason {
 
   /// The file is not a picture the app can read.
   pictureInvalid,
+
+  /// Too short, too long, or more than one line.
+  certificateName,
   alreadyReported,
 
   /// The course was resubmitted, or another admin decided first.

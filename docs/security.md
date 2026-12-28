@@ -29,6 +29,8 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `profiles` | Everyone signed in: rows with a nickname. Self: own row. Admin: all | Trigger only | Registered: own `nickname` only | - (removed with the account) |
 | `private.admins` | - | - (project owner, SQL editor) | - (project owner) | - (project owner) |
 | `profile_pictures` | Own row. Others only through `get_creator_card`, for a creator with an open course | Registered: own | Registered: own | Own. Admin: fn |
+| `certificate_designs` | Course owner, admin, and holders of a certificate with it | Course owner, while editable: fn | - (a change makes a new row) | Course owner: fn, only if no certificate uses it |
+| `certificates` | Own | Registered, every quiz passed: fn | - | - (removed with the account or the course) |
 | `creator_applications` | Own row. Admin: all | Registered with a nickname: fn | Own, after a refusal: fn. Decision: admin, fn | - (removed with the account) |
 | `courses` | Learners: `published` and not closed, not by a creator they blocked. Owner: own. Admin: all | Approved creator or admin, with a nickname: `title`, `description`, `language`, `trailer_video_id`, `open_days`, `estimated_minutes` | Owner: the same 6 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
 | `sections` | Same as the course | Owner, while editable | Owner: `title`, while editable. Order: fn | Owner, while editable |
@@ -171,6 +173,8 @@ Phase 7, run against a local Supabase database:
 - A mark is final, and marking still works after the quiz was changed.
 - Guests add no picture, only PNG files are accepted, and nobody adds or removes the picture of someone else, except an admin who removes it.
 - Ranks count registered learners only, never guests or the creator.
+- A certificate needs every quiz passed, an account and an open course. Watching does not matter. The name cannot be changed, and nobody else can read it, not even the course's creator.
+- A design is locked while a course is submitted or published, and a certificate keeps the design it was given with.
 
 Google sign-in, run on 2026-12-27 with the app's own code against a local Supabase login server that trusted a pretend Google: a guest keeps the user ID, a taken account and a taken email are refused without changing the guest, the wrong Google account deletes nothing, and a deleted email is gone from the sign-in log. This was one run by hand and is not part of the test suite.
 

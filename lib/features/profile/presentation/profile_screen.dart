@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
-import '../../../core/pictures/avatar_picker.dart';
+import '../../../core/pictures/picture_picker.dart';
 import '../../../core/ranks/rank.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -132,6 +132,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       _Group(
         title: l10n.profileMore,
         children: [
+          if (status is Registered)
+            _Link(
+              icon: Icons.workspace_premium_outlined,
+              label: l10n.certificatesTitle,
+              route: Routes.certificates,
+            ),
           _Link(
             icon: Icons.person_off_outlined,
             label: l10n.blockedTitle,

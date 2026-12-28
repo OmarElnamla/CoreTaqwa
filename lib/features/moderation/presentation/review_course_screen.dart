@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/certificates/certificate_view.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/video/lesson_player.dart';
@@ -17,6 +18,7 @@ import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../certificates/presentation/certificate_providers.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../creator/domain/managed_course.dart';
 import '../../creator/presentation/creator_providers.dart';
@@ -58,6 +60,46 @@ class ReviewCourseScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(managedCourseProvider(courseId)),
             )
           : const Center(child: CircularProgressIndicator()),
+    );
+  }
+}
+
+/// The certificate, which can hold a picture of the creator.
+class _CertificateReview extends ConsumerWidget {
+  const _CertificateReview({required this.course});
+
+  final ManagedCourse course;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final provider = certificateDesignProvider(course.id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Spacing.sm,
+      children: [
+        Text(
+          l10n.certificateTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        switch (ref.watch(provider)) {
+          AsyncData(value: final design?) => CertificateView(
+            design: design,
+            text: (
+              name: l10n.certificateSampleName,
+              courseTitle: course.details.title,
+              creatorNickname: course.creatorNickname,
+              isArabic: course.isArabic,
+              date: DateTime.now(),
+            ),
+          ),
+          AsyncError(:final error, isLoading: false) => ErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(provider),
+          ),
+          _ => LinearProgressIndicator(semanticsLabel: l10n.commonLoading),
+        },
+      ],
     );
   }
 }
@@ -260,6 +302,7 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
               onTap: () => _toggle(lesson.id),
             ),
         ],
+        if (_course.hasCertificate) _CertificateReview(course: _course),
         if (failure case final failure?) FailureText(failure),
         ...switch (_course.status) {
           CourseStatus.pendingReview => [
