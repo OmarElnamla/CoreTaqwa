@@ -14,6 +14,9 @@ insert into auth.users (id, email, is_anonymous) values
 insert into private.admins (user_id) values ('00000000-0000-0000-0000-0000000000a4');
 update public.profiles set nickname = 'p4_creator' where id = '00000000-0000-0000-0000-0000000000a1';
 update public.profiles set nickname = 'p4_other' where id = '00000000-0000-0000-0000-0000000000a2';
+insert into public.creator_applications (user_id, full_name, subject, motivation, status)
+select id, 'Test Creator', 'Subjects for tests', 'Reasons for tests', 'approved'
+from public.profiles where nickname in ('p4_creator', 'p4_other');
 
 -- Course 1 is a1's draft. Course 2 is a2's published course.
 insert into public.courses (id, creator_id, title, language, status, published_at) values
