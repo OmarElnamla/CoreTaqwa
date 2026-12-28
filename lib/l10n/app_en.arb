@@ -511,5 +511,50 @@
   "creatorDeleteQuizBody": "Its questions, and the progress learners made in it, will be deleted too.",
   "creatorEmptyQuiz": "Every separate quiz needs a question.",
   "profileAdmin": "Admin",
-  "profileMore": "More"
+  "profileMore": "More",
+  "timeHours": "{count, plural, one{1 hour} other{{count} hours}}",
+  "@timeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMinutes": "{count, plural, one{1 minute} other{{count} minutes}}",
+  "@timeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAndMinutes": "{hours} {minutes}",
+  "@timeHoursAndMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "filterTimeTitle": "How much time do you have?",
+  "filterAnyTime": "Any time",
+  "filterUnderOneHour": "Under 1 hour",
+  "filterOneToThreeHours": "1 to 3 hours",
+  "filterThreeToTenHours": "3 to 10 hours",
+  "filterOverTenHours": "Over 10 hours",
+  "creatorTime": "How long does the course take? (optional)",
+  "creatorHours": "Hours",
+  "creatorMinutes": "Minutes",
+  "creatorTimeInvalid": "Enter a number from 0 to {max}.",
+  "@creatorTimeInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorTimeHelp": "Count the videos and the quizzes. Learners can search for courses that fit their time."
 }

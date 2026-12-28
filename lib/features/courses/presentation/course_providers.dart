@@ -38,14 +38,20 @@ class CourseFilterController extends Notifier<CourseFilter> {
   @override
   CourseFilter build() {
     ref.watch(currentUserIdProvider);
-    return (query: '', isArabic: null);
+    return (query: '', isArabic: null, length: null);
   }
 
-  void search(String query) =>
-      state = (query: query.trim(), isArabic: state.isArabic);
+  void search(String query) => state = (
+    query: query.trim(),
+    isArabic: state.isArabic,
+    length: state.length,
+  );
 
   void showLanguage({required bool? isArabic}) =>
-      state = (query: state.query, isArabic: isArabic);
+      state = (query: state.query, isArabic: isArabic, length: state.length);
+
+  void showLength(CourseLength? length) =>
+      state = (query: state.query, isArabic: state.isArabic, length: length);
 }
 
 /// The Home list.

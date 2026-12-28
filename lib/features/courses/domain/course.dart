@@ -1,5 +1,22 @@
-/// What Home shows: the searched words and the language of the courses.
-typedef CourseFilter = ({String query, bool? isArabic});
+/// What Home shows: the searched words, and the language and time of a course.
+typedef CourseFilter = ({String query, bool? isArabic, CourseLength? length});
+
+/// How long a course takes, from [minMinutes] to just under [maxMinutes].
+enum CourseLength {
+  underOneHour(null, 60),
+  oneToThreeHours(60, 180),
+  threeToTenHours(180, 600),
+  overTenHours(600, null);
+
+  const CourseLength(this.minMinutes, this.maxMinutes);
+
+  final int? minMinutes;
+  final int? maxMinutes;
+
+  bool fits(int minutes) =>
+      minutes >= (minMinutes ?? 0) &&
+      (maxMinutes == null || minutes < maxMinutes!);
+}
 
 /// A published course as listed on Home.
 class CourseSummary {
@@ -12,6 +29,7 @@ class CourseSummary {
     required this.coverVideoId,
     this.quizCount = 0,
     this.closesAt,
+    this.minutes,
   });
 
   final String id;
@@ -30,6 +48,9 @@ class CourseSummary {
 
   /// Null when the course stays open.
   final DateTime? closesAt;
+
+  /// How long the course takes. Null when the creator did not say.
+  final int? minutes;
 }
 
 /// A course the user has started, as listed in My Learning.
@@ -73,6 +94,7 @@ class Course {
     required this.sections,
     this.trailerVideoId,
     this.closesAt,
+    this.minutes,
   });
 
   final String id;
@@ -84,6 +106,7 @@ class Course {
   final List<Section> sections;
   final String? trailerVideoId;
   final DateTime? closesAt;
+  final int? minutes;
 
   List<Lesson> get lessons => [
     for (final section in sections) ...section.lessons,
@@ -111,6 +134,7 @@ class Course {
     creatorNickname: creatorNickname,
     trailerVideoId: trailerVideoId,
     closesAt: closesAt,
+    minutes: minutes,
     sections: [
       for (final section in sections)
         Section(

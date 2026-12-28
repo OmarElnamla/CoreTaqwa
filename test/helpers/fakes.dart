@@ -249,6 +249,12 @@ class FakeCourseRepository implements CourseRepository {
                     filter.isArabic == null ||
                     filter.isArabic == course.isArabic,
               )
+              .where(
+                (course) =>
+                    filter.length == null ||
+                    (course.minutes != null &&
+                        filter.length!.fits(course.minutes!)),
+              )
               .where((course) => !blocked.contains(course.creatorId))
               .skip(offset)
               .take(limit))
@@ -261,6 +267,7 @@ class FakeCourseRepository implements CourseRepository {
           quizCount: course.lessons.where((l) => l.isQuiz).length,
           coverVideoId: _cover(course),
           closesAt: course.closesAt,
+          minutes: course.minutes,
         ),
     ];
   }

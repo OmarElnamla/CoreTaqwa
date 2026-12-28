@@ -1,6 +1,7 @@
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/courses/domain/course.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,7 +43,9 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(app.courses.filters, [(query: 'Flutter', isArabic: null)]);
+    expect(app.courses.filters, [
+      (query: 'Flutter', isArabic: null, length: null),
+    ]);
     expect(find.text(english), findsOneWidget);
     expect(find.text(arabic), findsNothing);
 
@@ -70,6 +73,55 @@ void main() {
     expect(tester.testTextInput.isVisible, isFalse);
   });
 
+  testInBothLanguages('the time filter shows courses that fit', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    app.courses.courses.add(
+      const Course(
+        id: 'long',
+        title: 'A long course',
+        description: '',
+        isArabic: false,
+        creatorId: 'c',
+        creatorNickname: 'badr',
+        sections: [],
+        minutes: 150,
+      ),
+    );
+    final l10n = app.l10n;
+    Future<void> chooseTime(String from, String to) async {
+      await tester.tap(find.widgetWithText(FilterChip, from));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.filterTimeTitle), findsOneWidget);
+      await tester.tap(find.widgetWithText(ListTile, to));
+      await tester.pumpAndSettle();
+    }
+
+    await chooseTime(l10n.filterAnyTime, l10n.filterOneToThreeHours);
+    expect(app.courses.filters.last.length, CourseLength.oneToThreeHours);
+    expect(find.text('A long course'), findsOneWidget);
+    expect(
+      find.text(
+        l10n.timeHoursAndMinutes(l10n.timeHours(2), l10n.timeMinutes(30)),
+      ),
+      findsOneWidget,
+    );
+    // The samples do not say how long they take.
+    expect(find.text(english), findsNothing);
+    await chooseTime(l10n.filterOneToThreeHours, l10n.filterOverTenHours);
+    expect(find.text(l10n.searchEmpty), findsOneWidget);
+    await chooseTime(l10n.filterOverTenHours, l10n.filterAnyTime);
+    expect(find.text(arabic), findsOneWidget);
+  });
+
+  test('every time belongs to exactly one length', () {
+    for (final minutes in [1, 59, 60, 179, 180, 599, 600, 6000]) {
+      expect(CourseLength.values.where((l) => l.fits(minutes)), hasLength(1));
+    }
+  });
+
   testInBothLanguages('the language filter works alone and with a search', (
     tester,
     language,
@@ -79,7 +131,11 @@ void main() {
     expect(find.text(english), findsOneWidget);
     expect(find.text(arabic), findsNothing);
     await search(app, 'Flutter');
-    expect(app.courses.filters.last, (query: 'Flutter', isArabic: false));
+    expect(app.courses.filters.last, (
+      query: 'Flutter',
+      isArabic: false,
+      length: null,
+    ));
     await choose(app, app.l10n.languageArabic);
     expect(find.text(app.l10n.searchEmpty), findsOneWidget);
     await choose(app, app.l10n.filterAll);

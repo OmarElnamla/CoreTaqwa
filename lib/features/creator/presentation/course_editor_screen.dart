@@ -6,6 +6,7 @@ import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/list_group.dart';
@@ -334,6 +335,8 @@ class CourseExtras extends StatelessWidget {
       children: [
         if (course.details.trailerVideoId != null)
           Tag(icon: Icons.movie_outlined, label: l10n.courseTrailer),
+        if (course.details.minutes case final minutes?)
+          Tag(icon: Icons.timer_outlined, label: courseTimeText(minutes, l10n)),
         if (isPublished && !course.isClosed && course.closesAt != null)
           ClosingTag(closesAt: course.closesAt!)
         else if (!isPublished && course.details.openDays != null)

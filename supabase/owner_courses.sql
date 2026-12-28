@@ -4,14 +4,15 @@
 --   psql -v creator=USER_ID -f supabase/owner_courses.sql
 
 begin;
-insert into public.courses (id, creator_id, title, description, language, status, published_at) values
-  ('521c51e2-5d8a-44e8-8f14-f7043421f6b7', :'creator', 'صفوة الفوائد', 'سلسلة دروس لأحمد السيد في أبواب العلم والإيمان والعمل.', 'ar', 'published', now() - interval '0 minutes'),
-  ('2958e17c-ef4e-40bf-81c1-b5be2373a152', :'creator', 'سير الصحابة', 'مقاطع قصيرة لأحمد السيد عن سير الصحابة رضي الله عنهم.', 'ar', 'published', now() - interval '1 minutes'),
-  ('33cd6709-12ca-405e-854b-6981197df260', :'creator', 'مدرسة القصص', 'دروس لعلاء حامد مع سورة القصص.', 'ar', 'published', now() - interval '2 minutes'),
-  ('1a99d3d3-887c-4aef-8dc8-9b335c19c025', :'creator', 'مدرسة الأحزاب', 'دروس لعلاء حامد مع سورة الأحزاب.', 'ar', 'published', now() - interval '3 minutes'),
-  ('9cea30aa-0b23-43e2-8f81-4806dc4e0008', :'creator', 'أين الطريق', 'لقاءان لأحمد الهاجري.', 'ar', 'published', now() - interval '4 minutes'),
-  ('cce6eca3-c3d8-44cb-8591-d03ceb8e082c', :'creator', 'سورة الأحزاب: تأملات في آيات', 'تأملات لأحمد الهاجري في سورة الأحزاب.', 'ar', 'published', now() - interval '5 minutes')
-on conflict (id) do update set creator_id = excluded.creator_id;
+insert into public.courses (id, creator_id, title, description, language, status, published_at, estimated_minutes) values
+  ('521c51e2-5d8a-44e8-8f14-f7043421f6b7', :'creator', 'صفوة الفوائد', 'سلسلة دروس لأحمد السيد في أبواب العلم والإيمان والعمل.', 'ar', 'published', now() - interval '0 minutes', 930),
+  ('2958e17c-ef4e-40bf-81c1-b5be2373a152', :'creator', 'سير الصحابة', 'مقاطع قصيرة لأحمد السيد عن سير الصحابة رضي الله عنهم.', 'ar', 'published', now() - interval '1 minutes', 100),
+  ('33cd6709-12ca-405e-854b-6981197df260', :'creator', 'مدرسة القصص', 'دروس لعلاء حامد مع سورة القصص.', 'ar', 'published', now() - interval '2 minutes', 810),
+  ('1a99d3d3-887c-4aef-8dc8-9b335c19c025', :'creator', 'مدرسة الأحزاب', 'دروس لعلاء حامد مع سورة الأحزاب.', 'ar', 'published', now() - interval '3 minutes', 720),
+  ('9cea30aa-0b23-43e2-8f81-4806dc4e0008', :'creator', 'أين الطريق', 'لقاءان لأحمد الهاجري.', 'ar', 'published', now() - interval '4 minutes', 180),
+  ('cce6eca3-c3d8-44cb-8591-d03ceb8e082c', :'creator', 'سورة الأحزاب: تأملات في آيات', 'تأملات لأحمد الهاجري في سورة الأحزاب.', 'ar', 'published', now() - interval '5 minutes', 300)
+on conflict (id) do update set creator_id = excluded.creator_id,
+  estimated_minutes = coalesce(courses.estimated_minutes, excluded.estimated_minutes);
 
 insert into public.sections (id, course_id, title, position) values
   ('3f999586-1e99-4736-8e05-1db9e8f96372', '521c51e2-5d8a-44e8-8f14-f7043421f6b7', 'الدروس', 0),

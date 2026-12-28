@@ -115,6 +115,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
         .select(
           'id, creator_id, title, description, language, status, '
           'rejection_reason, submitted_at, trailer_video_id, open_days, '
+          'estimated_minutes, '
           'closes_at, creator:profiles(nickname), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
@@ -228,6 +229,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
     'language': details.isArabic ? 'ar' : 'en',
     'trailer_video_id': details.trailerVideoId,
     'open_days': details.openDays,
+    'estimated_minutes': details.minutes,
   };
 
   Map<String, dynamic> _lessonValues(LessonDetails details) => {
@@ -268,6 +270,7 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
     isArabic: row['language'] == 'ar',
     trailerVideoId: row['trailer_video_id'] as String?,
     openDays: row['open_days'] as int?,
+    minutes: row['estimated_minutes'] as int?,
   ),
   status: CourseStatus.fromCode(row['status'] as String),
   rejectionReason: row['rejection_reason'] as String?,

@@ -54,6 +54,7 @@ class CourseDetails {
     this.isArabic = true,
     this.trailerVideoId,
     this.openDays,
+    this.minutes,
   });
 
   static const minTitle = 3;
@@ -61,6 +62,7 @@ class CourseDetails {
   static const maxDescription = 2000;
   static const maxOpenDays = 365;
   static const defaultOpenDays = 7;
+  static const maxHours = 99;
 
   final String title;
   final String description;
@@ -69,6 +71,9 @@ class CourseDetails {
 
   /// How long the course is open after its approval. Null means always.
   final int? openDays;
+
+  /// How long the course takes, as the creator says. Never from YouTube.
+  final int? minutes;
 }
 
 /// A course as its creator or an admin sees it, with the correct answers.

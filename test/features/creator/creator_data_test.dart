@@ -1,9 +1,17 @@
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
 import 'package:coretaqwa/features/creator/domain/youtube_link.dart';
+import 'package:coretaqwa/features/creator/presentation/course_time_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('hours and minutes become one number', () {
+    expect(courseMinutesFrom('', ''), isNull);
+    expect(courseMinutesFrom('0', '0'), isNull);
+    expect(courseMinutesFrom('1', '30'), 90);
+    expect(courseMinutesFrom('٢', ''), 120);
+  });
+
   group('videoIdFromLink', () {
     const id = 'jNQXAC9IVRw';
     for (final link in [
@@ -66,6 +74,7 @@ void main() {
       'submitted_at': '2026-12-27T10:00:00.123456+00:00',
       'trailer_video_id': 'b_sQ9bMltGU',
       'open_days': 7,
+      'estimated_minutes': 95,
       'closes_at': null,
       'sections': [
         {
@@ -115,6 +124,7 @@ void main() {
     expect(course.lesson('q')!.isQuiz, isTrue);
     expect(course.details.trailerVideoId, 'b_sQ9bMltGU');
     expect(course.details.openDays, 7);
+    expect(course.details.minutes, 95);
     expect(course.isClosed, isFalse);
   });
 }

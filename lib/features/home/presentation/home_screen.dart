@@ -10,6 +10,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
@@ -18,7 +19,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
 
-/// Every open course, with a search and a language filter.
+/// Every open course, with a search and filters for language and time.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -92,14 +93,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
     });
     final value = _listFor(filter, ref.watch(publishedCoursesProvider));
-    final isFiltered = filter.query.isNotEmpty || filter.isArabic != null;
+    final isFiltered =
+        filter.query.isNotEmpty ||
+        filter.isArabic != null ||
+        filter.length != null;
     return Scaffold(
       body: PagedListView(
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             BrandTitle(l10n.homeHeadline, child: _searchField(l10n)),
-            _LanguageFilter(isArabic: filter.isArabic),
+            _Filters(filter),
             if (value.hasValue && value.isLoading && filter != _shownFilter)
               LinearProgressIndicator(
                 minHeight: Spacing.xs,
@@ -144,11 +148,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   );
 }
 
-/// All, Arabic or English. The names of the languages are never translated.
-class _LanguageFilter extends ConsumerWidget {
-  const _LanguageFilter({required this.isArabic});
+/// All, Arabic or English, and the time the learner has. The names of the
+/// languages are never translated.
+class _Filters extends ConsumerWidget {
+  const _Filters(this.filter);
 
-  final bool? isArabic;
+  final CourseFilter filter;
+
+  Future<void> _chooseLength(BuildContext context, WidgetRef ref) async {
+    final chosen = await showModalBottomSheet<({CourseLength? length})>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _LengthSheet(selected: filter.length),
+    );
+    if (chosen == null) return;
+    ref.read(courseFilterProvider.notifier).showLength(chosen.length);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -157,6 +173,7 @@ class _LanguageFilter extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(Spacing.md, Spacing.md, Spacing.md, 0),
       child: Wrap(
         spacing: Spacing.sm,
+        runSpacing: Spacing.sm,
         children: [
           for (final (value, label) in [
             (null, l10n.filterAll),
@@ -165,12 +182,69 @@ class _LanguageFilter extends ConsumerWidget {
           ])
             ChoiceChip(
               label: Text(label),
-              selected: value == isArabic,
+              selected: value == filter.isArabic,
               onSelected: (_) => ref
                   .read(courseFilterProvider.notifier)
                   .showLanguage(isArabic: value),
             ),
+          FilterChip(
+            avatar: const Icon(Icons.timer_outlined),
+            showCheckmark: false,
+            label: Text(_lengthText(filter.length, l10n)),
+            tooltip: l10n.filterTimeTitle,
+            selected: filter.length != null,
+            onSelected: (_) => _chooseLength(context, ref),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+String _lengthText(CourseLength? length, AppLocalizations l10n) =>
+    switch (length) {
+      null => l10n.filterAnyTime,
+      CourseLength.underOneHour => l10n.filterUnderOneHour,
+      CourseLength.oneToThreeHours => l10n.filterOneToThreeHours,
+      CourseLength.threeToTenHours => l10n.filterThreeToTenHours,
+      CourseLength.overTenHours => l10n.filterOverTenHours,
+    };
+
+/// "How much time do you have?"
+class _LengthSheet extends StatelessWidget {
+  const _LengthSheet({required this.selected});
+
+  final CourseLength? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.filterTimeTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
+            const SizedBox(height: Spacing.sm),
+            for (final length in [null, ...CourseLength.values])
+              ListTile(
+                leading: const Icon(Icons.timer_outlined),
+                title: Text(_lengthText(length, l10n)),
+                selected: length == selected,
+                trailing: length == selected ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.pop(context, (length: length)),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -236,6 +310,11 @@ class _CourseCard extends StatelessWidget {
                         Tag(
                           icon: Icons.quiz_outlined,
                           label: l10n.courseQuizzes(course.quizCount),
+                        ),
+                      if (course.minutes case final minutes?)
+                        Tag(
+                          icon: Icons.timer_outlined,
+                          label: courseTimeText(minutes, l10n),
                         ),
                       if (course.closesAt case final closesAt?)
                         ClosingTag(closesAt: closesAt),

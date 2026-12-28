@@ -10,6 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import '../domain/youtube_link.dart';
 import 'course_status_view.dart';
+import 'course_time_field.dart';
 import 'creator_providers.dart';
 import 'number_field.dart';
 import 'open_days_field.dart';
@@ -58,6 +59,10 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
   late final _initialDays =
       '${widget.initial?.openDays ?? CourseDetails.defaultOpenDays}';
   late final _days = TextEditingController(text: _initialDays);
+  late final _initialHours = _part(widget.initial?.minutes, (m) => m ~/ 60);
+  late final _initialMinutes = _part(widget.initial?.minutes, (m) => m % 60);
+  late final _hours = TextEditingController(text: _initialHours);
+  late final _minutes = TextEditingController(text: _initialMinutes);
   late bool _isLimited = widget.initial?.openDays != null;
   late bool _isArabic;
   late bool _initialIsArabic;
@@ -76,12 +81,17 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
 
   var _isReady = false;
 
+  static String _part(int? total, int Function(int) part) =>
+      total == null ? '' : '${part(total)}';
+
   @override
   void dispose() {
     _title.dispose();
     _description.dispose();
     _trailer.dispose();
     _days.dispose();
+    _hours.dispose();
+    _minutes.dispose();
     super.dispose();
   }
 
@@ -91,6 +101,8 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
       _trailer.text != _initialTrailer ||
       _isLimited != (widget.initial?.openDays != null) ||
       (_isLimited && _days.text != _initialDays) ||
+      _hours.text != _initialHours ||
+      _minutes.text != _initialMinutes ||
       _isArabic != _initialIsArabic;
 
   Future<void> _save() async {
@@ -101,6 +113,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
       isArabic: _isArabic,
       trailerVideoId: videoIdFromLink(_trailer.text),
       openDays: _isLimited ? numberFrom(_days.text) : null,
+      minutes: courseMinutesFrom(_hours.text, _minutes.text),
     );
     var id = widget.courseId;
     final saved = await submit(() async {
@@ -168,6 +181,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> with SubmitState {
                 alignLabelWithHint: true,
               ),
             ),
+            CourseTimeField(hours: _hours, minutes: _minutes),
             VideoLinkField(
               controller: _trailer,
               label: l10n.creatorTrailer,

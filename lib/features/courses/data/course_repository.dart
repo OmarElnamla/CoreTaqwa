@@ -43,6 +43,12 @@ class SupabaseCourseRepository implements CourseRepository {
     if (filter.query.trim().isEmpty) {
       var cards = _client.from('course_cards').select();
       if (language != null) cards = cards.eq('language', language);
+      if (filter.length?.minMinutes case final min?) {
+        cards = cards.gte('estimated_minutes', min);
+      }
+      if (filter.length?.maxMinutes case final max?) {
+        cards = cards.lt('estimated_minutes', max);
+      }
       rows = await cards
           .order('published_at', ascending: false)
           .order('id', ascending: true)
@@ -55,6 +61,8 @@ class SupabaseCourseRepository implements CourseRepository {
           'p_language': language,
           'p_offset': offset,
           'p_limit': limit,
+          'p_min_minutes': filter.length?.minMinutes,
+          'p_max_minutes': filter.length?.maxMinutes,
         },
       );
       rows = found.cast<Map<String, dynamic>>();
@@ -70,6 +78,7 @@ class SupabaseCourseRepository implements CourseRepository {
           quizCount: row['quiz_count'] as int,
           coverVideoId: row['cover_video_id'] as String?,
           closesAt: _time(row['closes_at']),
+          minutes: row['estimated_minutes'] as int?,
         ),
     ];
   });
@@ -81,7 +90,7 @@ class SupabaseCourseRepository implements CourseRepository {
         .from('courses')
         .select(
           'id, title, description, language, creator_id, '
-          'trailer_video_id, closes_at, '
+          'trailer_video_id, closes_at, estimated_minutes, '
           'creator:profiles(nickname), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
           'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
@@ -122,6 +131,7 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
       (row['creator'] as Map<String, dynamic>?)?['nickname'] as String? ?? '',
   trailerVideoId: row['trailer_video_id'] as String?,
   closesAt: _time(row['closes_at']),
+  minutes: row['estimated_minutes'] as int?,
   sections: [
     for (final section in _ordered(row['sections']))
       Section(

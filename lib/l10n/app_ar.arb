@@ -330,5 +330,19 @@
   "creatorDeleteQuizBody": "ستُحذف أيضًا أسئلته وتقدم المتعلمين فيه.",
   "creatorEmptyQuiz": "يحتاج كل اختبار مستقل إلى سؤال.",
   "profileAdmin": "الإدارة",
-  "profileMore": "المزيد"
+  "profileMore": "المزيد",
+  "timeHours": "{count, plural, one{ساعة واحدة} two{ساعتان} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
+  "timeMinutes": "{count, plural, one{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "timeHoursAndMinutes": "{hours} و{minutes}",
+  "filterTimeTitle": "كم من الوقت لديك؟",
+  "filterAnyTime": "أي مدة",
+  "filterUnderOneHour": "أقل من ساعة",
+  "filterOneToThreeHours": "من ساعة إلى 3 ساعات",
+  "filterThreeToTenHours": "من 3 إلى 10 ساعات",
+  "filterOverTenHours": "أكثر من 10 ساعات",
+  "creatorTime": "كم تستغرق الدورة؟ (اختياري)",
+  "creatorHours": "الساعات",
+  "creatorMinutes": "الدقائق",
+  "creatorTimeInvalid": "أدخل رقمًا من 0 إلى {max}.",
+  "creatorTimeHelp": "احسب الفيديوهات والاختبارات. يستطيع المتعلمون البحث عن دورات تناسب وقتهم."
 }

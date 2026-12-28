@@ -8,6 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/progress_summary.dart';
@@ -254,6 +255,11 @@ class _CourseIntro extends StatelessWidget {
               Tag(
                 icon: Icons.quiz_outlined,
                 label: l10n.courseQuizzes(quizzes),
+              ),
+            if (course.minutes case final minutes?)
+              Tag(
+                icon: Icons.timer_outlined,
+                label: courseTimeText(minutes, l10n),
               ),
             if (course.closesAt case final closesAt?)
               ClosingTag(closesAt: closesAt),
