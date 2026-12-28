@@ -35,7 +35,7 @@ class CertificatesScreen extends ConsumerWidget {
             ),
             subtitle: Text(
               MaterialLocalizations.of(context)
-                  .formatMediumDate(certificate.date.toLocal()),
+                  .formatShortDate(certificate.date.toLocal()),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () =>

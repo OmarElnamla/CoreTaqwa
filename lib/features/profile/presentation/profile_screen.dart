@@ -446,9 +446,9 @@ class _RankCard extends ConsumerWidget {
             ),
             Text(l10n.learnerCount(count)),
             if (next != null) ...[
-              LinearProgressIndicator(
-                value: count / next.learners,
-                semanticsLabel: l10n.learnerCount(count),
+              // The texts around it say the same.
+              ExcludeSemantics(
+                child: LinearProgressIndicator(value: count / next.learners),
               ),
               Text(
                 l10n.rankNext(
