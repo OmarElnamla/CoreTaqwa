@@ -130,6 +130,19 @@ Dialogs:
 | **S25 About and legal** | Privacy policy, terms, YouTube Terms of Service and Google Privacy Policy links, open-source licenses, version, "Developed with YouTube" logo. Opens before the first guest is created. The policy and terms also open offline | All |
 | **S26 Delete account** (Q4) | What will be deleted, confirmation with password, or with the Google account of someone who has no password. Then S03 with a short message. Wrong password, wrong Google account, offline | Registered |
 
+## Phase 6: Requests of the owner
+
+| Screen | Purpose and elements | Specific states | Access |
+|---|---|---|---|
+| **S04 Home** | Search field, language filter (All, Arabic, English), course cards with lessons, quizzes and "Closes in 3 days" | Nothing found: suggestion to try other words. Searching keeps the old list until the new one is there | All |
+| **S14 Course details** | Trailer at the top, or the course picture. Closing time. Separate quizzes among the lessons | Closed course: shown as no longer available | All |
+| **S15 Lesson, quiz part** | One question at a time with a progress bar, Back and Next, then Submit. Result with score and all questions | As before | All |
+| **S15 Separate quiz** | The same quiz without a player | As before | All |
+| **S16 My courses** | Status "Closed" with "Open again" in the editor | Not approved yet: S27 instead of the list | Registered |
+| **S17 Course editor** | Trailer link and days in the course details. "Add quiz" next to "Add lesson" | Closed: choose days or no limit, then open again | Owner |
+| **S27 Apply to teach** | Real name, subject, reason, optional link, and who can read it | Waiting. Refused: reason and a new form | Registered, not approved |
+| **S28 Applications** | Waiting applications, oldest first, with all answers, Approve and Refuse | Empty. Already handled by another admin | Admin |
+
 ## Right-to-left rules
 
 - Lists, back arrows, progress bars and page swipes follow the app language.

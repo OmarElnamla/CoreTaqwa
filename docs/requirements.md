@@ -10,7 +10,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 |---|---|
 | Guest | Uses the app without signing up. Has a Supabase anonymous session, so progress is saved. |
 | Registered user | A guest who added an email and password. Same user ID, same progress. Can create courses. |
-| Creator | A registered user who has at least one course. Not a separate account type. |
+| Creator | A registered user whose application to make courses was approved. Not a separate account type. |
 | Admin | A registered user listed in the admin table. Reviews courses and reports. |
 
 "Learner" means anyone taking a course: guest or registered.
@@ -37,26 +37,33 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-13** Each course has its own language (Arabic or English), independent of the app language. Course text is laid out in the course's direction.
 
 ### Courses and lessons
-- **FR-14** Home lists published courses, except those by creators the user has blocked.
+- **FR-14** Home lists published courses that are open, except those by creators the user has blocked.
 - **FR-15** A course contains ordered sections. A section contains ordered lessons. Each lesson has one YouTube video.
 - **FR-16** Videos play inside the app in the official embedded YouTube player.
 - **FR-17** A lesson counts as watched when at least 90% of the video's seconds were actually played. Skipped parts do not count. Watching the same part twice counts once.
 - **FR-18** A lesson is complete when it is watched and its quiz, if any, is passed. Completion is permanent.
 - **FR-19** Lessons are never locked. The course page highlights the next lesson to watch. (Q1, option A)
 - **FR-20** My Learning lists the courses the user has started, with progress.
+- **FR-38** Home has a search field. It looks in course titles, creator nicknames, lesson titles and descriptions, and shows the best match first. It forgives small typos, words in another order, half typed words, and the different ways to write Arabic (vowel marks, alef, hamza, teh marbuta, "ال").
+- **FR-39** Home and the search can be limited to Arabic or English courses. This is the only filter.
+- **FR-40** A course can have a trailer: one YouTube video at the top of the course page. It is not a lesson and does not count as progress.
+- **FR-41** A course can be limited to a number of days (1 to 365, 7 is suggested). The time starts when an admin approves the course, and learners see when it closes. Then nobody but its creator and admins can open it. Progress is kept, and My Learning shows it as closed. The creator can open it again, for some days or for good, without a new approval.
 
 ### Quizzes
 - **FR-21** A lesson may have a quiz, shown below the video. It never covers the player.
+- **FR-42** A quiz can also stand alone in a section, between the lessons. It has no video and is complete when it is passed.
+- **FR-43** A quiz shows one question at a time, and then the result with all questions.
 - **FR-22** Question types are multiple choice (2 to 6 choices, one correct) and true/false.
 - **FR-23** Quizzes are graded on the server. The app never receives the correct answers of a quiz it is taking.
 - **FR-24** The default pass mark is 70%. The creator can change it per lesson. Retries are unlimited, with at most 30 attempts per user in an hour, in all lessons together.
 - **FR-25** After an attempt, the learner sees the score and which questions were right or wrong, but not the correct choice.
 
 ### Creating courses
-- **FR-26** A registered user with a nickname can create courses and edit only their own. Guests see a sign-up prompt.
+- **FR-26** A registered user with a nickname and an approved application can create courses and edit only their own. Guests see a sign-up prompt.
+- **FR-44** To make courses, a registered user sends a form: real name, what they want to teach, why, and an optional link to a channel or website. An admin approves it or refuses it with a reason, and the user can then apply again. Only the user and admins can read the answers. Admins need no application.
 - **FR-27** A creator adds, edits, reorders and deletes sections, lessons and quizzes while the course is `draft` or `rejected`.
 - **FR-28** A creator submits a course for review. The course cannot be edited while it is waiting. The creator can withdraw it.
-- **FR-29** A course can be submitted only if it has at least one section, no empty sections, and every question has a correct answer.
+- **FR-29** A course can be submitted only if it has at least one section, no empty sections, no separate quiz without questions, and every question has a correct answer.
 - **FR-30** To change a published course, the creator takes it back to `draft`. It leaves Home and needs approval again. Learner progress is kept. **[Q2]**
 
 ### Moderation
@@ -160,9 +167,9 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons, payments, certificates, notifications, website. Do not build these or add tables for them.
+Comments, PDFs, WhatsApp/Telegram groups, live classes, scheduled lessons (a course that closes, FR-41, is not one), payments, certificates, notifications, website. Do not build these or add tables for them.
 
-Also not requested, so not planned: search, categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
+Also not requested, so not planned: categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
 
 ## 6. Assumptions
 

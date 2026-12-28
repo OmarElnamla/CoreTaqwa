@@ -11,6 +11,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 3 (quizzes): built. Open points are in `docs/phase-3-checklist.md`.
 - Phase 4 (creator tools and moderation): built. Open points are in `docs/phase-4-checklist.md`. Editing a published course sends it back to draft (Q2).
 - Phase 5 (launch): built. What the owner must do is in `docs/launch.md`, open points are in `docs/phase-5-checklist.md`.
+- Phase 6 (creator applications, separate quizzes, search, trailers, limited courses, new look): in progress, see `docs/roadmap.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -47,6 +48,7 @@ Do not add features that were not requested. If something is unclear or conflict
 Security
 - Enable RLS on every table, in the migration that creates it. Revoke default grants, then grant only what is needed.
 - Supabase guests have the `authenticated` role. Creator permissions must check `private.is_permanent_user()`.
+- Only approved applicants and admins create courses (`private.can_create_courses()`). The real name in `creator_applications` is for the applicant and admins only.
 - Admin status lives only in `private.admins`. Never read it from user metadata.
 - Never put an email or private data in `profiles`, a public view, a log or an error message.
 - Correct answers live only in `answer_keys`. Grade on the server.

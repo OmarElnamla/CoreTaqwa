@@ -89,3 +89,18 @@ Policies, store release and operations. No new learning features. The owner's st
 - The Supabase plan is chosen. Free projects may be paused after 7 days of low activity and have no downloadable backups
 - Accessibility, slow network and low-end device checks are done
 - A signed release build passes the full manual checklist and Google Play testing
+
+## Phase 6: Requests of the owner
+
+Creator applications, separate quizzes, search, trailers, limited courses, and a new look for the whole app. Table: `creator_applications`.
+
+**Decided (2026-12-28):** an admin approves creators, without ID or phone checks. A limited course is open for everyone for some days after its approval and then closes. The only filter is Arabic or English, with no topics. The search is smart about spelling, without AI. Every screen gets the new look, and quizzes show one question at a time.
+
+**Done when**
+- Nobody but an admin can create a course without an approved application
+- A quiz without a video works in a course, in the editor and for learners
+- The search finds courses in both languages despite typos and different Arabic spelling
+- A trailer plays on the course page and is never counted as progress
+- A limited course shows when it closes, closes by itself, and can be opened again
+- Every screen has the new look in both languages, light and dark, and with 200% text
+- The privacy policy and the data safety table name the application form

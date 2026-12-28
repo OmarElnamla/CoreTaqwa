@@ -10,6 +10,7 @@ Permissions are in [security.md](security.md).
 erDiagram
     AUTH_USERS ||--|| PROFILES : "has"
     PROFILES ||--o| ADMINS : "may be"
+    PROFILES ||--o| CREATOR_APPLICATIONS : "sends"
     PROFILES ||--o{ COURSES : "creates"
     COURSES ||--o{ SECTIONS : "contains"
     SECTIONS ||--o{ LESSONS : "contains"
@@ -45,6 +46,17 @@ erDiagram
         text title
         text language "ar or en"
         course_status status
+        text trailer_video_id "nullable"
+        int open_days "null means always open"
+        timestamptz closes_at
+    }
+    CREATOR_APPLICATIONS {
+        uuid user_id PK, FK
+        text full_name "private"
+        text subject
+        text motivation
+        text link
+        application_status status
     }
     SECTIONS {
         uuid id PK
@@ -56,7 +68,7 @@ erDiagram
         uuid id PK
         uuid section_id FK
         text title
-        text youtube_video_id
+        text youtube_video_id "null for a separate quiz"
         int pass_percent
         int position
     }
@@ -120,6 +132,7 @@ Enums:
 | `course_status` | `draft`, `pending_review`, `published`, `rejected` |
 | `question_type` | `multiple_choice`, `true_false` |
 | `report_status` | `open`, `resolved`, `dismissed` |
+| `application_status` | `pending`, `approved`, `rejected` |
 
 ## Tables
 
@@ -154,6 +167,24 @@ The admin flag. It is a separate, unexposed table and not a column on `profiles`
 
 Rows are added only by the project owner in the Supabase SQL editor.
 
+### `public.creator_applications` (Phase 6)
+
+Private: it holds a real name. Only the applicant and admins can read it.
+
+| Column | Type | Constraints |
+|---|---|---|
+| user_id | uuid | PK, FK to `profiles(id)` on delete cascade. One application per user |
+| full_name | text | 3 to 100 characters |
+| subject | text | 10 to 500 characters, what they want to teach |
+| motivation | text | 10 to 1000 characters |
+| link | text | nullable, up to 300 characters, must start with `http://` or `https://` |
+| status | application_status | default `pending` |
+| rejection_reason | text | nullable, up to 1000 characters, required when `rejected` |
+| submitted_at | timestamptz | |
+| reviewed_at | timestamptz | nullable |
+
+Index: `(submitted_at) where status = 'pending'`. Written only by functions. Applying again after a refusal replaces the old answers.
+
 ### `public.courses` (Phase 2)
 
 | Column | Type | Constraints |
@@ -166,6 +197,10 @@ Rows are added only by the project owner in the Supabase SQL editor.
 | status | course_status | default `draft` |
 | rejection_reason | text | nullable, up to 1000 characters, required when `rejected` |
 | submitted_at, reviewed_at, published_at | timestamptz | nullable |
+| trailer_video_id | text | nullable, check `^[A-Za-z0-9_-]{11}$`. Phase 6 |
+| open_days | smallint | nullable, 1 to 365. Null means always open. Phase 6 |
+| closes_at | timestamptz | nullable, set by the server at approval and when opened again. Phase 6 |
+| search_title, search_description | text | generated from `title` and `description`, see "Search". Phase 6 |
 | created_at, updated_at | timestamptz | |
 
 Indexes: `(creator_id)`; `(published_at desc) where status = 'published'` for Home; `(submitted_at) where status = 'pending_review'` for the review queue.
@@ -203,7 +238,8 @@ Unique `(course_id, position)`, deferrable so items can swap places in one trans
 | id | uuid | PK |
 | section_id | uuid | FK to `sections(id)` on delete cascade |
 | title | text | 1 to 100 characters |
-| youtube_video_id | text | check `^[A-Za-z0-9_-]{11}$` |
+| youtube_video_id | text | nullable, check `^[A-Za-z0-9_-]{11}$`. Null makes the lesson a separate quiz (Phase 6) |
+| search_title | text | generated from `title`. Phase 6 |
 | pass_percent | smallint | default 70, check 1 to 100. Added in Phase 3 |
 | position | int | check >= 0 |
 | created_at, updated_at | timestamptz | |
@@ -314,7 +350,15 @@ Check `user_id <> creator_id`. Index: `(creator_id)`.
 
 ## View for Home
 
-`course_cards` has one row per published course: title, language, creator nickname, lesson count and the first lesson's video ID. It uses `security_invoker`, so it obeys the same permissions as the tables behind it.
+`course_cards` has one row per published course that is open: title, language, creator nickname, number of lessons and of separate quizzes, closing time, and the video ID for the picture (the trailer, or else the first lesson). It uses `security_invoker`, so it obeys the same permissions as the tables behind it.
+
+## Search
+
+`search_courses` compares texts in a simplified form made by `private.search_text`: no letter case, vowel marks, punctuation or leading "ال", and one form of alef, yeh, teh marbuta, hamza and digits. The form of titles and descriptions is stored, so it is calculated only when they change.
+
+Every searched word must fit somewhere. A word fits if it is found as typed, or with one wrong letter (from 4 letters) or two (from 6 letters), but the first letter must be right. A title counts most, then the nickname, a lesson, and the description. The function has no special rights, so RLS decides what can be found.
+
+It reads every open course on each search. That is fine for some thousand courses. Beyond that it needs an index.
 
 ## Server functions
 
@@ -323,12 +367,16 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | Function | Phase | Who | What it does |
 |---|---|---|---|
 | `am_i_admin()` | 1 | Anyone signed in | Returns true or false for the caller only |
-| `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title |
+| `get_my_learning()` | 2 | Learner | Started courses with progress. Unavailable courses are returned without a title, closed ones with it |
 | `save_watch_progress(lesson_id, ranges, duration)` | 2 | Learner | Merges played ranges, sets `watched_at` at 90%, and completes the lesson if its quiz, if any, was passed. Returns `watched_seconds`, `is_watched`, `completed` and `accepted`. Opening a lesson sends no ranges, which starts it |
 | `submit_quiz(lesson_id, answers)` | 3 | Learner | Needs an answer to every question. Grades, stores the attempt, and completes the lesson if it is passed and watched. Returns the score, `passed`, `completed` and right/wrong per question. It also starts the lesson. The 31st attempt of a user within an hour is refused with `CT002` |
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
-| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `missing_answer`. An empty list means submitted |
+| `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`. An empty list means submitted |
+| `reopen_course(id, days)` | 6 | Course owner | Opens a closed course again. Null days means for good. An open course is refused |
+| `apply_as_creator(full_name, subject, motivation, link)` | 6 | Registered, with a nickname | Sends an application, or a new one after a refusal |
+| `review_application(user_id, approve, reason, submitted_at)` | 6 | Admin | Approves or refuses. An outdated `submitted_at` is refused with `CT001`, as in `review_course` |
+| `search_courses(query, language, offset, limit)` | 6 | Learner | Open courses that fit, best first. See "Search" |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
 | `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see |
 | `remove_course(id, reason)` | 4 | Admin | Takes down a published course and resolves its open reports |

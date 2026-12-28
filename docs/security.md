@@ -28,7 +28,8 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 |---|---|---|---|---|
 | `profiles` | Everyone signed in: rows with a nickname. Self: own row. Admin: all | Trigger only | Registered: own `nickname` only | - (removed with the account) |
 | `private.admins` | - | - (project owner, SQL editor) | - (project owner) | - (project owner) |
-| `courses` | Learners: `published`, not by a creator they blocked. Owner: own. Admin: all | Registered with a nickname: `title`, `description`, `language` | Owner: the same 3 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
+| `creator_applications` | Own row. Admin: all | Registered with a nickname: fn | Own, after a refusal: fn. Decision: admin, fn | - (removed with the account) |
+| `courses` | Learners: `published` and not closed, not by a creator they blocked. Owner: own. Admin: all | Approved creator or admin, with a nickname: `title`, `description`, `language`, `trailer_video_id`, `open_days` | Owner: the same 5 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
 | `sections` | Same as the course | Owner, while editable | Owner: `title`, while editable. Order: fn | Owner, while editable |
 | `lessons` | Same as the course | Owner, while editable | Owner: content columns, while editable. Order: fn | Owner, while editable |
 | `questions` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
@@ -67,13 +68,16 @@ A Supabase anonymous user has the same `authenticated` role as a registered user
 - A change to a section, lesson or quiz locks the course row (`private.can_edit_course`), so it cannot slip in while the course is being submitted.
 - `review_course` needs the `submitted_at` the admin looked at. Withdrawing, swapping a video and resubmitting makes the old approval fail.
 
-### 4. Emails are never exposed
+- A closed course can be opened again without an approval, because it stays locked while it is `published`.
+
+### 4. Emails and real names are never exposed
 
 - Emails exist only in `auth.users`, which the API does not expose.
 - `profiles` has no email column, and the nickname is never generated from the email.
 - No view may select from `auth.users`.
 - `get_creator_email` checks for an admin and returns one address at a time.
 - Login and password reset messages do not reveal whether an email is registered. The sign-up form does ("this email already has an account"), because the user must be sent to login. Supabase rate limits slow down guessing.
+- The real name in `creator_applications` is visible to the applicant and admins only. It is never copied to `profiles` or shown on a course.
 - The app never logs emails, codes, passwords or tokens.
 
 ### 5. Correct answers stay on the server
@@ -153,6 +157,12 @@ Phase 5, run against a local Supabase database:
 - Users can delete only themselves. Registered users need a login from the last 5 minutes, and the session of someone else does not count.
 - Deleting removes the email (also from the sign-in log), profile, progress and courses. Reports stay without a name.
 - The clean-up removes only guests that were unused for 180 days, and app users cannot start it.
+
+Phase 6, run against a local Supabase database:
+- Without an approved application nobody but an admin creates a course. Nobody approves themselves, writes a status, or reads the application of someone else.
+- A separate quiz is complete when passed, and a course with an empty one cannot be submitted.
+- A closed course cannot be read, searched, reported, watched or answered by learners. Nobody writes the closing time, and only the owner opens the course again.
+- The search finds typos and Arabic spellings, never drafts, closed courses or blocked creators.
 
 Google sign-in, run on 2026-12-27 with the app's own code against a local Supabase login server that trusted a pretend Google: a guest keeps the user ID, a taken account and a taken email are refused without changing the guest, the wrong Google account deletes nothing, and a deleted email is gone from the sign-in log. This was one run by hand and is not part of the test suite.
 
