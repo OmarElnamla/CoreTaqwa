@@ -59,6 +59,9 @@ enum ValidationReason {
   /// The applicant or another admin was faster.
   applicationChanged,
 
+  /// The course closed or was taken back while the learner had it open.
+  courseUnavailable,
+
   /// The creator changed the quiz while the learner had it open.
   quizChanged,
 

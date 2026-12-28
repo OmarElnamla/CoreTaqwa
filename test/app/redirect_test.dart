@@ -36,6 +36,7 @@ void main() {
     expect(go(guest, Routes.profileLogIn), isNull);
     expect(go(guest, Routes.nickname), Routes.profile);
     expect(go(guest, Routes.deleteAccount), Routes.profile);
+    expect(go(guest, Routes.applications), Routes.profile);
   });
 
   test('a registered user leaves the account screens', () {

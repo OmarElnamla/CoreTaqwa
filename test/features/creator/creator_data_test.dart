@@ -64,6 +64,9 @@ void main() {
       'status': 'pending_review',
       'rejection_reason': null,
       'submitted_at': '2026-12-27T10:00:00.123456+00:00',
+      'trailer_video_id': 'b_sQ9bMltGU',
+      'open_days': 7,
+      'closes_at': null,
       'sections': [
         {
           'id': 's',
@@ -89,6 +92,14 @@ void main() {
                 },
               ],
             },
+            {
+              'id': 'q',
+              'title': 'Separate quiz',
+              'youtube_video_id': null,
+              'pass_percent': 70,
+              'position': 1,
+              'questions': <Map<String, Object?>>[],
+            },
           ],
         },
       ],
@@ -100,5 +111,10 @@ void main() {
     expect(lesson.details.passPercent, 60);
     expect(lesson.quiz.single.choices, ['A', 'B']);
     expect(lesson.quiz.single.correct, 1);
+    expect(lesson.isQuiz, isFalse);
+    expect(course.lesson('q')!.isQuiz, isTrue);
+    expect(course.details.trailerVideoId, 'b_sQ9bMltGU');
+    expect(course.details.openDays, 7);
+    expect(course.isClosed, isFalse);
   });
 }

@@ -24,6 +24,7 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) =>
         ValidationReason.alreadyReported => l10n.reportAlready,
         ValidationReason.courseChanged => l10n.reviewChanged,
         ValidationReason.applicationChanged => l10n.applicationChanged,
+        ValidationReason.courseUnavailable => l10n.courseUnavailable,
         ValidationReason.quizChanged => l10n.quizChanged,
         ValidationReason.tooManyAttempts => l10n.quizTooMany,
       },

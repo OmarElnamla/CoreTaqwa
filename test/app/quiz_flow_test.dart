@@ -233,6 +233,18 @@ void main() {
     expect(find.text(app.l10n.quizChoose), findsOneWidget);
   });
 
+  testInBothLanguages('a course that closed meanwhile is explained', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    app.quizzes.nextFailure = const ValidationFailure(
+      ValidationReason.courseUnavailable,
+    );
+    await answer(app, 'اسم لقيمة', 'صحيح');
+    expect(find.text(app.l10n.courseUnavailable), findsOneWidget);
+  });
+
   testInBothLanguages('too many attempts are explained', (
     tester,
     language,

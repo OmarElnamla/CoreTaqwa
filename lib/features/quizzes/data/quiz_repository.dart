@@ -16,8 +16,9 @@ abstract interface class QuizRepository {
   Future<Quiz?> fetchQuiz(String lessonId);
 
   /// Grades [answers], which map each question ID to the chosen choice ID.
-  /// Fails with [ValidationReason.quizChanged] if the quiz was edited, and
-  /// with [ValidationReason.tooManyAttempts] after 30 attempts in an hour.
+  /// Fails with [ValidationReason.quizChanged] if the quiz was edited, with
+  /// [ValidationReason.courseUnavailable] if the course closed, and with
+  /// [ValidationReason.tooManyAttempts] after 30 attempts in an hour.
   Future<QuizResult> submit({
     required String lessonId,
     required Map<String, String> answers,
@@ -62,6 +63,7 @@ class SupabaseQuizRepository implements QuizRepository {
         // The app always answers every question it loaded, so the quiz itself
         // must be different now.
         '22023' => const ValidationFailure(ValidationReason.quizChanged),
+        '42501' => const ValidationFailure(ValidationReason.courseUnavailable),
         'CT002' => const ValidationFailure(ValidationReason.tooManyAttempts),
         _ => error,
       };
