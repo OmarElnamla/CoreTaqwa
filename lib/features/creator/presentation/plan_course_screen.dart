@@ -14,7 +14,9 @@ import '../domain/course_plan.dart';
 import '../domain/managed_course.dart';
 import 'course_text_fields.dart';
 import 'creator_providers.dart';
+import 'drag_to_order.dart';
 import 'item_menu.dart';
+import 'lesson_drop_area.dart';
 
 /// The AI helper: YouTube links in, a course to check and save out.
 class PlanCourseScreen extends ConsumerStatefulWidget {
@@ -239,12 +241,19 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   List<Widget> _review(AppLocalizations l10n, CoursePlan plan) => [
     Text(l10n.planReview),
     if (plan.skipped > 0) Text(l10n.planSkipped(plan.skipped)),
+    Text(l10n.creatorDragHelp),
     CourseTitleField(controller: _title, isArabic: plan.isArabic),
     CourseDescriptionField(controller: _description, isArabic: plan.isArabic),
     for (final (index, section) in plan.sections.indexed)
       _PlanSectionCard(
         section: section,
+        index: index,
         isArabic: plan.isArabic,
+        canDrag: !busy,
+        onMoveSection: (from) =>
+            _change((plan) => _moveSection(plan, from, index)),
+        onMoveLesson: (from, to) =>
+            _change((plan) => plan.placed(from: from, to: to)),
         menu: ItemMenu(
           enabled: !busy,
           label: l10n.creatorOptionsFor(section.title),
@@ -254,10 +263,10 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
           ),
           onMoveUp: index == 0
               ? null
-              : () => _change((plan) => _swapSections(plan, index, index - 1)),
+              : () => _change((plan) => _moveSection(plan, index, index - 1)),
           onMoveDown: index == plan.sections.length - 1
               ? null
-              : () => _change((plan) => _swapSections(plan, index, index + 1)),
+              : () => _change((plan) => _moveSection(plan, index, index + 1)),
         ),
         lessonMenu: (at) => ItemMenu(
           enabled: !busy,
@@ -267,12 +276,10 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
             (plan) =>
                 plan.editedLessons(index, (lessons) => lessons.removeAt(at)),
           ),
-          onMoveUp: at == 0
-              ? null
-              : () => _change((plan) => _swapLessons(plan, index, at, at - 1)),
+          onMoveUp: at == 0 ? null : () => _moveLessonWithin(index, at, at - 1),
           onMoveDown: at == section.lessons.length - 1
               ? null
-              : () => _change((plan) => _swapLessons(plan, index, at, at + 1)),
+              : () => _moveLessonWithin(index, at, at + 1),
           onMoveToSection: plan.sections.length == 1
               ? null
               : () => _moveLesson(index, at),
@@ -305,55 +312,85 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     ),
   ];
 
-  static CoursePlan _swapSections(CoursePlan plan, int a, int b) => plan.edited(
-    (sections) => sections.setAll(0, swapped(plan.sections, a, b)),
-  );
-
-  static CoursePlan _swapLessons(CoursePlan plan, int section, int a, int b) =>
-      plan.editedLessons(
-        section,
-        (lessons) => lessons.setAll(0, swapped([...lessons], a, b)),
+  static CoursePlan _moveSection(CoursePlan plan, int from, int to) =>
+      plan.edited(
+        (sections) => sections.setAll(0, reordered(plan.sections, from, to)),
       );
+
+  void _moveLessonWithin(int section, int from, int to) => _change(
+    (plan) => plan.placed(
+      from: (section: section, lesson: from),
+      to: (section: section, lesson: to),
+    ),
+  );
 }
 
 class _PlanSectionCard extends StatelessWidget {
   const _PlanSectionCard({
     required this.section,
+    required this.index,
     required this.isArabic,
+    required this.canDrag,
+    required this.onMoveSection,
+    required this.onMoveLesson,
     required this.menu,
     required this.lessonMenu,
   });
 
   final PlanSection section;
+  final int index;
   final bool isArabic;
+  final bool canDrag;
+  final ValueChanged<int> onMoveSection;
+  final MoveLesson onMoveLesson;
   final Widget menu;
   final Widget Function(int index) lessonMenu;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListGroup(
-      children: [
-        ListTile(
-          title: CourseText(
-            section.title,
-            isArabic: isArabic,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          trailing: menu,
-        ),
-        for (final (index, lesson) in section.lessons.indexed)
-          ListTile(
-            leading: const Icon(Icons.play_circle_outline),
-            title: CourseText(lesson.title, isArabic: isArabic),
-            // Says which text is YouTube's and which is the AI's.
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: Spacing.xs),
-              child: Text(l10n.planOnYouTube(lesson.youtubeTitle)),
+    return DropArea<int>(
+      sideOf: (from) => DropSide.between(from, index),
+      onDrop: onMoveSection,
+      child: ListGroup(
+        children: [
+          LessonDropArea(
+            place: (section: index, lesson: -1),
+            onMove: onMoveLesson,
+            child: DragItem<int>(
+              data: index,
+              enabled: canDrag,
+              child: ListTile(
+                title: CourseText(
+                  section.title,
+                  isArabic: isArabic,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                trailing: menu,
+              ),
             ),
-            trailing: lessonMenu(index),
           ),
-      ],
+          for (final (at, lesson) in section.lessons.indexed)
+            LessonDropArea(
+              place: (section: index, lesson: at),
+              onMove: onMoveLesson,
+              child: DragItem<LessonPlace>(
+                data: (section: index, lesson: at),
+                enabled: canDrag,
+                child: ListTile(
+                  leading: const Icon(Icons.play_circle_outline),
+                  title: CourseText(lesson.title, isArabic: isArabic),
+                  // Says which text is YouTube's and which is the AI's.
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: Spacing.xs),
+                    child: Text(l10n.planOnYouTube(lesson.youtubeTitle)),
+                  ),
+                  trailing: lessonMenu(at),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

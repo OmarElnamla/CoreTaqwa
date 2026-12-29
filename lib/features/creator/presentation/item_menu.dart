@@ -28,7 +28,7 @@ class ItemMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<VoidCallback>(
+    final menu = PopupMenuButton<VoidCallback>(
       enabled: enabled,
       tooltip: label,
       onSelected: (action) => action(),
@@ -44,10 +44,10 @@ class ItemMenu extends StatelessWidget {
         PopupMenuItem(value: onDelete, child: Text(l10n.commonDelete)),
       ],
     );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      // Shows that the row can be dragged.
+      children: [const Icon(Icons.drag_indicator), menu],
+    );
   }
 }
-
-/// A copy of [items] with two of them exchanged.
-List<T> swapped<T>(List<T> items, int a, int b) => [...items]
-  ..[a] = items[b]
-  ..[b] = items[a];

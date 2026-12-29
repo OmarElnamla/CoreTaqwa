@@ -11,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
+import 'drag_to_order.dart';
 
 /// The questions of one lesson, saved all together.
 class QuizEditorScreen extends StatelessWidget {
@@ -155,9 +156,12 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
                 ? l10n.creatorSeparateQuizEmpty
                 : l10n.creatorQuizEmpty,
           ),
+          if (_questions.length > 1) Text(l10n.creatorDragQuestionHelp),
           for (final (index, question) in _questions.indexed)
             _QuestionEditor(
               key: ObjectKey(question),
+              canDrag: !busy && _questions.length > 1,
+              onDrop: (from) => _move(from, index),
               question: question,
               number: index + 1,
               total: _questions.length,
@@ -206,6 +210,8 @@ class _QuestionEditor extends StatelessWidget {
     required this.question,
     required this.number,
     required this.total,
+    required this.canDrag,
+    required this.onDrop,
     required this.isArabic,
     required this.showProblem,
     required this.onChanged,
@@ -218,6 +224,10 @@ class _QuestionEditor extends StatelessWidget {
   final _QuestionFields question;
   final int number;
   final int total;
+  final bool canDrag;
+
+  /// Another question was dropped here. Gets its old position.
+  final ValueChanged<int> onDrop;
 
   /// The language of the course.
   final bool isArabic;
@@ -236,131 +246,158 @@ class _QuestionEditor extends StatelessWidget {
     final courseL10n = lookupAppLocalizations(Locale(isArabic ? 'ar' : 'en'));
     final choices = question.choices;
     final problem = showProblem ? question.draft.problem : null;
-    return Card(
-      // Or a screen reader reads the whole card as part of the question field.
-      semanticContainer: false,
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Spacing.sm,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(l10n.quizQuestionNumber(number, total))),
-                IconButton(
-                  onPressed: onMoveUp,
-                  tooltip: l10n.creatorMoveUp,
-                  icon: const Icon(Icons.arrow_upward),
-                ),
-                IconButton(
-                  onPressed: onMoveDown,
-                  tooltip: l10n.creatorMoveDown,
-                  icon: const Icon(Icons.arrow_downward),
-                ),
-                IconButton(
-                  onPressed: onDelete,
-                  tooltip: l10n.commonDelete,
-                  icon: const Icon(Icons.delete_outline),
-                ),
-              ],
-            ),
-            TextField(
-              controller: question.prompt,
-              textDirection: direction,
-              maxLength: QuestionDraft.maxPrompt,
-              inputFormatters: const [TextLimit(QuestionDraft.maxPrompt)],
-              buildCounter: textLimitCounter(
-                question.prompt,
-                QuestionDraft.maxPrompt,
-              ),
-              minLines: 1,
-              maxLines: 4,
-              decoration: InputDecoration(labelText: l10n.creatorQuestion),
-              onChanged: (_) => onChanged(),
-            ),
-            Text(
-              question.type == QuestionType.typed
-                  ? l10n.creatorTypedHelp
-                  : l10n.creatorChooseCorrect,
-            ),
-            if (question.type != QuestionType.typed)
-              RadioGroup<int>(
-                groupValue: question.correct,
-                onChanged: (value) => onChanged(() => question.correct = value),
-                child: Column(
-                  spacing: Spacing.sm,
-                  children: question.type == QuestionType.trueFalse
-                      ? [
-                          for (final (index, label) in [
-                            courseL10n.quizTrue,
-                            courseL10n.quizFalse,
-                          ].indexed)
-                            RadioListTile<int>(
-                              value: index,
-                              title: Text(label),
-                              contentPadding: EdgeInsets.zero,
+    return DropArea<int>(
+      sideOf: (from) => DropSide.between(from, number - 1),
+      onDrop: onDrop,
+      child: Card(
+        // Or a screen reader reads the whole card as part of the question field.
+        semanticContainer: false,
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Spacing.sm,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: DragItem<int>(
+                      data: number - 1,
+                      enabled: canDrag,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Row(
+                          spacing: Spacing.xs,
+                          children: [
+                            if (canDrag) const Icon(Icons.drag_indicator),
+                            Expanded(
+                              child: Text(
+                                l10n.quizQuestionNumber(number, total),
+                              ),
                             ),
-                        ]
-                      : [
-                          for (final (index, choice) in choices.indexed)
-                            Row(
-                              key: ObjectKey(choice),
-                              children: [
-                                Semantics(
-                                  label: l10n.creatorCorrectChoice(index + 1),
-                                  child: Radio<int>(value: index),
-                                ),
-                                Expanded(
-                                  child: TextField(
-                                    controller: choice,
-                                    textDirection: direction,
-                                    maxLength: QuestionDraft.maxChoice,
-                                    inputFormatters: const [
-                                      TextLimit(QuestionDraft.maxChoice),
-                                    ],
-                                    decoration: InputDecoration(
-                                      labelText: l10n.creatorChoice(index + 1),
-                                      // Six counters would only be noise.
-                                      counterText: '',
-                                    ),
-                                    onChanged: (_) => onChanged(),
-                                  ),
-                                ),
-                                if (choices.length > QuestionDraft.minChoices)
-                                  IconButton(
-                                    onPressed: () => onChanged(
-                                      () => question.removeChoice(index),
-                                    ),
-                                    tooltip: l10n.creatorRemoveChoice(
-                                      index + 1,
-                                    ),
-                                    icon: const Icon(Icons.close),
-                                  ),
-                              ],
-                            ),
-                        ],
-                ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: onMoveUp,
+                    tooltip: l10n.creatorMoveUp,
+                    icon: const Icon(Icons.arrow_upward),
+                  ),
+                  IconButton(
+                    onPressed: onMoveDown,
+                    tooltip: l10n.creatorMoveDown,
+                    icon: const Icon(Icons.arrow_downward),
+                  ),
+                  IconButton(
+                    onPressed: onDelete,
+                    tooltip: l10n.commonDelete,
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ],
               ),
-            if (question.type == QuestionType.multipleChoice &&
-                choices.length < QuestionDraft.maxChoices)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () =>
-                      onChanged(() => choices.add(TextEditingController())),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.creatorAddChoice),
+              TextField(
+                controller: question.prompt,
+                textDirection: direction,
+                maxLength: QuestionDraft.maxPrompt,
+                inputFormatters: const [TextLimit(QuestionDraft.maxPrompt)],
+                buildCounter: textLimitCounter(
+                  question.prompt,
+                  QuestionDraft.maxPrompt,
                 ),
+                minLines: 1,
+                maxLines: 4,
+                decoration: InputDecoration(labelText: l10n.creatorQuestion),
+                onChanged: (_) => onChanged(),
               ),
-            if (problem != null)
-              Text(switch (problem) {
-                QuestionProblem.noPrompt => l10n.creatorQuestionNoPrompt,
-                QuestionProblem.emptyChoice => l10n.creatorQuestionEmptyChoice,
-                QuestionProblem.noCorrectAnswer =>
-                  l10n.creatorQuestionNoCorrect,
-              }, style: TextStyle(color: colors.error)),
-          ],
+              Text(
+                question.type == QuestionType.typed
+                    ? l10n.creatorTypedHelp
+                    : l10n.creatorChooseCorrect,
+              ),
+              if (question.type != QuestionType.typed)
+                RadioGroup<int>(
+                  groupValue: question.correct,
+                  onChanged: (value) =>
+                      onChanged(() => question.correct = value),
+                  child: Column(
+                    spacing: Spacing.sm,
+                    children: question.type == QuestionType.trueFalse
+                        ? [
+                            for (final (index, label) in [
+                              courseL10n.quizTrue,
+                              courseL10n.quizFalse,
+                            ].indexed)
+                              RadioListTile<int>(
+                                value: index,
+                                title: Text(label),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                          ]
+                        : [
+                            for (final (index, choice) in choices.indexed)
+                              Row(
+                                key: ObjectKey(choice),
+                                children: [
+                                  Semantics(
+                                    label: l10n.creatorCorrectChoice(index + 1),
+                                    child: Radio<int>(value: index),
+                                  ),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: choice,
+                                      textDirection: direction,
+                                      maxLength: QuestionDraft.maxChoice,
+                                      inputFormatters: const [
+                                        TextLimit(QuestionDraft.maxChoice),
+                                      ],
+                                      decoration: InputDecoration(
+                                        labelText: l10n.creatorChoice(
+                                          index + 1,
+                                        ),
+                                        // Six counters would only be noise.
+                                        counterText: '',
+                                      ),
+                                      onChanged: (_) => onChanged(),
+                                    ),
+                                  ),
+                                  if (choices.length > QuestionDraft.minChoices)
+                                    IconButton(
+                                      onPressed: () => onChanged(
+                                        () => question.removeChoice(index),
+                                      ),
+                                      tooltip: l10n.creatorRemoveChoice(
+                                        index + 1,
+                                      ),
+                                      icon: const Icon(Icons.close),
+                                    ),
+                                ],
+                              ),
+                          ],
+                  ),
+                ),
+              if (question.type == QuestionType.multipleChoice &&
+                  choices.length < QuestionDraft.maxChoices)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        onChanged(() => choices.add(TextEditingController())),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.creatorAddChoice),
+                  ),
+                ),
+              if (problem != null)
+                Text(switch (problem) {
+                  QuestionProblem.noPrompt => l10n.creatorQuestionNoPrompt,
+                  QuestionProblem.emptyChoice =>
+                    l10n.creatorQuestionEmptyChoice,
+                  QuestionProblem.noCorrectAnswer =>
+                    l10n.creatorQuestionNoCorrect,
+                }, style: TextStyle(color: colors.error)),
+            ],
+          ),
         ),
       ),
     );

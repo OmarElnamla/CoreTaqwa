@@ -115,6 +115,27 @@ class CoursePlan {
         );
       });
 
+  /// Puts a lesson at the place of another one, or behind it when that one is in
+  /// another section. Place -1 is the start of a section.
+  CoursePlan placed({required LessonPlace from, required LessonPlace to}) =>
+      edited((sections) {
+        final lessons = [
+          for (final section in sections) [...section.lessons],
+        ];
+        final item = lessons[from.section].removeAt(from.lesson);
+        final isSameSection = from.section == to.section;
+        lessons[to.section].insert(
+          isSameSection && to.lesson >= 0 ? to.lesson : to.lesson + 1,
+          item,
+        );
+        for (final index in {from.section, to.section}) {
+          sections[index] = PlanSection(
+            title: sections[index].title,
+            lessons: lessons[index],
+          );
+        }
+      });
+
   /// The plan as text, for a report to the admins.
   String get asText => [
     title,
@@ -125,6 +146,9 @@ class CoursePlan {
     ],
   ].join('\n');
 }
+
+/// The position of a lesson in a course.
+typedef LessonPlace = ({int section, int lesson});
 
 class PlanSection {
   const PlanSection({required this.title, required this.lessons});

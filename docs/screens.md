@@ -119,9 +119,9 @@ Dialogs:
 | Screen | Purpose and elements | Specific states | Access |
 |---|---|---|---|
 | **S16 My courses** | Own courses with status, New course | Empty: "Create your first course". Rejected: reason shown | Registered |
-| **S17 Course editor** | Title, description, language, sections and lessons with reorder, Submit, Withdraw, Delete | Locked while pending. Submit refused: list of what is missing. Published: confirm it will leave Home (Q2) | Owner |
+| **S17 Course editor** | Title, description, language, sections and lessons that are held and dragged to change their order (the menu has Move up and Move down), Submit, Withdraw, Delete | Locked while pending. Submit refused: list of what is missing. Published: confirm it will leave Home (Q2) | Owner |
 | **S18 Lesson editor** | Title, YouTube link, preview, pass mark, Edit quiz | Bad link. Video not embeddable. Unsaved changes warning | Owner |
-| **S19 Quiz editor** | Questions, choices, correct answer, reorder | Missing correct answer. Unsaved changes warning | Owner |
+| **S19 Quiz editor** | Questions, choices, correct answer. A question is dragged by its number | Missing correct answer. Unsaved changes warning | Owner |
 | **S20 Report course** | Reason (one is about the creator), optional details, Send. The same menu offers Block creator | Already reported | All, except the owner |
 | **S21 Blocked creators** | List with Unblock | Empty | All |
 | **S22 Review queue** | Pending courses, oldest first | Empty: "Nothing to review" | Admin |

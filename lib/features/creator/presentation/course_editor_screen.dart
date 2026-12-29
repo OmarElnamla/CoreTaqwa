@@ -14,12 +14,15 @@ import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/creator_repository.dart';
+import '../domain/course_plan.dart';
 import '../domain/managed_course.dart';
 import 'course_schedule_fields.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
+import 'drag_to_order.dart';
 import 'group_link_dialog.dart';
 import 'item_menu.dart';
+import 'lesson_drop_area.dart';
 
 /// A creator's own course: its content, and its way to being public.
 class CourseEditorScreen extends ConsumerWidget {
@@ -67,6 +70,9 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
   /// Typed for a new section that could not be saved.
   var _unsavedTitle = '';
 
+  /// The new order while it is being saved, so that nothing jumps back.
+  List<ManagedSection>? _moved;
+
   ManagedCourse get _course => widget.course;
   ManagedCourseController get _controller =>
       ref.read(managedCourseProvider(_course.id).notifier);
@@ -74,6 +80,41 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
   Future<bool> _run(Future<void> Function(CreatorRepository) change) {
     setState(() => _problems = const []);
     return submit(() => _controller.run(change));
+  }
+
+  Future<void> _showWhile(
+    List<ManagedSection> sections,
+    Future<void> Function(CreatorRepository) save,
+  ) async {
+    if (busy) return;
+    setState(() => _moved = sections);
+    await _run(save);
+    if (mounted) setState(() => _moved = null);
+  }
+
+  Future<void> _moveSection(int from, int to) {
+    final sections = reordered(_course.sections, from, to);
+    return _showWhile(
+      sections,
+      (repository) => repository.reorderSections(_course.id, [
+        for (final section in sections) section.id,
+      ]),
+    );
+  }
+
+  Future<void> _moveLesson(ManagedSection section, int from, int to) {
+    final lessons = reordered(section.lessons, from, to);
+    return _showWhile(
+      [
+        for (final item in _course.sections)
+          item.id == section.id
+              ? ManagedSection(id: item.id, title: item.title, lessons: lessons)
+              : item,
+      ],
+      (repository) => repository.reorderLessons(section.id, [
+        for (final lesson in lessons) lesson.id,
+      ]),
+    );
   }
 
   Future<void> _submitForReview() => submit(() async {
@@ -197,7 +238,7 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final canEdit = _course.status.isEditable;
-    final sectionIds = [for (final section in _course.sections) section.id];
+    final sections = _moved ?? _course.sections;
     return FormPage(
       title: l10n.creatorEditCourse,
       children: [
@@ -226,10 +267,21 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
             onPressed: () => context.go(Routes.courseDetails(_course.id)),
             child: Text(l10n.creatorEditDetails),
           ),
-        for (final (index, section) in _course.sections.indexed)
+        if (canEdit &&
+            (sections.length > 1 || sections.any((s) => s.lessons.length > 1)))
+          Text(l10n.creatorDragHelp),
+        for (final (index, section) in sections.indexed)
           _SectionCard(
             course: _course,
             section: section,
+            index: index,
+            canDrag: canEdit && !busy,
+            onMoveSection: (from) => _moveSection(from, index),
+            onMoveLesson: (from, to) => _moveLesson(
+              section,
+              from.lesson,
+              to.lesson < 0 ? 0 : to.lesson,
+            ),
             menu: canEdit
                 ? ItemMenu(
                     enabled: !busy,
@@ -238,38 +290,22 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
                     onDelete: () => _deleteSection(section),
                     onMoveUp: index == 0
                         ? null
-                        : () => _run(
-                            (repository) => repository.reorderSections(
-                              _course.id,
-                              swapped(sectionIds, index, index - 1),
-                            ),
-                          ),
-                    onMoveDown: index == sectionIds.length - 1
+                        : () => _moveSection(index, index - 1),
+                    onMoveDown: index == sections.length - 1
                         ? null
-                        : () => _run(
-                            (repository) => repository.reorderSections(
-                              _course.id,
-                              swapped(sectionIds, index, index + 1),
-                            ),
-                          ),
+                        : () => _moveSection(index, index + 1),
                   )
                 : null,
             lessonMenu: canEdit
                 ? (lesson) {
-                    final ids = [for (final l in section.lessons) l.id];
-                    final at = ids.indexOf(lesson.id);
-                    void move(int to) => _run(
-                      (repository) => repository.reorderLessons(
-                        section.id,
-                        swapped(ids, at, to),
-                      ),
-                    );
+                    final at = section.lessons.indexOf(lesson);
+                    void move(int to) => _moveLesson(section, at, to);
                     return ItemMenu(
                       enabled: !busy,
                       label: l10n.creatorOptionsFor(lesson.details.title),
                       onDelete: () => _deleteLesson(lesson),
                       onMoveUp: at == 0 ? null : () => move(at - 1),
-                      onMoveDown: at == ids.length - 1
+                      onMoveDown: at == section.lessons.length - 1
                           ? null
                           : () => move(at + 1),
                     );
@@ -403,12 +439,20 @@ class _SectionCard extends StatelessWidget {
   const _SectionCard({
     required this.course,
     required this.section,
+    required this.index,
+    required this.canDrag,
+    required this.onMoveSection,
+    required this.onMoveLesson,
     required this.menu,
     required this.lessonMenu,
   });
 
   final ManagedCourse course;
   final ManagedSection section;
+  final int index;
+  final bool canDrag;
+  final ValueChanged<int> onMoveSection;
+  final MoveLesson onMoveLesson;
 
   /// Null while the course is locked.
   final Widget? menu;
@@ -418,58 +462,86 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final canEdit = menu != null;
-    return ListGroup(
-      children: [
-        ListTile(
-          title: CourseText(
-            section.title,
-            isArabic: course.isArabic,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          trailing: menu,
-        ),
-        for (final lesson in section.lessons)
-          ListTile(
-            leading: Icon(
-              lesson.isQuiz ? Icons.quiz_outlined : Icons.play_circle_outline,
-            ),
-            title: CourseText(lesson.details.title, isArabic: course.isArabic),
-            subtitle: Text(
-              lesson.isQuiz
-                  ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
-                  : l10n.creatorQuestionCount(lesson.quiz.length),
-            ),
-            trailing: lessonMenu?.call(lesson),
-            onTap: canEdit
-                ? () => context.go(Routes.editLesson(course.id, lesson.id))
-                : null,
-          ),
-        if (section.lessons.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(Spacing.md),
-            child: Text(l10n.creatorSectionEmpty),
-          ),
-        if (canEdit)
-          Padding(
-            padding: const EdgeInsets.all(Spacing.xs),
-            child: Wrap(
-              children: [
-                TextButton.icon(
-                  onPressed: () =>
-                      context.go(Routes.newLesson(course.id, section.id)),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.creatorAddLesson),
+    return DropArea<int>(
+      sideOf: (from) => DropSide.between(from, index),
+      onDrop: onMoveSection,
+      child: ListGroup(
+        children: [
+          LessonDropArea(
+            place: (section: index, lesson: -1),
+            isSameSectionOnly: true,
+            onMove: onMoveLesson,
+            child: DragItem<int>(
+              data: index,
+              enabled: canDrag,
+              child: ListTile(
+                title: CourseText(
+                  section.title,
+                  isArabic: course.isArabic,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                TextButton.icon(
-                  onPressed: () =>
-                      context.go(Routes.newQuiz(course.id, section.id)),
-                  icon: const Icon(Icons.quiz_outlined),
-                  label: Text(l10n.creatorAddQuiz),
-                ),
-              ],
+                trailing: menu,
+              ),
             ),
           ),
-      ],
+          for (final (at, lesson) in section.lessons.indexed)
+            LessonDropArea(
+              place: (section: index, lesson: at),
+              isSameSectionOnly: true,
+              onMove: onMoveLesson,
+              child: DragItem<LessonPlace>(
+                data: (section: index, lesson: at),
+                enabled: canDrag,
+                child: ListTile(
+                  leading: Icon(
+                    lesson.isQuiz
+                        ? Icons.quiz_outlined
+                        : Icons.play_circle_outline,
+                  ),
+                  title: CourseText(
+                    lesson.details.title,
+                    isArabic: course.isArabic,
+                  ),
+                  subtitle: Text(
+                    lesson.isQuiz
+                        ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
+                        : l10n.creatorQuestionCount(lesson.quiz.length),
+                  ),
+                  trailing: lessonMenu?.call(lesson),
+                  onTap: canEdit
+                      ? () =>
+                            context.go(Routes.editLesson(course.id, lesson.id))
+                      : null,
+                ),
+              ),
+            ),
+          if (section.lessons.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(Spacing.md),
+              child: Text(l10n.creatorSectionEmpty),
+            ),
+          if (canEdit)
+            Padding(
+              padding: const EdgeInsets.all(Spacing.xs),
+              child: Wrap(
+                children: [
+                  TextButton.icon(
+                    onPressed: () =>
+                        context.go(Routes.newLesson(course.id, section.id)),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.creatorAddLesson),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        context.go(Routes.newQuiz(course.id, section.id)),
+                    icon: const Icon(Icons.quiz_outlined),
+                    label: Text(l10n.creatorAddQuiz),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
