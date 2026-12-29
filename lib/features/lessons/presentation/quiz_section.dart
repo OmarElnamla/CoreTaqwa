@@ -169,29 +169,46 @@ class _QuestionStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ExcludeSemantics(
-          child: LinearProgressIndicator(value: (state.index + 1) / total),
-        ),
-        const SizedBox(height: Spacing.md),
-        // Read aloud when the next question appears.
-        Semantics(
-          liveRegion: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Spacing.xs,
-            children: [
-              Text(
-                l10n.quizQuestionNumber(state.index + 1, total),
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.primary,
+        // The question on a quiet panel, with how far the learner is.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainer,
+            borderRadius: Radii.lg,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Spacing.md,
+              children: [
+                ExcludeSemantics(
+                  child: LinearProgressIndicator(
+                    value: (state.index + 1) / total,
+                  ),
                 ),
-              ),
-              CourseText(
-                question.prompt,
-                isArabic: isArabic,
-                style: theme.textTheme.titleLarge,
-              ),
-            ],
+                // Read aloud when the next question appears.
+                Semantics(
+                  liveRegion: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Spacing.xs,
+                    children: [
+                      Text(
+                        l10n.quizQuestionNumber(state.index + 1, total),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      CourseText(
+                        question.prompt,
+                        isArabic: isArabic,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: Spacing.md),
@@ -339,6 +356,8 @@ class _ChoiceCard extends StatelessWidget {
   final bool isChosen;
   final bool enabled;
 
+  static const _minHeight = 56.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -347,14 +366,14 @@ class _ChoiceCard extends StatelessWidget {
       color: isChosen ? colors.primaryContainer : null,
       shape: RoundedRectangleBorder(
         borderRadius: Radii.md,
-        side: BorderSide(
-          color: isChosen ? colors.primary : colors.outlineVariant,
-          width: 2,
-        ),
+        side: isChosen
+            ? BorderSide(color: colors.primary, width: 2)
+            : BorderSide(color: colors.outline),
       ),
       child: RadioListTile<String>(
         value: choice.id,
         enabled: enabled,
+        minTileHeight: _minHeight,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: Spacing.sm,
           vertical: Spacing.xs,

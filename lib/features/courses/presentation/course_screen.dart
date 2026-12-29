@@ -13,6 +13,7 @@ import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/creator_line.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/list_group.dart';
+import '../../../core/widgets/progress_marker.dart';
 import '../../../core/widgets/progress_summary.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
@@ -507,12 +508,13 @@ class _LessonTile extends StatelessWidget {
       selected: isNext,
       selectedTileColor: colors.primaryContainer,
       selectedColor: colors.onPrimaryContainer,
-      leading: Icon(
-        isDone
-            ? Icons.check_circle
-            : lesson.isQuiz
-            ? Icons.quiz_outlined
-            : Icons.play_circle_outline,
+      leading: ProgressMarker(
+        shape: lesson.isQuiz ? MarkerShape.diamond : MarkerShape.circle,
+        state: isDone
+            ? MarkerState.done
+            : isNext
+            ? MarkerState.next
+            : MarkerState.todo,
       ),
       title: CourseText(lesson.title, isArabic: isArabic),
       subtitle: facts.isEmpty
