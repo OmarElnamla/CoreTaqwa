@@ -99,6 +99,18 @@ select pg_temp.login('a4');
 select isnt_empty($$select * from public.lessons where id = '1ae00000-0000-0000-0000-000000000001'$$,
   'admins see the lessons without the exam');
 
+-- A learner who started before the exam was added keeps the lessons.
+reset role;
+insert into auth.users (id, email, is_anonymous) values ('00000000-0000-0000-0000-0000000000a5', 'early10@test.invalid', false);
+insert into public.lesson_progress (user_id, lesson_id) values ('00000000-0000-0000-0000-0000000000a5', '1ae00000-0000-0000-0000-000000000001');
+select pg_temp.login('a5');
+set local role authenticated;
+select isnt_empty($q$select * from public.lessons where id = '1ae00000-0000-0000-0000-000000000001'$q$,
+  'people who started before the exam keep the lessons');
+select ok(public.has_entered_course('1a000000-0000-0000-0000-000000000001'), 'and the app is told so');
+select pg_temp.login('a2');
+reset role;
+set local role authenticated;
 -- ---------------------------------------------------------------- limit
 select pg_temp.login('a2');
 select lives_ok($q$do $d$ begin for i in 1..8 loop
