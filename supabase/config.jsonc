@@ -27,7 +27,9 @@
   // Not used by the app, so not started.
   "realtime": { "enabled": false },
   "studio": { "enabled": false },
-  "storage": { "enabled": false },
+  // Books and recordings that creators upload. The free plan allows no more
+  // than 50 MB for a file.
+  "storage": { "enabled": true, "file_size_limit": "50MiB" },
   "analytics": { "enabled": false },
 
   // Runs supabase/functions. Their keys are in supabase/functions/.env, which is

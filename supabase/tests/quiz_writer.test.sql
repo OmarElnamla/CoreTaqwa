@@ -28,7 +28,7 @@ grant execute on all functions in schema pg_temp to anon, authenticated;
 
 select pg_temp.login('a1');
 set local role authenticated;
-select lives_ok('select public.use_quiz_writer() from generate_series(1, 40)', 'forty requests a day');
+select lives_ok('select public.use_quiz_writer() from generate_series(1, 20)', 'twenty requests a day');
 select throws_ok('select public.use_quiz_writer()', 'CT006', null, 'not one more');
 select throws_ok('select * from private.quiz_writer_uses', '42501', null, 'nobody reads the count');
 select pg_temp.login('a2');

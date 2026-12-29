@@ -51,7 +51,7 @@ select results_eq(
   'registered learners by nickname, the most recently active first, without guests or the creator');
 select is(
   (select array_to_string(proargnames, ',') from pg_proc where oid = 'public.get_course_learners'::regproc),
-  'p_course_id,p_offset,p_limit,nickname,completed_count,lesson_count,last_active_at,has_certificate',
+  'p_course_id,p_offset,p_limit,nickname,completed_count,lesson_count,last_active_at,has_certificate,late_count',
   'no email, real name or certificate name');
 select results_eq($$select count(*)::int from public.get_course_learners('1b000000-0000-0000-0000-000000000001', 1, 1)$$,
   array[1], 'paged');

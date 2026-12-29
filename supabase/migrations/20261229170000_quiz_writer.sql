@@ -11,7 +11,8 @@ alter table private.quiz_writer_uses enable row level security;
 revoke all on private.quiz_writer_uses from public, anon, authenticated;
 
 -- Counts one request to the quiz writer, or raises an error. One request is for
--- up to 4 videos or for one text, so a course of 50 videos needs 13.
+-- up to 4 videos or for one text, so a course of 50 videos needs 13. The free plan of
+-- the AI allows 100 requests a day for everyone together.
 create function private.use_quiz_writer()
 returns void
 language plpgsql
@@ -32,7 +33,7 @@ begin
   if (
     select count(*) from private.quiz_writer_uses u
     where u.user_id = v_user_id and u.used_at > now() - interval '1 day'
-  ) >= 40 then
+  ) >= 20 then
     raise exception 'Too many uses' using errcode = 'CT006';
   end if;
   insert into private.quiz_writer_uses (user_id) values (v_user_id);
