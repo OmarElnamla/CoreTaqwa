@@ -30,7 +30,7 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 6. Create the upload key and the Google Play account, and find 12 testers.
 7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md), [Phase 5](../docs/phase-5-checklist.md), [Phase 6](../docs/phase-6-checklist.md), [Phase 7](../docs/phase-7-checklist.md), [Phase 9](../docs/phase-9-checklist.md) and [Phase 10](../docs/phase-10-checklist.md).
 10. Decide about entrance exams before publishing: YouTube's policy III.F.3.b forbids requiring anything but pressing play before a video. Ask YouTube, or keep them off in public courses.
-8. Done in the local database on 2026-12-28: the owner's account is an admin and owns the six courses of `supabase/owner_courses.sql`. Both have to be set up again in the hosted project.
+8. Done: the owner's account (Google sign-in) is an admin and owns the six courses of `supabase/owner_courses.sql`, locally since 2026-12-28 and in the hosted project since 2026-12-29, with the same user ID.
 9. **Replace both keys of the AI helper before the launch**, because they were pasted in a chat, and delete the NVIDIA key, which is no longer used: [ai-helper.md](../docs/ai-helper.md). Turn on Zero Data Retention at Groq. Then the [Phase 8 checklist](../docs/phase-8-checklist.md).
 
 ## Next for Claude
