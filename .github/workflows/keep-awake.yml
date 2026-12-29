@@ -1,6 +1,7 @@
 # Keeps the free Supabase project awake. Free projects pause after about a
-# week without use, so once a day this signs in as a guest, reads the course list and deletes
-# the guest again. If the project
+# week without use, so once a day this signs in as a guest, reads the course
+# list, removes uploaded files that nothing uses any more and deletes the guest
+# again. If the project
 # does not answer, the run fails and GitHub emails the owner.
 name: Keep the server awake
 
@@ -16,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Sign in as a guest, read the course list, delete the guest
+      - name: Sign in as a guest, read the course list, clean up, delete the guest
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
@@ -29,8 +30,14 @@ jobs:
             -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $token" \
             "$SUPABASE_URL/rest/v1/course_cards?select=id&limit=1")
           echo "The course list answered $status"
+          cleaned=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $token" \
+            -H "content-type: application/json" -d '{}' \
+            "$SUPABASE_URL/functions/v1/clean-files")
+          echo "The clean-up answered $cleaned"
           curl -sf -o /dev/null -X POST \
             -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $token" \
             -H "content-type: application/json" -d '{}' \
             "$SUPABASE_URL/rest/v1/rpc/delete_my_account"
           test "$status" = "200"
+          test "$cleaned" = "200"
