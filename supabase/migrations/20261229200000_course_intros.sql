@@ -20,7 +20,7 @@ create table public.course_intros (
   outcomes text[] not null default '{}'
     check (cardinality(outcomes) <= 6 and private.are_short_lines(outcomes, 120)),
   cover_path text unique check (
-    cover_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$'
+    cover_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.png$'
     and split_part(cover_path, '/', 1) = course_id::text
   )
 );

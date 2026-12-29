@@ -113,7 +113,7 @@ for each row execute function private.check_lesson_file();
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('course-files', 'course-files', false, 52428800, array[
-  'application/pdf', 'audio/mpeg', 'audio/mp4', 'video/mp4', 'image/jpeg'
+  'application/pdf', 'audio/mpeg', 'audio/mp4', 'video/mp4', 'image/png'
 ]);
 
 create function private.course_of_file(p_name text)
@@ -123,7 +123,7 @@ immutable
 set search_path = ''
 as $$
   select case
-    when p_name ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/[0-9a-f-]{36}\.(pdf|mp3|m4a|mp4|jpg)$'
+    when p_name ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/[0-9a-f-]{36}\.(pdf|mp3|m4a|mp4|png)$'
     then split_part(p_name, '/', 1)::uuid
   end;
 $$;

@@ -83,11 +83,11 @@ select throws_ok('select public.save_book_progress(pg_temp.id(4), array[1], 1, 1
 
 -- ------------------------------------------------------------------ intros
 select pg_temp.login('a1');
-select lives_ok($$insert into public.course_intros (course_id, color, tagline, outcomes, cover_path) values (pg_temp.id(1), 'plum', 'Hello', array['One', 'Two'], pg_temp.file(1, '000000000009.jpg'))$$, 'an intro');
+select lives_ok($$insert into public.course_intros (course_id, color, tagline, outcomes, cover_path) values (pg_temp.id(1), 'plum', 'Hello', array['One', 'Two'], pg_temp.file(1, '000000000009.png'))$$, 'an intro');
 select throws_ok($$update public.course_intros set color = 'red'$$, '23514', null, 'only the colors of the app');
 select throws_ok($$update public.course_intros set outcomes = array_fill('x'::text, array[7])$$, '23514', null, 'at most six points');
 select throws_ok($$update public.course_intros set outcomes = array['ok', ' ']$$, '23514', null, 'none of them empty');
-select throws_ok($$update public.course_intros set cover_path = pg_temp.file(2, '000000000009.jpg')$$, '23514', null, 'no picture of another course');
+select throws_ok($$update public.course_intros set cover_path = pg_temp.file(2, '000000000009.png')$$, '23514', null, 'no picture of another course');
 select throws_ok($$insert into public.course_intros (course_id) values (pg_temp.id(2))$$, '42501', null, 'no intro for the course of another');
 select pg_temp.login('a5');
 select is_empty('select 1 from public.course_intros', 'the intro of a draft is private');
@@ -95,7 +95,7 @@ select is_empty($$update public.course_intros set tagline = 'x' returning 1$$, '
 
 -- --------------------------------------------------------------- published
 reset role;
-insert into storage.objects (bucket_id, name) values ('course-files', pg_temp.file(1, '000000000009.jpg'));
+insert into storage.objects (bucket_id, name) values ('course-files', pg_temp.file(1, '000000000009.png'));
 update public.courses set status = 'published', published_at = now() where id = pg_temp.id(1);
 select pg_temp.login('a1');
 set local role authenticated;
