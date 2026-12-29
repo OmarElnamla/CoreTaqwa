@@ -262,6 +262,7 @@ Unique `(course_id, position)`, deferrable so items can swap places in one trans
 | due_at | timestamptz | nullable, the finish day. Never closes anything. Phase 11 |
 | search_title | text | generated from `title`. Phase 6 |
 | pass_percent | smallint | default 70, check 1 to 100. Added in Phase 3 |
+| single_attempt | boolean | default false. True allows one quiz attempt per user, checked by `submit_quiz` (`CT007`). FR-69 |
 | position | int | check >= 0 |
 | created_at, updated_at | timestamptz | |
 

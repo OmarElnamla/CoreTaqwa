@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
@@ -53,6 +54,24 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
     );
   });
 
+  /// Asks first when the answers can be sent only once.
+  Future<void> _submit(QuizState state) async {
+    final l10n = AppLocalizations.of(context);
+    if (state.quiz.isSingleAttempt &&
+        !await showConfirmation(
+          context,
+          title: l10n.quizSingleConfirmTitle,
+          body: l10n.quizSingleConfirmBody,
+          confirm: l10n.quizSubmit,
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    await ref
+        .read(quizControllerProvider(widget.lessonId).notifier)
+        .submit(widget.progress);
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = quizControllerProvider(widget.lessonId);
@@ -102,6 +121,11 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
               icon: Icons.flag_outlined,
               label: l10n.quizPassMark(state.quiz.passPercent),
             ),
+            if (state.quiz.isSingleAttempt)
+              Tag(
+                icon: Icons.looks_one_outlined,
+                label: l10n.quizSingleAttempt,
+              ),
             if (state.quiz.isPassed && state.result == null)
               Tag(
                 icon: Icons.check_circle,
@@ -114,6 +138,7 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
         if (state.attempt case final attempt?)
           _TypedAttemptView(
             attempt: attempt,
+            canRetry: state.canRetry,
             isArabic: widget.isArabic,
             onCheck: () {
               ref.invalidate(provider);
@@ -149,7 +174,7 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
               controller.goTo(index);
               _showTop();
             },
-            onSubmit: () => controller.submit(widget.progress),
+            onSubmit: () => _submit(state),
           ),
       ],
     );
@@ -444,6 +469,7 @@ class _Result extends StatelessWidget {
                       _ScoreRing(
                         scorePercent: result.scorePercent,
                         isPassed: result.isPassed,
+                        canRetry: state.canRetry,
                       ),
                       Text(
                         result.isPassed ? l10n.quizPassed : l10n.quizNotPassed,
@@ -466,7 +492,13 @@ class _Result extends StatelessWidget {
                     ],
                   ),
                 ),
-                OutlinedButton(onPressed: onRetry, child: Text(l10n.quizRetry)),
+                if (state.canRetry)
+                  OutlinedButton(
+                    onPressed: onRetry,
+                    child: Text(l10n.quizRetry),
+                  )
+                else
+                  Text(l10n.quizAttemptUsed, textAlign: TextAlign.center),
               ],
             ),
           ),
@@ -491,16 +523,18 @@ class _Result extends StatelessWidget {
   }
 }
 
-/// An attempt with typed answers: waiting for the creator, or marked.
+/// An earlier attempt: waiting for the creator, or with a score.
 class _TypedAttemptView extends StatelessWidget {
   const _TypedAttemptView({
     required this.attempt,
+    required this.canRetry,
     required this.isArabic,
     required this.onCheck,
     required this.onRetry,
   });
 
   final TypedAttempt attempt;
+  final bool canRetry;
   final bool isArabic;
   final VoidCallback onCheck;
   final VoidCallback onRetry;
@@ -531,6 +565,7 @@ class _TypedAttemptView extends StatelessWidget {
                         _ScoreRing(
                           scorePercent: score,
                           isPassed: attempt.isPassed,
+                          canRetry: canRetry,
                         ),
                       Text(
                         score == null
@@ -550,10 +585,15 @@ class _TypedAttemptView extends StatelessWidget {
                     ],
                   ),
                 ),
-                OutlinedButton(
-                  onPressed: score == null ? onCheck : onRetry,
-                  child: Text(score == null ? l10n.applyCheck : l10n.quizRetry),
-                ),
+                if (score == null || canRetry)
+                  OutlinedButton(
+                    onPressed: score == null ? onCheck : onRetry,
+                    child: Text(
+                      score == null ? l10n.applyCheck : l10n.quizRetry,
+                    ),
+                  )
+                else
+                  Text(l10n.quizAttemptUsed, textAlign: TextAlign.center),
               ],
             ),
           ),
@@ -597,10 +637,15 @@ class _Answers extends StatelessWidget {
 
 /// The share of right answers as a circle around an icon.
 class _ScoreRing extends StatelessWidget {
-  const _ScoreRing({required this.scorePercent, required this.isPassed});
+  const _ScoreRing({
+    required this.scorePercent,
+    required this.isPassed,
+    required this.canRetry,
+  });
 
   final int scorePercent;
   final bool isPassed;
+  final bool canRetry;
 
   static const _size = 96.0;
 
@@ -623,7 +668,11 @@ class _ScoreRing extends StatelessWidget {
               backgroundColor: colors.surfaceContainerHighest,
             ),
             Icon(
-              isPassed ? Icons.emoji_events : Icons.replay,
+              isPassed
+                  ? Icons.emoji_events
+                  : canRetry
+                  ? Icons.replay
+                  : Icons.close,
               size: Sizes.icon,
               color: color,
             ),

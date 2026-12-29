@@ -18,6 +18,7 @@ abstract interface class QuizRepository {
   /// Grades [answers], which map each question ID to the chosen choice ID, or
   /// to the typed text.
   /// Fails with [ValidationReason.attemptWaiting] if an attempt waits already.
+  /// Fails with [ValidationReason.attemptUsed] if only one was allowed.
   /// Fails with [ValidationReason.quizChanged] if the quiz was edited, with
   /// [ValidationReason.courseUnavailable] if the course closed, and with
   /// [ValidationReason.tooManyAttempts] after 30 attempts in an hour.
@@ -64,7 +65,7 @@ class SupabaseQuizRepository implements QuizRepository {
     final row = await _client
         .from('lessons')
         .select(
-          'pass_percent, '
+          'pass_percent, single_attempt, '
           'questions(id, type, prompt, position, '
           'answer_choices(id, label, position)), '
           'passed:quiz_attempts(id), '
@@ -103,6 +104,7 @@ class SupabaseQuizRepository implements QuizRepository {
         '22023' => const ValidationFailure(ValidationReason.quizChanged),
         '42501' => const ValidationFailure(ValidationReason.courseUnavailable),
         'CT004' => const ValidationFailure(ValidationReason.attemptWaiting),
+        'CT007' => const ValidationFailure(ValidationReason.attemptUsed),
         'CT002' => const ValidationFailure(ValidationReason.tooManyAttempts),
         _ => error,
       };
@@ -135,10 +137,15 @@ class SupabaseQuizRepository implements QuizRepository {
 Quiz? quizFromRow(Map<String, dynamic> row) {
   final questions = _ordered(row['questions']);
   if (questions.isEmpty) return null;
+  final isSingleAttempt = row['single_attempt'] as bool? ?? false;
   return Quiz(
     passPercent: row['pass_percent'] as int,
+    isSingleAttempt: isSingleAttempt,
     isPassed: (row['passed'] as List<dynamic>).isNotEmpty,
-    attempt: _attempt(row['latest'] as List<dynamic>),
+    attempt: _attempt(
+      row['latest'] as List<dynamic>,
+      isSingleAttempt: isSingleAttempt,
+    ),
     questions: [
       for (final question in questions)
         Question(
@@ -170,11 +177,13 @@ TypedAttempt? entranceAttempt(List<dynamic> rows) {
   );
 }
 
-TypedAttempt? _attempt(List<dynamic> rows) {
+/// An attempt without typed answers can be repeated, so it only matters when it
+/// was the only one allowed.
+TypedAttempt? _attempt(List<dynamic> rows, {required bool isSingleAttempt}) {
   if (rows.isEmpty) return null;
   final row = rows.first as Map<String, dynamic>;
   final answers = _ordered(row['attempt_answers']);
-  if (answers.isEmpty) return null;
+  if (answers.isEmpty && !isSingleAttempt) return null;
   return TypedAttempt(
     scorePercent: row['score_percent'] as int?,
     isPassed: row['passed'] as bool? ?? false,

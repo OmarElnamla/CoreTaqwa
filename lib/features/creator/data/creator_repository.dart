@@ -172,7 +172,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
           'intro:course_intros(color, tagline, audience, outcomes, cover_path), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
-          'is_book, is_media, due_at, '
+          'is_book, is_media, single_attempt, due_at, '
           'lesson_files(id, kind, title, drive_id, path, is_audio, created_at), '
           'questions(type, prompt, position, '
           'answer_choices(id, label, position), answer_keys(choice_id))))',
@@ -455,6 +455,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
     'youtube_video_id': details.videoId,
     'is_media': details.isMedia,
     'pass_percent': details.passPercent,
+    'single_attempt': details.isSingleAttempt,
     'due_at': _timeValue(details.dueAt),
   };
 
@@ -525,6 +526,7 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
                 passPercent: lesson['pass_percent'] as int,
                 isBook: lesson['is_book'] as bool? ?? false,
                 isMedia: lesson['is_media'] as bool? ?? false,
+                isSingleAttempt: lesson['single_attempt'] as bool? ?? false,
                 dueAt: _time(lesson['due_at']),
               ),
               files: filesFromRows(lesson['lesson_files']),

@@ -77,6 +77,9 @@ enum ValidationReason {
   /// The creator still has to mark an earlier attempt.
   attemptWaiting,
 
+  /// The creator allows one attempt at this quiz, and it was used.
+  attemptUsed,
+
   /// The app cannot use the chosen file.
   fileInvalid,
 

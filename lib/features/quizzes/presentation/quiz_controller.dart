@@ -47,12 +47,19 @@ class QuizState {
   /// Null until the answers are graded.
   final QuizResult? result;
 
-  /// An attempt with typed answers, shown until the learner starts again.
+  /// An earlier attempt, shown until the learner starts again.
   final TypedAttempt? attempt;
 
   Question get question => quiz.questions[index];
   bool get isLastQuestion => index == quiz.questions.length - 1;
   bool get canAnswer => !isSubmitting && result == null && attempt == null;
+  bool get canRetry => !quiz.isSingleAttempt;
+
+  /// The only attempt is over and did not pass.
+  bool get isLost =>
+      quiz.isSingleAttempt &&
+      !quiz.isPassed &&
+      (result != null || attempt?.isWaiting == false);
   bool get hasAllAnswers => answers.length == quiz.questions.length;
 }
 
@@ -78,7 +85,8 @@ class QuizController extends AsyncNotifier<QuizState?> {
     };
     final open = quiz.questions.indexWhere((q) => !answers.containsKey(q.id));
     final attempt = quiz.attempt;
-    if (attempt != null && (attempt.isWaiting || answers.isEmpty)) {
+    if (attempt != null &&
+        (attempt.isWaiting || quiz.isSingleAttempt || answers.isEmpty)) {
       return QuizState(quiz: quiz, attempt: attempt);
     }
     return QuizState(
@@ -167,7 +175,9 @@ class QuizController extends AsyncNotifier<QuizState?> {
         ),
       );
       if (failure case ValidationFailure(
-        reason: ValidationReason.quizChanged || ValidationReason.attemptWaiting,
+        reason: ValidationReason.quizChanged ||
+            ValidationReason.attemptWaiting ||
+            ValidationReason.attemptUsed,
       )) {
         await _loadChangedQuiz(failure);
       }
@@ -209,7 +219,7 @@ class QuizController extends AsyncNotifier<QuizState?> {
   /// Clears the answers for a new attempt.
   void restart() {
     final current = state.value;
-    if (current == null) return;
+    if (current == null || !current.canRetry) return;
     final isMarked = !(current.attempt?.isWaiting ?? true);
     if (current.result == null && !isMarked) return;
     state = AsyncData(QuizState(quiz: current.quiz));

@@ -67,6 +67,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
       '${_initial?.passPercent ?? LessonDetails.defaultPassPercent}';
   late final _title = TextEditingController(text: _initial?.title);
   late final _passPercent = TextEditingController(text: _initialPassPercent);
+  late var _isSingleAttempt = _initial?.isSingleAttempt ?? false;
   late DateTime? _dueAt = _initial?.dueAt?.toLocal();
   late var _isReplacing = widget.lesson?.book == null;
 
@@ -84,6 +85,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
   bool get _isDirty =>
       _title.text != (_initial?.title ?? '') ||
       _passPercent.text != _initialPassPercent ||
+      _isSingleAttempt != (_initial?.isSingleAttempt ?? false) ||
       _dueAt != _initial?.dueAt?.toLocal() ||
       !_source.isEmpty;
 
@@ -95,6 +97,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
       videoId: null,
       isBook: true,
       passPercent: numberFrom(_passPercent.text)!,
+      isSingleAttempt: _isSingleAttempt,
       dueAt: _dueAt,
     );
     final files = ref.read(courseFileRepositoryProvider);
@@ -195,6 +198,13 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
               helper: l10n.creatorPassMarkHelp,
               max: 100,
               invalid: l10n.creatorPassMarkInvalid,
+            ),
+            SwitchListTile(
+              value: _isSingleAttempt,
+              onChanged: (value) => setState(() => _isSingleAttempt = value),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.quizSingleAttempt),
+              subtitle: Text(l10n.creatorSingleAttemptHelp),
             ),
             if (widget.lesson case final lesson?)
               OutlinedButton.icon(

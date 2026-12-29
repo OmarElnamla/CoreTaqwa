@@ -216,7 +216,9 @@ class _BookBody extends ConsumerWidget {
         ],
         if (!progress.isCompleted)
           Text(
-            progress.isWatched
+            quiz?.isLost ?? false
+                ? l10n.quizAttemptUsed
+                : progress.isWatched
                 ? l10n.lessonPassQuiz
                 : quiz != null
                 ? l10n.bookRuleQuiz
@@ -428,6 +430,7 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
         progress: progress,
         durationSeconds: _durationSeconds,
         hasQuiz: quiz != null,
+        isQuizLost: quiz?.isLost ?? false,
         isOwnFile: file != null,
       ),
       if (state.unsaved.contains(lesson.id)) ...[
@@ -558,12 +561,16 @@ class _WatchProgress extends StatelessWidget {
     required this.progress,
     required this.durationSeconds,
     required this.hasQuiz,
+    required this.isQuizLost,
     required this.isOwnFile,
   });
 
   final LessonProgress progress;
   final int durationSeconds;
   final bool hasQuiz;
+
+  /// The only attempt did not pass, so the lesson stays incomplete.
+  final bool isQuizLost;
 
   /// Not a video from YouTube, so it can be only sound.
   final bool isOwnFile;
@@ -586,7 +593,7 @@ class _WatchProgress extends StatelessWidget {
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: Spacing.xs),
-          Text(l10n.lessonPassQuiz),
+          Text(isQuizLost ? l10n.quizAttemptUsed : l10n.lessonPassQuiz),
         ],
       );
     }

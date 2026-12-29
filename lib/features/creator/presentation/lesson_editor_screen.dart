@@ -117,6 +117,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
   late final _title = TextEditingController(text: _initial?.title);
   late final _link = TextEditingController(text: _initialLink);
   late final _passPercent = TextEditingController(text: _initialPassPercent);
+  late var _isSingleAttempt = _initial?.isSingleAttempt ?? false;
   late DateTime? _dueAt = _initial?.dueAt?.toLocal();
   final _video = _NewFile(isAudio: false);
   final _audio = _NewFile(isAudio: true);
@@ -144,6 +145,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       _title.text != (_initial?.title ?? '') ||
       _link.text != _initialLink ||
       _passPercent.text != _initialPassPercent ||
+      _isSingleAttempt != (_initial?.isSingleAttempt ?? false) ||
       _newFiles.isNotEmpty ||
       _dueAt != _initial?.dueAt?.toLocal();
 
@@ -156,6 +158,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       videoId: videoId,
       isMedia: !widget.isQuiz && videoId == null,
       passPercent: numberFrom(_passPercent.text)!,
+      isSingleAttempt: _isSingleAttempt,
       dueAt: _dueAt,
     );
     final courseId = widget.course.id;
@@ -346,6 +349,13 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
               helper: widget.isQuiz ? null : l10n.creatorPassMarkHelp,
               max: 100,
               invalid: l10n.creatorPassMarkInvalid,
+            ),
+            SwitchListTile(
+              value: _isSingleAttempt,
+              onChanged: (value) => setState(() => _isSingleAttempt = value),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.quizSingleAttempt),
+              subtitle: Text(l10n.creatorSingleAttemptHelp),
             ),
             if (widget.lesson case final lesson?)
               OutlinedButton.icon(

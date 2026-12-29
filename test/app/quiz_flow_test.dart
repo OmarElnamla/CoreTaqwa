@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -258,5 +259,63 @@ void main() {
     // The answers are still there.
     await app.tap(app.l10n.quizSubmit);
     expect(find.text(app.l10n.quizPassed), findsOneWidget);
+  });
+
+  testInBothLanguages('a quiz with one attempt asks first and has no retry', (
+    tester,
+    language,
+  ) async {
+    Quiz once({TypedAttempt? attempt}) => Quiz(
+      passPercent: 70,
+      isPassed: false,
+      isSingleAttempt: true,
+      questions: sampleQuiz(isArabic: true).questions,
+      attempt: attempt,
+    );
+    final app = TestApp(tester, language, status: const Guest('guest-id'));
+    app.courses.courses.addAll(sampleCourses());
+    app.quizzes.add('a1', once(), sampleQuizKey);
+    await app.start();
+    await app.tap('أساسيات البرمجة');
+    await app.tap(app.l10n.courseStart);
+    final l10n = app.l10n;
+    expect(find.text(l10n.quizSingleAttempt), findsOneWidget);
+
+    await answer(app, 'لون', 'صحيح');
+    expect(find.text(l10n.quizSingleConfirmBody), findsOneWidget);
+    await tester.tap(find.text(l10n.commonCancel));
+    await tester.pumpAndSettle();
+    expect(app.quizzes.submitted, isEmpty);
+
+    await app.tap(l10n.quizSubmit);
+    await tester.tap(find.widgetWithText(TextButton, l10n.quizSubmit));
+    await tester.pumpAndSettle();
+    expect(app.quizzes.submitted, hasLength(1));
+    expect(find.text(l10n.quizNotPassed), findsOneWidget);
+    expect(find.text(l10n.quizAttemptUsed), findsOneWidget);
+    expect(find.text(l10n.quizRetry), findsNothing);
+
+    // Opening the lesson again shows the score, not the questions.
+    app.quizzes.replace(
+      'a1',
+      once(
+        attempt: const TypedAttempt(
+          scorePercent: 50,
+          isPassed: false,
+          answers: [],
+        ),
+      ),
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await app.tap(app.l10n.commonContinue);
+    await tester.scrollUntilVisible(
+      find.text(l10n.quizAttemptUsed),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text(l10n.quizScore(50)), findsOneWidget);
+    expect(find.text(l10n.quizSubmit), findsNothing);
+    expect(find.text(l10n.quizRetry), findsNothing);
   });
 }

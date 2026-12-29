@@ -330,6 +330,7 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
               files: lesson.files,
               quiz: lesson.quiz,
               passPercent: lesson.details.passPercent,
+              isSingleAttempt: lesson.details.isSingleAttempt,
               isArabic: isArabic,
               isOpen: lesson.id == _openLessonId,
               onTap: () => _toggle(lesson.id),
@@ -388,6 +389,7 @@ class _ItemReview extends StatelessWidget {
     this.files = const [],
     this.quiz = const [],
     this.passPercent = 0,
+    this.isSingleAttempt = false,
   });
 
   final Widget title;
@@ -398,6 +400,7 @@ class _ItemReview extends StatelessWidget {
   final List<CourseFile> files;
   final List<QuestionDraft> quiz;
   final int passPercent;
+  final bool isSingleAttempt;
   final bool isArabic;
   final bool isOpen;
   final VoidCallback onTap;
@@ -454,6 +457,7 @@ class _ItemReview extends StatelessWidget {
                   spacing: Spacing.md,
                   children: [
                     Text(l10n.quizPassMark(passPercent)),
+                    if (isSingleAttempt) Text(l10n.quizSingleAttempt),
                     for (final question in quiz)
                       _QuestionReview(question: question, isArabic: isArabic),
                   ],

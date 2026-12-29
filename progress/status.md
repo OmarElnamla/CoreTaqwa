@@ -41,7 +41,7 @@ https://omarelnamla.github.io/coretaqwa-app/ (public repository `coretaqwa-app`,
 
 ## Next for Claude
 
-- Phase 12 is online since 2026-12-30: migrations up to 20261230110000 and the four functions. App version 1.2.0 is on the download page as `v1.2.0-test4`. Never edit those migrations.
+- Phase 12 is online since 2026-12-30: migrations up to 20261230200000 (one attempt only, FR-69) and the four functions. App version 1.2.1 is on the download page as `v1.2.1-test5`. Never edit those migrations.
 - Tried on the Android 36 emulator on 2026-12-30: own MP4 and MP3 (uploaded files), full screen, switching to YouTube, completing a lesson, Edit account, the public page and the filters. Not tried on a device: Google Drive files, a real PDF, choosing a file on the phone.
 
 - When the owner has new keys: restart the local Supabase with Google sign-in on.

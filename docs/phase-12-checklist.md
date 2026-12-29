@@ -29,6 +29,8 @@ Do this on a real phone, in Arabic and English, with an admin or approved creato
 - [ ] The filter button next to the search field opens the filters, and chips show what is on
 - [ ] "Any color" in the intro page editor works, and the texts on it stay readable
 - [ ] An admin sees "You are an admin" in Profile
+- [ ] "One attempt only" on a quiz: the app asks before sending, then shows the score without a retry, also after reopening (FR-69, version 1.2.1)
+- Known limit: a guest can start over as a new guest and take such a quiz again. An account cannot.
 
 ## Known limits
 - The AI cannot watch videos. It reads titles and descriptions, or a pasted text.

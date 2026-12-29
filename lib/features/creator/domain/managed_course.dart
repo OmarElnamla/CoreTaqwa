@@ -206,6 +206,7 @@ class LessonDetails {
     this.passPercent = defaultPassPercent,
     this.isBook = false,
     this.isMedia = false,
+    this.isSingleAttempt = false,
     this.dueAt,
   });
 
@@ -223,6 +224,9 @@ class LessonDetails {
 
   /// The creator's own video or sound, without YouTube.
   final bool isMedia;
+
+  /// Learners can take the quiz only once.
+  final bool isSingleAttempt;
 
   /// When learners should finish it. Null when they can take their time.
   final DateTime? dueAt;

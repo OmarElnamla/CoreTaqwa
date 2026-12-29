@@ -1231,5 +1231,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "quizSingleAttempt": "One attempt only",
+  "creatorSingleAttemptHelp": "Learners can take the quiz once. Whoever doesn't pass can't complete it or get the certificate.",
+  "quizSingleConfirmTitle": "Submit your answers?",
+  "quizSingleConfirmBody": "You can take this quiz only once, so you can't change your answers afterwards.",
+  "quizAttemptUsed": "You have used your only attempt."
 }

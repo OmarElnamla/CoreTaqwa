@@ -38,6 +38,7 @@ export const guide = `
 
 # Quizzes
 - A quiz can be taken again as often as needed, up to 30 attempts an hour in all quizzes together. Then wait and try again.
+- Some quizzes say "One attempt only" / "محاولة واحدة فقط". The creator chose this. Such a quiz can be taken once, and whoever does not pass cannot complete it or get the certificate, unless the creator allows more attempts later. Creators find the switch in the form of a lesson, book or separate quiz, below the pass mark, while the course is a draft.
 - Typed answers are marked by the creator of the course, without the learner's name. Until then the quiz says "Waiting for the creator" / "بانتظار منشئ الدورة", and it cannot be taken again.
 - The app does not show the correct answers.
 

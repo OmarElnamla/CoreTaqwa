@@ -83,4 +83,28 @@ void main() {
     expect(marked.isPassed, isTrue);
     expect(marked.answers.single.isRight, isTrue);
   });
+
+  test('a finished attempt is kept only when it was the only one allowed', () {
+    Quiz read({required bool isSingle}) => quizFromRow({
+      'pass_percent': 70,
+      'single_attempt': isSingle,
+      'questions': [
+        {
+          'id': 'q',
+          'prompt': 'First',
+          'position': 0,
+          'answer_choices': <dynamic>[],
+        },
+      ],
+      'latest': [
+        {'score_percent': 40, 'passed': false, 'attempt_answers': <dynamic>[]},
+      ],
+      'passed': <dynamic>[],
+    })!;
+    expect(read(isSingle: false).attempt, isNull);
+    final quiz = read(isSingle: true);
+    expect(quiz.isSingleAttempt, isTrue);
+    expect(quiz.attempt!.scorePercent, 40);
+    expect(quiz.attempt!.isWaiting, isFalse);
+  });
 }

@@ -15,15 +15,19 @@ class Quiz {
     required this.isPassed,
     required this.questions,
     this.attempt,
+    this.isSingleAttempt = false,
   });
 
   final int passPercent;
+
+  /// The creator allows one attempt only.
+  final bool isSingleAttempt;
 
   /// Whether any attempt passed, now or earlier.
   final bool isPassed;
   final List<Question> questions;
 
-  /// The latest attempt, if it has typed answers.
+  /// The latest attempt, if it has typed answers or was the only one allowed.
   final TypedAttempt? attempt;
 
   Quiz withAttempt(TypedAttempt? attempt) => Quiz(
@@ -31,10 +35,15 @@ class Quiz {
     isPassed: isPassed,
     questions: questions,
     attempt: attempt,
+    isSingleAttempt: isSingleAttempt,
   );
 
-  Quiz passed() =>
-      Quiz(passPercent: passPercent, isPassed: true, questions: questions);
+  Quiz passed() => Quiz(
+    passPercent: passPercent,
+    isPassed: true,
+    questions: questions,
+    isSingleAttempt: isSingleAttempt,
+  );
 }
 
 /// Multiple choice, true/false, or a typed answer.
@@ -63,7 +72,8 @@ class Question {
       : choices.where((choice) => choice.id == answer).firstOrNull?.label;
 }
 
-/// An attempt with typed answers. It waits until the creator has marked them.
+/// An earlier attempt. With typed answers it waits until the creator has marked
+/// them.
 class TypedAttempt {
   const TypedAttempt({
     required this.scorePercent,
@@ -74,6 +84,8 @@ class TypedAttempt {
   /// Null while it waits.
   final int? scorePercent;
   final bool isPassed;
+
+  /// Empty when the attempt had no typed answer.
   final List<GivenAnswer> answers;
 
   bool get isWaiting => scorePercent == null;

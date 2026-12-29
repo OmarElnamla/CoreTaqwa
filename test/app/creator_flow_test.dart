@@ -226,6 +226,7 @@ void main() {
     // Another video works, and Arabic digits are understood.
     await app.type(l10n.creatorLink, 'https://youtu.be/yI-8QHpGIP4');
     await app.type(l10n.creatorPassMark, '٨٠');
+    await app.tap(l10n.quizSingleAttempt);
     await tester.pumpAndSettle();
     app.creator.nextFailure = const OfflineFailure();
     await app.tap(l10n.commonSave);
@@ -233,6 +234,7 @@ void main() {
     await app.tap(l10n.commonSave);
     expect(saved().details.videoId, 'yI-8QHpGIP4');
     expect(saved().details.passPercent, 80);
+    expect(saved().details.isSingleAttempt, isTrue);
   });
 
   testInBothLanguages('editing a published course takes it off Home', (

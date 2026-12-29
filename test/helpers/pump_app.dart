@@ -174,7 +174,8 @@ class TestApp {
 
   Future<void> type(String label, String value) async {
     await tester.enterText(find.widgetWithText(TextField, label), value);
-    await tester.pump();
+    // The page may still scroll to the field.
+    await tester.pumpAndSettle();
   }
 
   TextDirection directionOf(Finder finder) =>
