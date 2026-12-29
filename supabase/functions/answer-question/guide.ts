@@ -21,7 +21,10 @@ export const guide = `
 - Lessons are never locked by order. They can be watched in any order.
 - A lesson completes when 90% of the video was watched. Skipped parts do not count. If the lesson has a quiz, the quiz must be passed too.
 - Progress is saved by itself. Without internet it is sent later, when that lesson is played again.
-- Videos come from YouTube and need internet. They cannot be downloaded or played in the background. Ads in the video come from YouTube.
+- Videos come from YouTube and need internet. They cannot be downloaded or played in the background, because YouTube forbids it. Some lessons have recordings of the creator below the video, with "Download" / "تنزيل" or "Open in Google Drive" / "فتح في Google Drive".
+- Some courses have books. Open one with "Open the book" / "فتح الكتاب". The app shows how many pages were read and continues at the last page. A page counts after 3 seconds. A book is complete after 90% of its pages, and its quiz if it has one.
+- A lesson, quiz or book can have a day to finish it ("Finish by" / "أنجزه قبل"). After that it shows "Late" / "متأخر" but stays open, and it can still be completed.
+- Ads in the video come from YouTube.
 - "This video was removed, or its owner doesn't allow it": only the creator of the course can replace the video. The learner can go on with the next lesson.
 - A video that does not load: check the internet connection and try again.
 - A course can open and close at a set time. Before it opens, the page shows the time and the lessons are locked. After it closes nobody can open it, but progress is kept, and the creator may open it again.
@@ -47,7 +50,11 @@ export const guide = `
 
 # Making courses
 - Needs an account and a nickname. Then Create, "Apply" / "تقديم طلب". An admin reads the application. A refused applicant sees the reason and can apply again.
-- After approval: Create, "New course" / "دورة جديدة". Add sections, then lessons with YouTube links, and quizzes. The AI helper there can turn a playlist of up to 50 videos into a draft, and takes optional instructions such as "three sections", 10 times a day.
+- After approval: Create, "New course" / "دورة جديدة". Add sections, then lessons with YouTube links, and quizzes. The AI helper there can turn a playlist of up to 50 videos into a draft, and takes optional instructions such as "three sections", 10 times a day. With "Write a quiz after each video" / "كتابة اختبار بعد كل فيديو" it also drafts quizzes, up to 20 requests a day. It has not seen the videos, so the creator must check every question. Pasting a transcript or notes gives better quizzes.
+- Books: in the course editor, "Add book" / "إضافة كتاب" in a section. A PDF up to 50 MB from the phone, or a Google Drive link shared with "Anyone with the link". All files of a creator can take 200 MB, so use Google Drive for more.
+- Recordings to download: save the video lesson, open it again and choose "Add a recording" / "إضافة تسجيل". MP3, M4A or MP4, only the creator's own files, never from YouTube.
+- Finish day: the switch "Finish by a chosen day" / "موعد للإنجاز" in a lesson, quiz or book. The statistics show who is late.
+- "Intro page" / "صفحة التعريف" in the course editor: a cover picture, a color, a sentence, who the course is for and what learners will learn.
 - To change the order of sections, lessons or quiz questions: hold one, then drag it. The menu next to it also has "Move up" / "نقل للأعلى". A published course must go back to draft first.
 - "Submit for review" / "إرسال للمراجعة": an admin approves or rejects it with a reason. While waiting it cannot be changed, unless it is withdrawn.
 - A published course has to be taken back with "Take back to edit" / "استعادة للتعديل" before editing, and then needs approval again. Learners' progress is kept.
@@ -58,6 +65,6 @@ export const guide = `
 # Safety and settings
 - Report a course or creator, or block a creator: the menu "Course options" / "خيارات الدورة" on the course page. Blocked creators: Profile, "Blocked creators" / "المنشئون المحظورون", where it can be undone.
 - Language (Arabic or English) and dark or light theme: Profile, "Settings" / "الإعدادات".
-- The app is free. There are no payments, notifications, comments (only reviews) or live lessons.
+- The app is free. There are no payments, notifications, comments (only reviews) or live video lessons.
 - "You're offline": check Wi-Fi or mobile data. For other problems: close the app completely and open it again, and install the newest version.
 `.trim();
