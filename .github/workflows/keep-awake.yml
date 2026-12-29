@@ -1,5 +1,6 @@
 # Keeps the free Supabase project awake. Free projects pause after about a
-# week without use, so this reads the course list once a day. If the project
+# week without use, so once a day this signs in as a guest, reads the course list and deletes
+# the guest again. If the project
 # does not answer, the run fails and GitHub emails the owner.
 name: Keep the server awake
 
@@ -15,13 +16,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Read the course list
+      - name: Sign in as a guest, read the course list, delete the guest
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+          token=$(curl -sf --retry 3 --retry-delay 20 -X POST \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "content-type: application/json" \
+            -d '{}' "$SUPABASE_URL/auth/v1/signup" | jq -r .access_token)
+          test -n "$token" && test "$token" != "null"
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $token" \
             "$SUPABASE_URL/rest/v1/course_cards?select=id&limit=1")
-          echo "The server answered $status"
+          echo "The course list answered $status"
+          curl -sf -o /dev/null -X POST \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $token" \
+            -H "content-type: application/json" -d '{}' \
+            "$SUPABASE_URL/rest/v1/rpc/delete_my_account"
           test "$status" = "200"
