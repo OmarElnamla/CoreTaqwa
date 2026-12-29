@@ -29,6 +29,7 @@ class SplashScreen extends ConsumerWidget {
     return Scaffold(
       body: SizedBox.expand(
         child: BrandBackground(
+          hasPattern: true,
           child: SafeArea(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

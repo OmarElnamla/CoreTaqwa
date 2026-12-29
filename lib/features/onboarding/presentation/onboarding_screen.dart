@@ -55,7 +55,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const BrandHeader(child: Center(child: BrandMark())),
+            const BrandHeader(
+              hasPattern: true,
+              child: Center(child: BrandMark()),
+            ),
             Expanded(
               child: PageView(
                 controller: _pages,

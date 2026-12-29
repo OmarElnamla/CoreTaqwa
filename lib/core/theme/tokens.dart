@@ -10,13 +10,11 @@ abstract final class Spacing {
 }
 
 abstract final class Radii {
-  static const BorderRadius md = BorderRadius.all(Radius.circular(14));
-  static const BorderRadius lg = BorderRadius.all(Radius.circular(20));
+  static const BorderRadius md = BorderRadius.all(Radius.circular(10));
+  static const BorderRadius lg = BorderRadius.all(Radius.circular(12));
 
-  /// The lower edge of a colored page header.
-  static const BorderRadius header = BorderRadius.vertical(
-    bottom: Radius.circular(28),
-  );
+  /// The lower edge of a page header: a straight line.
+  static const BorderRadius header = BorderRadius.zero;
 }
 
 abstract final class Sizes {

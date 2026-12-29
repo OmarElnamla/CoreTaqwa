@@ -86,9 +86,16 @@ class _DragItemState<T extends Object> extends State<DragItem<T>> {
       onDragEnd: (_) => _stop(),
       feedback: SizedBox(
         width: constraints.maxWidth,
+        // A border instead of a shadow: the app has no shadows.
         child: Material(
-          elevation: 6,
-          borderRadius: Radii.md,
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: Radii.md,
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.primary,
+              width: 2,
+            ),
+          ),
           child: widget.child,
         ),
       ),

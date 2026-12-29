@@ -6,17 +6,21 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
-/// The green top of a page, with a quiet pattern of eight-pointed stars.
-/// It reaches behind the status bar, so its page needs no app bar.
+/// The top of a page. It reaches behind the status bar, so its page needs no
+/// app bar.
 class BrandHeader extends StatelessWidget {
-  const BrandHeader({required this.child, super.key});
+  const BrandHeader({required this.child, this.hasPattern = false, super.key});
 
   final Widget child;
+
+  /// The eight-pointed stars. Only on the first pages a person sees.
+  final bool hasPattern;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: Radii.header,
     child: BrandBackground(
+      hasPattern: hasPattern,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -33,26 +37,35 @@ class BrandHeader extends StatelessWidget {
   );
 }
 
-/// The color and pattern alone. Text inside is light in both themes.
+/// The color, and the pattern if asked. Text inside uses onHeader.
 class BrandBackground extends StatelessWidget {
-  const BrandBackground({required this.child, super.key});
+  const BrandBackground({
+    required this.child,
+    this.hasPattern = false,
+    super.key,
+  });
 
   final Widget child;
+  final bool hasPattern;
 
   @override
   Widget build(BuildContext context) {
     final brand = BrandColors.of(context);
-    // Light clock and battery signs, because this can reach behind them.
+    // This can reach behind the clock and battery signs: dark ones on the pale
+    // header, light ones in the dark theme.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion(
-      value: SystemUiOverlayStyle.light,
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Material(
         color: brand.header,
         textStyle: Theme.of(context).textTheme.bodyMedium
             ?.copyWith(color: brand.onHeader),
-        child: CustomPaint(
-          painter: _StarPattern(brand.onHeader.withValues(alpha: 0.07)),
-          child: child,
-        ),
+        child: hasPattern
+            ? CustomPaint(
+                painter: _StarPattern(brand.onHeader.withValues(alpha: 0.05)),
+                child: child,
+              )
+            : child,
       ),
     );
   }

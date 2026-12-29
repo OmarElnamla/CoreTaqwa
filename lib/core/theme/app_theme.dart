@@ -28,54 +28,64 @@ class BrandColors extends ThemeExtension<BrandColors> {
         );
 }
 
-/// Deep green on warm ivory, with gold for anything about time.
+/// Calm blue-green on pale surfaces, with muted gold for anything about time.
+/// Color marks only what matters: the main button, the next lesson, the tab.
 abstract final class AppTheme {
-  static const _seed = Color(0xFF0F766E);
+  static const _seed = Color(0xFF2F6F73);
   static const _font = 'IBMPlexSansArabic';
 
   static ColorScheme _colors(Brightness brightness) {
     final base = ColorScheme.fromSeed(seedColor: _seed, brightness: brightness);
     return brightness == Brightness.light
         ? base.copyWith(
-            primary: const Color(0xFF0B5D56),
-            primaryContainer: const Color(0xFFD3EDE8),
-            onPrimaryContainer: const Color(0xFF053B36),
-            secondaryContainer: const Color(0xFFD3EDE8),
-            onSecondaryContainer: const Color(0xFF053B36),
-            tertiary: const Color(0xFF7A4F00),
-            tertiaryContainer: const Color(0xFFFFE7BF),
-            onTertiaryContainer: const Color(0xFF4A2F00),
-            surface: const Color(0xFFFAF7F1),
+            primary: const Color(0xFF2F6F73),
+            onPrimary: Colors.white,
+            primaryContainer: const Color(0xFFDDEBEA),
+            onPrimaryContainer: const Color(0xFF1F4A4E),
+            secondaryContainer: const Color(0xFFDDEBEA),
+            onSecondaryContainer: const Color(0xFF1F4A4E),
+            tertiary: const Color(0xFF6B5518),
+            tertiaryContainer: const Color(0xFFF1E6C8),
+            onTertiaryContainer: const Color(0xFF4A3A0C),
+            error: const Color(0xFF9C4A36),
+            onError: Colors.white,
+            errorContainer: const Color(0xFFF6E3DC),
+            onErrorContainer: const Color(0xFF5C2416),
+            surface: const Color(0xFFF7FAFA),
             surfaceContainerLowest: Colors.white,
             surfaceContainerLow: Colors.white,
-            surfaceContainer: const Color(0xFFF4F0E8),
-            surfaceContainerHigh: const Color(0xFFEFEAE0),
-            surfaceContainerHighest: const Color(0xFFE9E3D7),
-            onSurface: const Color(0xFF1B211F),
-            onSurfaceVariant: const Color(0xFF55605D),
-            outline: const Color(0xFF7C8784),
-            outlineVariant: const Color(0xFFE2DCCF),
+            surfaceContainer: const Color(0xFFEDF4F3),
+            surfaceContainerHigh: const Color(0xFFE3EDEC),
+            surfaceContainerHighest: const Color(0xFFDCE9E7),
+            onSurface: const Color(0xFF21393D),
+            onSurfaceVariant: const Color(0xFF4C6265),
+            outline: const Color(0xFF6A8588),
+            outlineVariant: const Color(0xFFD5E0DF),
           )
         : base.copyWith(
-            primary: const Color(0xFF86D9CD),
-            onPrimary: const Color(0xFF00332E),
-            primaryContainer: const Color(0xFF1D4A45),
-            onPrimaryContainer: const Color(0xFFC3F0E8),
-            secondaryContainer: const Color(0xFF1D4A45),
-            onSecondaryContainer: const Color(0xFFC3F0E8),
-            tertiary: const Color(0xFFF1C77E),
-            tertiaryContainer: const Color(0xFF4B3613),
-            onTertiaryContainer: const Color(0xFFFFE2B0),
-            surface: const Color(0xFF0F1615),
-            surfaceContainerLowest: const Color(0xFF18211F),
-            surfaceContainerLow: const Color(0xFF18211F),
-            surfaceContainer: const Color(0xFF1D2725),
-            surfaceContainerHigh: const Color(0xFF25302E),
-            surfaceContainerHighest: const Color(0xFF2F3B38),
-            onSurface: const Color(0xFFE6EBE9),
-            onSurfaceVariant: const Color(0xFFB3BFBC),
-            outline: const Color(0xFF8A9693),
-            outlineVariant: const Color(0xFF2E3A37),
+            primary: const Color(0xFF93C9C8),
+            onPrimary: const Color(0xFF0F3335),
+            primaryContainer: const Color(0xFF26494C),
+            onPrimaryContainer: const Color(0xFFC9E6E4),
+            secondaryContainer: const Color(0xFF26494C),
+            onSecondaryContainer: const Color(0xFFC9E6E4),
+            tertiary: const Color(0xFFE3CF95),
+            tertiaryContainer: const Color(0xFF463C1E),
+            onTertiaryContainer: const Color(0xFFF3E4B8),
+            error: const Color(0xFFE8A793),
+            onError: const Color(0xFF4A1A0E),
+            errorContainer: const Color(0xFF5A2C20),
+            onErrorContainer: const Color(0xFFF6D9CF),
+            surface: const Color(0xFF121B1D),
+            surfaceContainerLowest: const Color(0xFF1A2527),
+            surfaceContainerLow: const Color(0xFF1A2527),
+            surfaceContainer: const Color(0xFF1F2C2E),
+            surfaceContainerHigh: const Color(0xFF273638),
+            surfaceContainerHighest: const Color(0xFF314244),
+            onSurface: const Color(0xFFE3ECEB),
+            onSurfaceVariant: const Color(0xFFAFC0C0),
+            outline: const Color(0xFF849A9B),
+            outlineVariant: const Color(0xFF2E3E40),
           );
   }
 
@@ -86,14 +96,15 @@ abstract final class AppTheme {
     const buttonShape = RoundedRectangleBorder(borderRadius: Radii.md);
     return base.copyWith(
       extensions: [
+        // Text on a header always uses onHeader: primary is too faint there.
         brightness == Brightness.light
             ? const BrandColors(
-                header: Color(0xFF0B4F49),
-                onHeader: Colors.white,
+                header: Color(0xFFD3E5E3),
+                onHeader: Color(0xFF21393D),
               )
             : const BrandColors(
-                header: Color(0xFF12322F),
-                onHeader: Color(0xFFE6F5F2),
+                header: Color(0xFF1D3235),
+                onHeader: Color(0xFFE3ECEB),
               ),
       ],
       textTheme: text,
@@ -125,21 +136,21 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: Sizes.button,
           shape: buttonShape,
-          textStyle: text.titleSmall,
+          textStyle: text.labelLarge,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: Sizes.button,
           shape: buttonShape,
-          textStyle: text.titleSmall,
+          textStyle: text.labelLarge,
           side: BorderSide(color: colors.outline),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           shape: buttonShape,
-          textStyle: text.titleSmall,
+          textStyle: text.labelLarge,
         ),
       ),
       listTileTheme: ListTileThemeData(iconColor: colors.primary),
@@ -168,25 +179,25 @@ abstract final class AppTheme {
     );
   }
 
-  /// Stronger titles. Arabic gets no space between letters, which would break
+  /// Quiet weights: 600 for titles, 500 for labels and buttons. Arabic gets no space between letters, which would break
   /// its joined writing.
   static TextTheme _textTheme(TextTheme theme, {required bool isArabic}) {
     TextStyle? fix(TextStyle? style, [FontWeight? weight]) =>
         style?.copyWith(fontWeight: weight, letterSpacing: isArabic ? 0 : null);
     return TextTheme(
-      displayLarge: fix(theme.displayLarge, FontWeight.w700),
-      displayMedium: fix(theme.displayMedium, FontWeight.w700),
-      displaySmall: fix(theme.displaySmall, FontWeight.w700),
-      headlineLarge: fix(theme.headlineLarge, FontWeight.w700),
-      headlineMedium: fix(theme.headlineMedium, FontWeight.w700),
-      headlineSmall: fix(theme.headlineSmall, FontWeight.w700),
-      titleLarge: fix(theme.titleLarge, FontWeight.w700),
+      displayLarge: fix(theme.displayLarge, FontWeight.w600),
+      displayMedium: fix(theme.displayMedium, FontWeight.w600),
+      displaySmall: fix(theme.displaySmall, FontWeight.w600),
+      headlineLarge: fix(theme.headlineLarge, FontWeight.w600),
+      headlineMedium: fix(theme.headlineMedium, FontWeight.w600),
+      headlineSmall: fix(theme.headlineSmall, FontWeight.w600),
+      titleLarge: fix(theme.titleLarge, FontWeight.w600),
       titleMedium: fix(theme.titleMedium, FontWeight.w600),
       titleSmall: fix(theme.titleSmall, FontWeight.w600),
       bodyLarge: fix(theme.bodyLarge),
       bodyMedium: fix(theme.bodyMedium),
       bodySmall: fix(theme.bodySmall),
-      labelLarge: fix(theme.labelLarge, FontWeight.w600),
+      labelLarge: fix(theme.labelLarge, FontWeight.w500),
       labelMedium: fix(theme.labelMedium, FontWeight.w500),
       labelSmall: fix(theme.labelSmall, FontWeight.w500),
     );

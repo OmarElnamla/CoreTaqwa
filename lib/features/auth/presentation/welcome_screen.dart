@@ -40,7 +40,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const BrandHeader(child: Center(child: BrandMark())),
+            const BrandHeader(
+              hasPattern: true,
+              child: Center(child: BrandMark()),
+            ),
             Expanded(
               child: MessageView(
                 icon: Icons.waving_hand_outlined,
