@@ -8,6 +8,7 @@ import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../data/creator_repository.dart';
 import '../domain/managed_course.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
@@ -29,9 +30,40 @@ class QuizEditorScreen extends StatelessWidget {
     courseId: courseId,
     title: AppLocalizations.of(context).quizTitle,
     builder: (course) => switch (course.lesson(lessonId)) {
-      final lesson? => _QuizForm(course: course, lesson: lesson),
+      final lesson? => _QuizForm(
+        course: course,
+        initial: lesson.quiz,
+        emptyText: (l10n) => lesson.isQuiz
+            ? l10n.creatorSeparateQuizEmpty
+            : l10n.creatorQuizEmpty,
+        save: (repository, drafts) => repository.saveQuiz(lesson.id, drafts),
+        doneLocation: Routes.editLesson(course.id, lesson.id),
+      ),
       null => null,
     },
+  );
+}
+
+/// The entrance exam of a course: multiple choice and true/false only.
+class EntranceExamEditorScreen extends StatelessWidget {
+  const EntranceExamEditorScreen({required this.courseId, super.key});
+
+  final String courseId;
+
+  @override
+  Widget build(BuildContext context) => EditableCourseLoader(
+    courseId: courseId,
+    title: AppLocalizations.of(context).entranceTitle,
+    builder: (course) => _QuizForm(
+      course: course,
+      initial: course.entranceExam,
+      isEntrance: true,
+      emptyText: (l10n) =>
+          l10n.creatorEntranceIntro(ManagedCourse.entrancePassPercent),
+      save: (repository, drafts) =>
+          repository.saveEntranceExam(course.id, drafts),
+      doneLocation: Routes.editCourse(course.id),
+    ),
   );
 }
 
@@ -78,10 +110,29 @@ class _QuestionFields {
 }
 
 class _QuizForm extends ConsumerStatefulWidget {
-  const _QuizForm({required this.course, required this.lesson});
+  const _QuizForm({
+    required this.course,
+    required this.initial,
+    required this.emptyText,
+    required this.save,
+    required this.doneLocation,
+    this.isEntrance = false,
+  });
 
   final ManagedCourse course;
-  final ManagedLesson lesson;
+  final List<QuestionDraft> initial;
+
+  /// Shown above the questions. For an entrance exam always.
+  final String Function(AppLocalizations l10n) emptyText;
+  final Future<void> Function(
+    CreatorRepository repository,
+    List<QuestionDraft> drafts,
+  )
+  save;
+  final String doneLocation;
+
+  /// No typed answers, and an empty exam is allowed.
+  final bool isEntrance;
 
   @override
   ConsumerState<_QuizForm> createState() => _QuizFormState();
@@ -89,7 +140,7 @@ class _QuizForm extends ConsumerStatefulWidget {
 
 class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
   late final _questions = [
-    for (final question in widget.lesson.quiz) _QuestionFields(question),
+    for (final question in widget.initial) _QuestionFields(question),
   ];
   var _isDirty = false;
 
@@ -130,11 +181,9 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
     final saved = await submit(
       () => ref
           .read(managedCourseProvider(widget.course.id).notifier)
-          .run((repository) => repository.saveQuiz(widget.lesson.id, drafts)),
+          .run((repository) => widget.save(repository, drafts)),
     );
-    if (saved && mounted) {
-      context.go(Routes.editLesson(widget.course.id, widget.lesson.id));
-    }
+    if (saved && mounted) context.go(widget.doneLocation);
   }
 
   @override
@@ -150,11 +199,9 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
         title: l10n.quizTitle,
         children: [
           Text(
-            _questions.isNotEmpty
+            _questions.isNotEmpty && !widget.isEntrance
                 ? l10n.creatorQuizIntro
-                : widget.lesson.isQuiz
-                ? l10n.creatorSeparateQuizEmpty
-                : l10n.creatorQuizEmpty,
+                : widget.emptyText(l10n),
           ),
           if (_questions.length > 1) Text(l10n.creatorDragQuestionHelp),
           for (final (index, question) in _questions.indexed)
@@ -184,11 +231,12 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
             icon: const Icon(Icons.add),
             label: Text(l10n.creatorAddTrueFalse),
           ),
-          OutlinedButton.icon(
-            onPressed: canAdd ? () => _add(QuestionType.typed) : null,
-            icon: const Icon(Icons.add),
-            label: Text(l10n.creatorAddTyped),
-          ),
+          if (!widget.isEntrance)
+            OutlinedButton.icon(
+              onPressed: canAdd ? () => _add(QuestionType.typed) : null,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.creatorAddTyped),
+            ),
           if (hasProblems)
             Semantics(
               liveRegion: true,

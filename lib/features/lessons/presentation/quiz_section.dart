@@ -455,18 +455,21 @@ class _Result extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: Spacing.lg),
-        _Answers(
-          answers: [
-            for (final question in state.quiz.questions)
-              GivenAnswer(
-                prompt: question.prompt,
-                text: question.textOf(state.answers[question.id]) ?? '',
-                isRight: result.isRight[question.id] ?? false,
-              ),
-          ],
-          isArabic: isArabic,
-        ),
+        // An entrance exam gives only the score.
+        if (result.isRight.isNotEmpty) ...[
+          const SizedBox(height: Spacing.lg),
+          _Answers(
+            answers: [
+              for (final question in state.quiz.questions)
+                GivenAnswer(
+                  prompt: question.prompt,
+                  text: question.textOf(state.answers[question.id]) ?? '',
+                  isRight: result.isRight[question.id] ?? false,
+                ),
+            ],
+            isArabic: isArabic,
+          ),
+        ],
       ],
     );
   }

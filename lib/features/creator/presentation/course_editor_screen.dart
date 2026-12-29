@@ -321,6 +321,19 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
         ListGroup(
           children: [
             ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: Text(l10n.entranceTitle),
+              subtitle: Text(
+                _course.entranceExam.isEmpty
+                    ? l10n.creatorEntranceNone
+                    : l10n.creatorEntranceCount(_course.entranceExam.length),
+              ),
+              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
+              onTap: canEdit
+                  ? () => context.go(Routes.editEntranceExam(_course.id))
+                  : null,
+            ),
+            ListTile(
               leading: const Icon(Icons.workspace_premium_outlined),
               title: Text(l10n.certificateTitle),
               subtitle: Text(

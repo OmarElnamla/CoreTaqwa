@@ -39,7 +39,8 @@ class TestApp {
   final settings = FakeSettingsStore();
   final progress = FakeProgressRepository();
   late final courses = FakeCourseRepository(progress);
-  late final quizzes = FakeQuizRepository(progress);
+  late final quizzes = FakeQuizRepository(progress)
+    ..onEntrancePassed = courses.entered.add;
   final creator = FakeCreatorRepository();
   late final plans = FakeCoursePlanRepository(creator);
   late final certificates = FakeCertificateRepository(creator);

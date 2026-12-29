@@ -158,6 +158,10 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
         (ids) => CertificateEditorScreen(courseId: ids['courseId']!),
       ),
       idPage(
+        'entrance',
+        (ids) => EntranceExamEditorScreen(courseId: ids['courseId']!),
+      ),
+      idPage(
         'section/:sectionId/new-lesson',
         (ids) => LessonEditorScreen.create(
           courseId: ids['courseId']!,

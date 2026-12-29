@@ -4,6 +4,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../certificates/presentation/certificate_providers.dart';
 import '../../courses/domain/course.dart';
+import '../../courses/presentation/course_providers.dart';
 import '../../lessons/presentation/progress_controller.dart';
 import '../data/quiz_repository.dart';
 import '../domain/quiz.dart';
@@ -129,14 +130,19 @@ class QuizController extends AsyncNotifier<QuizState?> {
           .submit(lessonId: lessonId, answers: current.answers);
       if (!ref.mounted || _userId != userId) return;
       ref.read(_draftsProvider).remove(lessonId);
-      if (result.isPassed) ref.invalidate(certificateProgressProvider);
-      ref
-          .read(progressControllerProvider.notifier)
-          .recordQuiz(
-            lessonId,
-            shown: progress,
-            isCompleted: result.isLessonCompleted,
-          );
+      if (entranceCourseId(lessonId) case final courseId?) {
+        // The lessons open now.
+        if (result.isPassed) ref.invalidate(courseProvider(courseId));
+      } else {
+        if (result.isPassed) ref.invalidate(certificateProgressProvider);
+        ref
+            .read(progressControllerProvider.notifier)
+            .recordQuiz(
+              lessonId,
+              shown: progress,
+              isCompleted: result.isLessonCompleted,
+            );
+      }
       if (result.isWaiting) {
         state = AsyncData(
           QuizState(quiz: current.quiz, attempt: _waiting(current, result)),

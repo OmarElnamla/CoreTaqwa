@@ -339,11 +339,34 @@ class FakeCourseRepository implements CourseRepository {
   Future<Course?> fetchCourse(String id) async {
     _maybeFail();
     if (unavailable.contains(id) || closed.contains(id)) return null;
-    return courses
+    final course = courses
         .where((course) => course.id == id)
         .firstOrNull
         ?.withProgress(_progress.saved);
+    if (course == null || !course.hasEntranceExam) return course;
+    final isIn = entered.contains(id);
+    // As the server: no lessons before the entrance exam is passed.
+    return Course(
+      id: course.id,
+      title: course.title,
+      description: course.description,
+      isArabic: course.isArabic,
+      creatorId: course.creatorId,
+      creatorNickname: course.creatorNickname,
+      hasEntranceExam: true,
+      hasEntered: isIn,
+      sections: [
+        for (final section in course.sections)
+          Section(
+            title: section.title,
+            lessons: isIn ? section.lessons : const [],
+          ),
+      ],
+    );
   }
+
+  /// Courses whose entrance exam the user passed.
+  final entered = <String>{};
 
   @override
   Future<List<StartedCourse>> fetchStarted() async {
@@ -432,6 +455,9 @@ class FakeQuizRepository implements QuizRepository {
   /// When set, the next submit waits for it.
   Completer<void>? gate;
 
+  /// Called when an entrance exam is passed, with the course ID.
+  void Function(String courseId)? onEntrancePassed;
+
   /// Replaces a quiz, for example when its attempt was marked.
   void replace(String lessonId, Quiz quiz) => _quizzes[lessonId] = quiz;
 
@@ -481,6 +507,15 @@ class FakeQuizRepository implements QuizRepository {
     final right = isRight.values.where((value) => value).length;
     final score = right * 100 ~/ key.length;
     final isPassed = score >= _quizzes[lessonId]!.passPercent;
+    if (entranceCourseId(lessonId) case final courseId?) {
+      if (isPassed) onEntrancePassed?.call(courseId);
+      return QuizResult(
+        scorePercent: score,
+        isPassed: isPassed,
+        isLessonCompleted: false,
+        isRight: const {},
+      );
+    }
     if (isPassed) _progress.openQuizzes.remove(lessonId);
     final before = _progress.saved[lessonId] ?? const LessonProgress();
     final after = before.updated(
@@ -687,6 +722,7 @@ class FakeCreatorRepository implements CreatorRepository {
     DateTime? closesAt,
     bool? hasCertificate,
     ({String? link})? group,
+    List<QuestionDraft>? entranceExam,
   }) {
     final old = courses[id]!;
     courses[id] = ManagedCourse(
@@ -703,6 +739,7 @@ class FakeCreatorRepository implements CreatorRepository {
       closesAt: closesAt,
       hasCertificate: hasCertificate ?? old.hasCertificate,
       groupLink: group == null ? old.groupLink : group.link,
+      entranceExam: entranceExam ?? old.entranceExam,
     );
   }
 
@@ -903,6 +940,16 @@ class FakeCreatorRepository implements CreatorRepository {
           ManagedLesson(id: lessonId, details: lesson.details, quiz: questions),
         ],
       );
+
+  @override
+  Future<void> saveEntranceExam(
+    String courseId,
+    List<QuestionDraft> questions,
+  ) async {
+    _maybeFail();
+    if (!courses[courseId]!.status.isEditable) throw const PermissionFailure();
+    replace(courseId, entranceExam: questions);
+  }
 
   @override
   Future<List<CourseProblem>> submit(String courseId) async {

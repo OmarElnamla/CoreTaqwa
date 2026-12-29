@@ -53,6 +53,8 @@ abstract final class Routes {
       '${editCourse(courseId)}/details';
   static String editCertificate(String courseId) =>
       '${editCourse(courseId)}/certificate';
+  static String editEntranceExam(String courseId) =>
+      '${editCourse(courseId)}/entrance';
   static String newLesson(String courseId, String sectionId) =>
       '${editCourse(courseId)}/section/$sectionId/new-lesson';
   static String newQuiz(String courseId, String sectionId) =>

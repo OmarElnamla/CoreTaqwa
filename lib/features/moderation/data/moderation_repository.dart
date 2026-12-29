@@ -135,7 +135,9 @@ class SupabaseModerationRepository implements ModerationRepository {
   }) => guardSupabase(() async {
     final rows = await _client
         .from('courses')
-        .select('id, title, language, creator:profiles(nickname)')
+        .select(
+          'id, title, language, creator:profiles!courses_creator_id_fkey(nickname)',
+        )
         .eq('status', 'pending_review')
         .order('submitted_at', ascending: true)
         .order('id', ascending: true)

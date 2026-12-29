@@ -106,6 +106,8 @@ class Course {
     this.minutes,
     this.hasGroup = false,
     this.groupLink,
+    this.hasEntranceExam = false,
+    this.hasEntered = false,
   });
 
   final String id;
@@ -127,6 +129,15 @@ class Course {
 
   /// Null for guests, even when there is a group.
   final String? groupLink;
+
+  /// Learners must pass an exam before the lessons open.
+  final bool hasEntranceExam;
+
+  /// The user passed the entrance exam.
+  final bool hasEntered;
+
+  /// Until the exam is passed its sections have no lessons.
+  bool get needsEntranceExam => hasEntranceExam && !hasEntered;
 
   List<Lesson> get lessons => [
     for (final section in sections) ...section.lessons,
@@ -158,6 +169,8 @@ class Course {
     minutes: minutes,
     hasGroup: hasGroup,
     groupLink: groupLink,
+    hasEntranceExam: hasEntranceExam,
+    hasEntered: hasEntered,
     sections: [
       for (final section in sections)
         Section(

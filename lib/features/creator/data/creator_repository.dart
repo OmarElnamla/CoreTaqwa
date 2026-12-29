@@ -53,6 +53,9 @@ abstract interface class CreatorRepository {
   /// Replaces the quiz. An empty list removes it.
   Future<void> saveQuiz(String lessonId, List<QuestionDraft> questions);
 
+  /// Replaces the entrance exam. An empty list removes it.
+  Future<void> saveEntranceExam(String courseId, List<QuestionDraft> questions);
+
   /// Returns what is missing. Empty means the course was submitted.
   Future<List<CourseProblem>> submit(String courseId);
 
@@ -132,8 +135,11 @@ class SupabaseCreatorRepository implements CreatorRepository {
           'id, creator_id, title, description, language, status, '
           'rejection_reason, submitted_at, trailer_video_id, open_days, '
           'estimated_minutes, opens_at, chosen_close_at, '
-          'closes_at, creator:profiles(nickname), '
+          'closes_at, creator:profiles!courses_creator_id_fkey(nickname), '
           'certificate_designs(is_current), group:course_groups(link), '
+          'entrance:entrance_questions(type, prompt, position, '
+          'answer_choices:entrance_choices(id, label, position), '
+          'answer_keys:entrance_answer_keys(choice_id)), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
           'questions(type, prompt, position, '
@@ -217,22 +223,34 @@ class SupabaseCreatorRepository implements CreatorRepository {
       _call('reorder_lessons', {'p_section_id': sectionId, 'p_ids': ids});
 
   @override
-  Future<void> saveQuiz(
-    String lessonId,
+  Future<void> saveQuiz(String lessonId, List<QuestionDraft> questions) =>
+      _call('save_quiz', {
+        'p_lesson_id': lessonId,
+        'p_quiz': _questionsValue(questions),
+      });
+
+  @override
+  Future<void> saveEntranceExam(
+    String courseId,
     List<QuestionDraft> questions,
-  ) => _call('save_quiz', {
-    'p_lesson_id': lessonId,
-    'p_quiz': [
-      for (final question in questions)
-        {
-          'type': question.type.code,
-          'prompt': question.prompt.trim(),
-          if (question.type == QuestionType.multipleChoice)
-            'choices': [for (final choice in question.choices) choice.trim()],
-          if (question.type != QuestionType.typed) 'correct': question.correct,
-        },
-    ],
+  ) => _call('save_entrance_exam', {
+    'p_course_id': courseId,
+    'p_exam': _questionsValue(questions),
+    'p_pass_percent': ManagedCourse.entrancePassPercent,
   });
+
+  static List<Map<String, Object?>> _questionsValue(
+    List<QuestionDraft> questions,
+  ) => [
+    for (final question in questions)
+      {
+        'type': question.type.code,
+        'prompt': question.prompt.trim(),
+        if (question.type == QuestionType.multipleChoice)
+          'choices': [for (final choice in question.choices) choice.trim()],
+        if (question.type != QuestionType.typed) 'correct': question.correct,
+      },
+  ];
 
   @override
   Future<List<CourseProblem>> submit(String courseId) =>
@@ -367,6 +385,10 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
   hasCertificate: (row['certificate_designs'] as List<dynamic>? ?? const [])
       .any((design) => (design as Map<String, dynamic>)['is_current'] == true),
   groupLink: (row['group'] as Map<String, dynamic>?)?['link'] as String?,
+  entranceExam: [
+    for (final question in _ordered(row['entrance'] ?? const <dynamic>[]))
+      _question(question),
+  ],
   sections: [
     for (final section in _ordered(row['sections']))
       ManagedSection(

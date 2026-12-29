@@ -102,14 +102,27 @@ class SupabaseCourseRepository implements CourseRepository {
           'id, title, description, language, creator_id, '
           'trailer_video_id, opens_at:upcoming_at, closes_at, estimated_minutes, '
           'has_group, group:course_groups(link), '
-          'creator:profiles(nickname), '
+          'creator:profiles!courses_creator_id_fkey(nickname), '
+          'entrance_questions(id), entrance_passes(user_id), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
           'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
         )
         .eq('id', id)
         .eq('status', 'published')
         .maybeSingle();
-    return row == null ? null : courseFromRow(row);
+    if (row == null) return null;
+    // Also people who started before the exam was added, the creator and
+    // admins may open the lessons. Only the server knows all of them.
+    final mayAsk =
+        _hasRows(row['entrance_questions']) &&
+        !_hasRows(row['entrance_passes']);
+    final hasEntered =
+        !mayAsk ||
+        await _client.rpc<bool>(
+          'has_entered_course',
+          params: {'p_course_id': id},
+        );
+    return courseFromRow({...row, 'has_entered': hasEntered});
   });
 
   @override
@@ -132,6 +145,8 @@ class SupabaseCourseRepository implements CourseRepository {
   });
 }
 
+bool _hasRows(Object? rows) => (rows as List<dynamic>? ?? const []).isNotEmpty;
+
 @visibleForTesting
 Course courseFromRow(Map<String, dynamic> row) => Course(
   id: row['id'] as String,
@@ -148,13 +163,19 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
   hasGroup: row['has_group'] as bool? ?? false,
   // The server hides the link from guests.
   groupLink: (row['group'] as Map<String, dynamic>?)?['link'] as String?,
+  hasEntranceExam: _hasRows(row['entrance_questions']),
+  // RLS limits passes to the user's own.
+  hasEntered: row['has_entered'] as bool? ?? _hasRows(row['entrance_passes']),
   sections: [
     for (final section in _ordered(row['sections']))
       Section(
         title: section['title'] as String,
         // The creator and admins could read them, but see what learners see.
         lessons: [
-          if (row['opens_at'] == null)
+          if (row['opens_at'] == null &&
+              (!_hasRows(row['entrance_questions']) ||
+                  (row['has_entered'] as bool? ??
+                      _hasRows(row['entrance_passes']))))
             for (final lesson in _ordered(section['lessons']))
               Lesson(
                 id: lesson['id'] as String,

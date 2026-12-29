@@ -108,7 +108,11 @@ class ManagedCourse {
     this.closesAt,
     this.hasCertificate = false,
     this.groupLink,
+    this.entranceExam = const [],
   });
+
+  /// Learners need this score in the entrance exam.
+  static const entrancePassPercent = 70;
 
   final String id;
   final String creatorId;
@@ -130,6 +134,9 @@ class ManagedCourse {
 
   /// The course's group on WhatsApp or Telegram.
   final String? groupLink;
+
+  /// Empty when learners can open the lessons at once.
+  final List<QuestionDraft> entranceExam;
 
   bool get isUpcoming => _isUpcoming(status, details.opensAt);
   bool get isClosed => _isClosed(status, closesAt);

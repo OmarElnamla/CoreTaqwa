@@ -24,8 +24,10 @@ import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../certificates/presentation/certificate_providers.dart';
 import '../../lessons/presentation/progress_controller.dart';
+import '../../lessons/presentation/quiz_section.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../profile/presentation/creator_card_provider.dart';
+import '../../quizzes/domain/quiz.dart';
 import '../domain/course.dart';
 import '../domain/group_link.dart';
 import 'course_providers.dart';
@@ -163,6 +165,8 @@ class _CourseBody extends StatelessWidget {
       if (course.hasGroup) _GroupCard(link: course.groupLink),
       if (course.opensAt case final opensAt?)
         _LockedSections(course: course, opensAt: opensAt)
+      else if (course.needsEntranceExam)
+        _EntranceExam(course: course)
       else
         for (final section in course.sections) ...[
           const SizedBox(height: Spacing.lg),
@@ -480,6 +484,48 @@ class _LockedSections extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// The exam to pass before the lessons open. Passing it reloads the course.
+class _EntranceExam extends StatelessWidget {
+  const _EntranceExam({required this.course});
+
+  final Course course;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Spacing.lg),
+        Semantics(
+          header: true,
+          child: Text(l10n.entranceTitle, style: theme.textTheme.titleLarge),
+        ),
+        const SizedBox(height: Spacing.xs),
+        Text(l10n.entranceLocked),
+        const SizedBox(height: Spacing.md),
+        ListGroup(
+          children: [
+            for (final section in course.sections)
+              ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: CourseText(section.title, isArabic: course.isArabic),
+              ),
+          ],
+        ),
+        const SizedBox(height: Spacing.lg),
+        QuizSection(
+          lessonId: entranceExamKey(course.id),
+          isArabic: course.isArabic,
+          progress: const LessonProgress(),
+          hasVideo: false,
+        ),
+      ],
+    );
+  }
 }
 
 class _LessonTile extends StatelessWidget {

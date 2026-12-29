@@ -1,3 +1,13 @@
+/// The quiz key of a course's entrance exam. Quizzes are found by key: a
+/// lesson ID, or this.
+String entranceExamKey(String courseId) => '$_entrance$courseId';
+
+/// The course ID when [key] is an entrance exam, else null.
+String? entranceCourseId(String key) =>
+    key.startsWith(_entrance) ? key.substring(_entrance.length) : null;
+
+const _entrance = 'entrance:';
+
 /// The questions below a video or of a separate quiz. It never contains correct answers.
 class Quiz {
   const Quiz({

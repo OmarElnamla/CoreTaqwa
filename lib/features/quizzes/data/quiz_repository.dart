@@ -32,6 +32,25 @@ class SupabaseQuizRepository implements QuizRepository {
 
   @override
   Future<Quiz?> fetchQuiz(String lessonId) => guardSupabase(() async {
+    if (entranceCourseId(lessonId) case final courseId?) {
+      // RLS limits passes to the user's own.
+      final row = await _client
+          .from('courses')
+          .select(
+            'entrance_pass_percent, '
+            'questions:entrance_questions(id, type, prompt, position, '
+            'answer_choices:entrance_choices(id, label, position)), '
+            'passed:entrance_passes(user_id)',
+          )
+          .eq('id', courseId)
+          .maybeSingle();
+      if (row == null) return null;
+      return quizFromRow({
+        ...row,
+        'pass_percent': row['entrance_pass_percent'],
+        'latest': const <dynamic>[],
+      });
+    }
     // RLS limits attempts to the user's own. One passed attempt is enough.
     final row = await _client
         .from('lessons')
@@ -57,12 +76,15 @@ class SupabaseQuizRepository implements QuizRepository {
     required String lessonId,
     required Map<String, String> answers,
   }) => guardSupabase(() async {
+    final courseId = entranceCourseId(lessonId);
     final Map<String, dynamic> row;
     try {
       row = await _client
           .rpc<dynamic>(
-            'submit_quiz',
-            params: {'p_lesson_id': lessonId, 'p_answers': answers},
+            courseId == null ? 'submit_quiz' : 'submit_entrance_exam',
+            params: courseId == null
+                ? {'p_lesson_id': lessonId, 'p_answers': answers}
+                : {'p_course_id': courseId, 'p_answers': answers},
           )
           .single();
     } on PostgrestException catch (error) {
@@ -75,6 +97,15 @@ class SupabaseQuizRepository implements QuizRepository {
         'CT002' => const ValidationFailure(ValidationReason.tooManyAttempts),
         _ => error,
       };
+    }
+    if (courseId != null) {
+      // An entrance exam gives only the score.
+      return QuizResult(
+        scorePercent: row['score'] as int,
+        isPassed: row['passed'] as bool,
+        isLessonCompleted: false,
+        isRight: const {},
+      );
     }
     return QuizResult(
       isWaiting: row['passed'] == null,
