@@ -193,6 +193,26 @@ void main() {
       await check(app, 'review', tapSize: false);
       await app.back();
       await app.back();
+      await app.tap(app.l10n.helpTitle);
+      await app.tap(app.l10n.helpCodeQuestion);
+      // Back to the top, with nothing half scrolled out.
+      await app.tester.drag(
+        find.byType(SingleChildScrollView).last,
+        const Offset(0, 300),
+      );
+      await app.tester.pumpAndSettle();
+      await check(app, 'help');
+      await app.type(app.l10n.helpQuestion, 'Where are courses?');
+      await app.tap(app.l10n.helpAsk);
+      await app.tester.ensureVisible(find.text(app.l10n.helpReport));
+      await app.tester.pumpAndSettle();
+      await check(
+        app,
+        'answer of the assistant',
+        tapSize: false,
+        contrast: false,
+      );
+      await app.back();
       await app.tap(app.l10n.deleteAccountTitle);
       await check(app, 'delete account', contrast: false);
       semantics.dispose();

@@ -34,6 +34,8 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) =>
         ValidationReason.planTooMany => l10n.planTooMany,
         ValidationReason.planLimit => l10n.planLimit,
         ValidationReason.planUnavailable => l10n.planUnavailable,
+        ValidationReason.helpLimit => l10n.helpLimit,
+        ValidationReason.helpUnavailable => l10n.helpUnavailable,
         ValidationReason.tooManyAttempts => l10n.quizTooMany,
       },
     };

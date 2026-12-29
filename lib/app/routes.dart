@@ -29,6 +29,7 @@ abstract final class Routes {
   static const profileLegal = '$profile/$legal';
   static const profileTerms = '$profileLegal/$terms';
   static const nickname = '$profile/nickname';
+  static const help = '$profile/help';
   static const deleteAccount = '$profile/delete-account';
 
   // Courses open under Home or My Learning, so Back returns to the same list.

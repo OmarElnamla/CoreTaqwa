@@ -172,6 +172,7 @@ Dialogs:
 | **S23 Review course** | The group link, which opens the group | As before | Admin |
 | **S33 AI helper** | From "New course". Language and links, with the note what is sent to Groq. Then the suggestion: title, description, sections and lessons with the title on YouTube. Rename, move, delete, save as draft, start again, report | Waiting up to two minutes. No playable video, too many videos, limit of the day, helper not available. Videos that were left out | Registered, approved |
 | **S25 Reports** | Reports about the AI helper, without a course | As before | Admin |
+| **S34 Help** | From Profile. Ready answers that open one by one, a question for the AI assistant with the note what is sent, the answer marked as AI with "Report this answer", the support address | Waiting. Not known, limit of the day, assistant not available, offline. The ready answers always work | Everyone |
 
 ## Right-to-left rules
 

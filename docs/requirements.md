@@ -69,6 +69,10 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-49** A registered user can add, change and remove a profile picture. Other users see it only next to the courses of a creator. It never comes from Google. It can be reported with the creator, and an admin can remove it.
 - **FR-50** Creators have a rank from the number of different registered learners who started any of their published courses, without themselves: Teacher 1, 2, 3 from 10, 25, 50, Professor 1, 2, 3 from 100, 250, 500, and Scholar 1, 2, 3 from 1000, 2500, 5000. Below 10 they are a new creator. Guests do not count, because anyone can make many.
 
+### Help
+- **FR-55** Profile has a Help page. It shows ready answers to common questions, which also work offline, and the support address. Guests and registered users can also ask an AI assistant one question at a time about using the app. It answers only from a written guide, says when it does not know, and cannot see or change accounts. Emails, links and long numbers are removed before the question leaves our server. Questions and answers are not saved. 10 questions per user, and 300 for everyone, in 24 hours.
+- **FR-56** An answer of the assistant can be reported inside the app, once for each question. Admins see the question and answer with the other reports.
+
 ### Creating courses
 - **FR-26** A registered user with a nickname and an approved application can create courses and edit only their own. Guests see a sign-up prompt.
 - **FR-44** To make courses, a registered user sends a form: real name, what they want to teach, why, and an optional link to a channel or website. An admin approves it or refuses it with a reason, and the user can then apply again. Only the user and admins can read the answers. Admins need no application.
@@ -181,7 +185,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs, chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
+Comments, PDFs, chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52, nor is the help assistant, FR-55), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
 
 Also not requested, so not planned: categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
 

@@ -14,6 +14,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 6 (creator applications, separate quizzes, search, trailers, limited courses, new look): built. Open points are in `docs/phase-6-checklist.md`.
 - Phase 7 (time filter, typed answers, profile pictures, ranks, certificates): built. Open points are in `docs/phase-7-checklist.md`.
 - Phase 8 (AI helper for creators, group links): built. The helper needs two keys from the owner, see `docs/ai-helper.md`. Open points are in `docs/phase-8-checklist.md`.
+- After Phase 8: a Help page with ready answers and an AI assistant (FR-55, FR-56): built. See `docs/help-assistant.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -30,6 +31,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 | `docs/setup.md` | Running the app, hosted Supabase setup |
 | `docs/google-sign-in.md` | Google client IDs, and how to test Google sign-in |
 | `docs/ai-helper.md` | Keys for the AI helper, what it costs and how it works |
+| `docs/help-assistant.md` | The help assistant: keys, limits, and how to change what it knows |
 | `docs/launch.md` | Release build, legal web pages, Google Play, requests by email |
 
 If code and docs must differ, ask, then update the docs in the same commit.
@@ -42,7 +44,7 @@ Check current versions and official docs before adding or using a package. Do no
 
 ## Out of scope
 
-Never build these or add tables for them: comments, PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website.
+Never build these or add tables for them: comments, PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website.
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 
@@ -56,7 +58,9 @@ Security
 - Never put an email or private data in `profiles`, a public view, a log or an error message.
 - Correct answers live only in `answer_keys`. Grade on the server.
 - `security definer` functions go in the `private` schema with `search_path = ''`.
-- Keys for Groq and YouTube exist only as secrets of the function `organize-course`. Never send anything about a user to Groq, and never save what the YouTube Data API returns.
+- Keys for Groq, YouTube and NVIDIA exist only as secrets of the functions `organize-course` and `answer-question`. The only thing from a user that may go to an AI is the text of a help question, without emails, links and long numbers. Never save what the YouTube Data API returns.
+- NVIDIA's free key is for testing only. Never set it on the hosted project.
+- When a screen or rule of the app changes, update `supabase/functions/answer-question/guide.ts`, or the assistant gives wrong answers.
 - Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.
 
 Auth

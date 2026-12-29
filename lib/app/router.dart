@@ -23,6 +23,7 @@ import '../features/creator/presentation/lesson_editor_screen.dart';
 import '../features/creator/presentation/marking_screen.dart';
 import '../features/creator/presentation/plan_course_screen.dart';
 import '../features/creator/presentation/quiz_editor_screen.dart';
+import '../features/help/presentation/help_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/learning/presentation/learning_screen.dart';
 import '../features/lessons/presentation/lesson_screen.dart';
@@ -230,6 +231,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
             codeRoute(),
           ]),
           page('nickname', const NicknameScreen()),
+          page('help', const HelpScreen()),
           page('delete-account', const DeleteAccountScreen()),
           page('blocked', const BlockedCreatorsScreen()),
           page('certificates', const CertificatesScreen(), [

@@ -107,6 +107,15 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 - Titles and descriptions come from strangers and could contain instructions for the AI. The answer can only be a plan: the server accepts a fixed form, takes video IDs from its own list and not from the AI, and shortens every text. The creator and an admin then see it before any learner does.
 - The daily limit is counted in the database with a lock, so parallel requests cannot go around it. The free plan of Groq is the last limit: it stops instead of costing money.
 
+## Help assistant
+
+- The function `answer-question` has no database key of its own and reads nothing about the user. It asks the database, with the session of the user, whether they may ask.
+- Emails, links and numbers of four or more digits are removed on the server before the question goes to the AI. A name or password cannot be recognised, so the page asks people not to write them.
+- Neither the question nor the answer is saved or logged. A report is the only exception, and the user sends it.
+- A question could contain instructions for the AI. The worst result is a wrong answer for the person who wrote it: the assistant knows only the guide, which is public knowledge, and can do nothing.
+- Limits: 10 per user and 300 for everyone in 24 hours. Deleting a guest does not give new questions to everyone. Reports: one per question.
+- NVIDIA's free key is only for testing. The function ignores it unless the server is the local one.
+
 ## Keys and sessions
 
 - The app contains the Supabase URL and the **publishable** key (`sb_publishable_...`). It is safe to ship, because it only allows what RLS allows.

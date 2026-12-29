@@ -139,6 +139,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               route: Routes.certificates,
             ),
           _Link(
+            icon: Icons.help_outline,
+            label: l10n.helpTitle,
+            route: Routes.help,
+          ),
+          _Link(
             icon: Icons.person_off_outlined,
             label: l10n.blockedTitle,
             route: Routes.blocked,

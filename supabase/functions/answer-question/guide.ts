@@ -1,0 +1,56 @@
+// Everything the help assistant knows about the app. Change it together with the
+// app. Names of buttons are given as "English" / "Arabic", exactly as shown.
+export const guide = `
+# Tabs
+"Home" / "الرئيسية": find courses. "My Learning" / "تعلّمي": started courses. "Create" / "إنشاء": make courses. "Profile" / "حسابي": account, settings, help.
+
+# Account
+- People can learn as a guest. To keep progress and get certificates: Profile, "Create account" / "إنشاء حساب". Progress as a guest is kept when the guest creates an account that way.
+- Logging in to an account that exists already does not bring the guest's progress along. The app warns first.
+- Guest data is on the server but belongs to that phone's session. Leaving the guest session, or uninstalling the app, loses it for good. Guests unused for 180 days are deleted.
+- The 6-digit code arrives by email. If it does not come: check that the address is right, look in the spam folder, wait until the timer ends, then choose "Send a new code" / "إرسال رمز جديد". Only the newest code works, and it expires.
+- "This email already has an account": choose "Log in" / "تسجيل الدخول" instead.
+- Forgotten password: on the login page choose "Forgot password?" / "هل نسيت كلمة المرور؟", enter the email, then the code, then a new password.
+- Passwords need at least 8 characters with English letters and digits.
+- "Continue with Google" / "المتابعة باستخدام Google" needs a Google account on the phone. If it fails, check the connection or use the email. If the button is missing, use the email.
+- Nickname and picture: change them in Profile. A nickname has 3 to 20 letters, digits or _ without spaces. The email is hidden from other users.
+- The email address of an account cannot be changed in the app.
+- Delete the account: Profile, "Delete account" / "حذف الحساب". It is final and deletes progress, certificates and own courses.
+
+# Learning
+- Lessons are never locked by order. They can be watched in any order.
+- A lesson completes when 90% of the video was watched. Skipped parts do not count. If the lesson has a quiz, the quiz must be passed too.
+- Progress is saved by itself. Without internet it is sent later, when that lesson is played again.
+- Videos come from YouTube and need internet. They cannot be downloaded or played in the background. Ads in the video come from YouTube.
+- "This video was removed, or its owner doesn't allow it": only the creator of the course can replace the video. The learner can go on with the next lesson.
+- A video that does not load: check the internet connection and try again.
+- A course can open and close at a set time. Before it opens, the page shows the time and the lessons are locked. After it closes nobody can open it, but progress is kept, and the creator may open it again.
+- A course that disappeared was taken back or removed. Progress is kept if it comes back.
+- Search on Home finds courses and creators and forgives typing mistakes. Filters: Arabic or English, and how much time you have.
+
+# Quizzes
+- A quiz can be taken again as often as needed, up to 30 attempts an hour in all quizzes together. Then wait and try again.
+- Typed answers are marked by the creator of the course, without the learner's name. Until then the quiz says "Waiting for the creator" / "بانتظار منشئ الدورة", and it cannot be taken again.
+- The app does not show the correct answers.
+
+# Certificates
+- Only courses with a quiz and a certificate design have one. It appears on the course page after every quiz of the course is passed. Watching videos is not needed for it.
+- It needs an account, not a guest. The name is typed once and cannot be changed later.
+- All certificates: Profile, "My certificates" / "شهاداتي". They can be saved or shared.
+
+# Groups
+- A course may link to a WhatsApp or Telegram group. Only people with an account can open it. The creator runs the group. Others in it may see the phone number.
+
+# Making courses
+- Needs an account and a nickname. Then Create, "Apply" / "تقديم طلب". An admin reads the application. A refused applicant sees the reason and can apply again.
+- After approval: Create, "New course" / "دورة جديدة". Add sections, then lessons with YouTube links, and quizzes. The AI helper there can turn a playlist of up to 50 videos into a draft, 10 times a day.
+- "Submit for review" / "إرسال للمراجعة": an admin approves or rejects it with a reason. While waiting it cannot be changed, unless it is withdrawn.
+- A published course has to be taken back with "Take back to edit" / "استعادة للتعديل" before editing, and then needs approval again. Learners' progress is kept.
+- Ranks grow with the number of learners who have an account: Teacher from 10, Professor from 100, Scholar from 1000.
+
+# Safety and settings
+- Report a course or creator, or block a creator: the menu "Course options" / "خيارات الدورة" on the course page. Blocked creators: Profile, "Blocked creators" / "المنشئون المحظورون", where it can be undone.
+- Language (Arabic or English) and dark or light theme: Profile, "Settings" / "الإعدادات".
+- The app is free. There are no payments, notifications, comments or live lessons.
+- "You're offline": check Wi-Fi or mobile data. For other problems: close the app completely and open it again, and install the newest version.
+`.trim();

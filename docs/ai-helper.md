@@ -34,6 +34,7 @@ npx supabase start
 
 ```bash
 npx supabase functions deploy organize-course
+npx supabase functions deploy answer-question
 ```
 
 ## 4. Try it

@@ -89,6 +89,12 @@ enum ValidationReason {
   /// The AI helper has a problem of its own, or is not set up.
   planUnavailable,
 
+  /// More questions to the help assistant than the server allows in a day.
+  helpLimit,
+
+  /// The help assistant is busy, has a problem of its own, or is not set up.
+  helpUnavailable,
+
   /// More quiz attempts than the server allows in an hour.
   tooManyAttempts,
 }

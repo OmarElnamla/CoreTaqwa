@@ -16,6 +16,7 @@ import 'package:coretaqwa/features/creator/data/creator_repository.dart';
 import 'package:coretaqwa/features/creator/domain/course_plan.dart';
 import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
+import 'package:coretaqwa/features/help/data/help_repository.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/domain/watch_tracker.dart';
 import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
@@ -1240,5 +1241,37 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   Future<void> report(CoursePlan plan, String details) async {
     _maybeFail();
     reports.add(details);
+  }
+}
+
+class FakeHelpRepository implements HelpRepository {
+  /// What the assistant answers. Null when it does not know.
+  String? answer = 'Tap Home.';
+  AppFailure? nextFailure;
+  final asked = <String>[];
+  final reports = <String>[];
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<String?> ask(String question) async {
+    asked.add(question);
+    _maybeFail();
+    return answer;
+  }
+
+  @override
+  Future<void> report({
+    required String question,
+    required String answer,
+    required String details,
+  }) async {
+    _maybeFail();
+    reports.add('$details|$question|$answer');
   }
 }

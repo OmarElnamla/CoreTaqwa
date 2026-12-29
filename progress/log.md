@@ -3,6 +3,7 @@
 Newest first.
 
 ## 2026-12-29
+- Help page built at the owner's request: ready answers, and an AI assistant that answers from a written guide. The owner gave a key from NVIDIA. Its terms allow only internal testing, so it works only on the local server, and the hosted one uses Groq with a small model that has its own free limit.
 - Phase 8 built at the owner's request: an AI helper that turns a playlist into a draft course, and a WhatsApp or Telegram link for a course.
 - Decided with the owner: the helper only organizes and writes no quizzes, it uses Claude Opus 5.6 with 10 uses per creator in a day, and only registered users see a group link. Group links were out of scope before.
 - First server function outside the database (`organize-course`), because the keys must never be in the app.

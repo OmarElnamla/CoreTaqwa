@@ -825,5 +825,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "helpTitle": "Help",
+  "helpCommon": "Common questions",
+  "helpCodeQuestion": "I didn't get the 6-digit code",
+  "helpCodeAnswer": "Check that the email address is right and look in the spam folder. When the timer ends, choose \"Send a new code\". Only the newest code works.",
+  "helpPasswordQuestion": "I forgot my password",
+  "helpPasswordAnswer": "On the login page, choose \"Forgot password?\" and enter your email. We send you a code, and then you choose a new password.",
+  "helpProgressQuestion": "Why isn't my lesson complete?",
+  "helpProgressAnswer": "Watch 90% of the video. Parts you skip don't count. If the lesson has a quiz, you also have to pass it. Without internet, your progress is sent the next time you play that lesson.",
+  "helpVideoQuestion": "A video doesn't play",
+  "helpVideoAnswer": "Check your internet connection and open the lesson again. If the app says that the video was removed, only the creator of the course can replace it. You can go on with the next lesson.",
+  "helpLockedQuestion": "Why can't I open a course?",
+  "helpLockedAnswer": "Some courses open or close at a set time. The course page shows when. The creator can also take a course back to change it. Your progress is kept.",
+  "helpCertificateQuestion": "How do I get a certificate?",
+  "helpCertificateAnswer": "Pass every quiz of a course that gives certificates. You need an account. The certificate then appears on the course page, and in Profile under \"My certificates\".",
+  "helpTeachQuestion": "How do I make my own course?",
+  "helpTeachAnswer": "Create an account and choose a nickname. Then open \"Create\" and send an application. When an admin has approved it, you can make courses.",
+  "helpAskTitle": "Ask the AI assistant",
+  "helpAskIntro": "Describe your problem with the app. The assistant can explain things, but it can't see or change your account.",
+  "helpQuestion": "Your question",
+  "helpQuestionTooShort": "Write your question first.",
+  "helpNotice": "Your question is sent to an AI service outside the app. Don't write names, emails, passwords or codes. We don't save your question.",
+  "helpAsk": "Ask",
+  "helpAnswer": "Answer from the AI",
+  "helpAnswerNote": "The AI can be wrong.",
+  "helpUnknown": "The assistant doesn't know the answer. Please write to us.",
+  "helpReport": "Report this answer",
+  "helpContactTitle": "Still need help?",
+  "helpContact": "Write to us:",
+  "helpLimit": "You asked 10 questions in one day. Try again tomorrow, or write to us.",
+  "helpUnavailable": "The assistant does not work right now. Try again later, or write to us."
 }
