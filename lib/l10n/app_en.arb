@@ -412,6 +412,8 @@
     }
   },
   "homeHeadline": "What do you want to learn?",
+  "homeTrending": "Trending",
+  "@homeTrending": {"description": "Heading of the row of courses that many learners started in the last two weeks."},
   "homeAllCourses": "All courses",
   "searchHint": "Search courses and creators",
   "searchClear": "Clear search",

@@ -23,6 +23,10 @@ abstract interface class CourseRepository {
 
   /// Courses the user has started, most recent activity first.
   Future<List<StartedCourse>> fetchStarted();
+
+  /// At most 5 open courses that many registered learners started lately,
+  /// or none when fewer than 2 qualify (FR-57).
+  Future<List<CourseSummary>> fetchTrending();
 }
 
 class SupabaseCourseRepository implements CourseRepository {
@@ -67,22 +71,27 @@ class SupabaseCourseRepository implements CourseRepository {
       );
       rows = found.cast<Map<String, dynamic>>();
     }
-    return [
-      for (final row in rows)
-        CourseSummary(
-          id: row['id'] as String,
-          title: row['title'] as String,
-          isArabic: row['language'] == 'ar',
-          creatorNickname: row['creator_nickname'] as String? ?? '',
-          lessonCount: row['lesson_count'] as int,
-          quizCount: row['quiz_count'] as int,
-          coverVideoId: row['cover_video_id'] as String?,
-          opensAt: _time(row['opens_at']),
-          closesAt: _time(row['closes_at']),
-          minutes: row['estimated_minutes'] as int?,
-        ),
-    ];
+    return [for (final row in rows) _summary(row)];
   });
+
+  @override
+  Future<List<CourseSummary>> fetchTrending() => guardSupabase(() async {
+    final rows = await _client.rpc<List<dynamic>>('get_trending_courses');
+    return [for (final row in rows.cast<Map<String, dynamic>>()) _summary(row)];
+  });
+
+  CourseSummary _summary(Map<String, dynamic> row) => CourseSummary(
+    id: row['id'] as String,
+    title: row['title'] as String,
+    isArabic: row['language'] == 'ar',
+    creatorNickname: row['creator_nickname'] as String? ?? '',
+    lessonCount: row['lesson_count'] as int,
+    quizCount: row['quiz_count'] as int,
+    coverVideoId: row['cover_video_id'] as String?,
+    opensAt: _time(row['opens_at']),
+    closesAt: _time(row['closes_at']),
+    minutes: row['estimated_minutes'] as int?,
+  );
 
   @override
   Future<Course?> fetchCourse(String id) => guardSupabase(() async {

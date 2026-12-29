@@ -15,6 +15,7 @@ import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
+import '../../../core/widgets/video_thumbnail.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
@@ -104,6 +105,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             BrandTitle(l10n.homeHeadline, child: _searchField(l10n)),
             // While a search or filter is on, results come right after it.
+            if (!isFiltered) const _TrendingRow(),
             if (!isFiltered) const _ContinueBar(),
             _Filters(filter),
             if (value.hasValue && value.isLoading && filter != _shownFilter)
@@ -120,7 +122,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         isDivided: true,
         value: value,
         onRefresh: () {
-          ref.invalidate(startedCoursesProvider);
+          ref
+            ..invalidate(startedCoursesProvider)
+            ..invalidate(trendingCoursesProvider);
           return ref.refresh(publishedCoursesProvider.future);
         },
         onLoadMore: () =>
@@ -389,6 +393,97 @@ class _ContinueBar extends ConsumerWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Courses many learners started lately (FR-57). Hidden while loading, on an
+/// error and when there are none: the course list already reports problems.
+class _TrendingRow extends ConsumerWidget {
+  const _TrendingRow();
+
+  static const _cardWidth = 272.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final courses = ref.watch(trendingCoursesProvider).value ?? const [];
+    if (courses.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    // Leaves part of the next card in view, also on narrow screens.
+    final width = (MediaQuery.sizeOf(context).width - 2 * Spacing.xl).clamp(
+      0.0,
+      _cardWidth,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(l10n.homeTrending),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Spacing.sm,
+            children: [
+              for (final course in courses)
+                SizedBox(
+                  width: width,
+                  child: _TrendingCard(course: course),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TrendingCard extends StatelessWidget {
+  const _TrendingCard({required this.course});
+
+  final CourseSummary course;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.go(Routes.course(Routes.home, course.id)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            VideoThumbnail(videoId: course.coverVideoId, isEdgeToEdge: true),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.md,
+                Spacing.xs,
+                Spacing.md,
+                Spacing.md,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Spacing.xs,
+                children: [
+                  CourseText(
+                    course.title,
+                    isArabic: course.isArabic,
+                    style: theme.textTheme.titleSmall,
+                    maxLines: 2,
+                  ),
+                  Text(l10n.courseBy(course.creatorNickname), style: muted),
+                  Text(l10n.courseLessons(course.lessonCount), style: muted),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -36,6 +36,14 @@ final startedCoursesProvider = FutureProvider.autoDispose<List<StartedCourse>>((
   return ref.watch(courseRepositoryProvider).fetchStarted();
 });
 
+/// The Trending row on Home. Empty while signed out.
+final trendingCoursesProvider = FutureProvider.autoDispose<List<CourseSummary>>(
+  (ref) async {
+    if (ref.watch(currentUserIdProvider) == null) return const [];
+    return ref.watch(courseRepositoryProvider).fetchTrending();
+  },
+);
+
 final publishedCoursesProvider =
     AsyncNotifierProvider.autoDispose<
       PublishedCourses,

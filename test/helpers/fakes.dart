@@ -260,6 +260,29 @@ class FakeCourseRepository implements CourseRepository {
   /// Makes only My Learning fail, until it is set back to null.
   AppFailure? startedFailure;
 
+  /// Ids of the courses in the Trending row, in order.
+  final trending = <String>[];
+
+  /// Makes only the Trending row fail, until it is set back to null.
+  AppFailure? trendingFailure;
+
+  @override
+  Future<List<CourseSummary>> fetchTrending() async {
+    if (trendingFailure case final failure?) throw failure;
+    final picked = [
+      for (final id in trending)
+        ...courses.where(
+          (c) =>
+              c.id == id &&
+              !closed.contains(id) &&
+              !unavailable.contains(id) &&
+              !blocked.contains(c.creatorId),
+        ),
+    ].take(5).toList();
+    if (picked.length < 2) return const [];
+    return [for (final course in picked) _summaryOf(course)];
+  }
+
   /// Every search and language choice that was asked for.
   final filters = <CourseFilter>[];
 
@@ -295,20 +318,22 @@ class FakeCourseRepository implements CourseRepository {
               .where((course) => !blocked.contains(course.creatorId))
               .skip(offset)
               .take(limit))
-        CourseSummary(
-          id: course.id,
-          title: course.title,
-          isArabic: course.isArabic,
-          creatorNickname: course.creatorNickname,
-          lessonCount: course.lessons.where((l) => !l.isQuiz).length,
-          quizCount: course.lessons.where((l) => l.isQuiz).length,
-          coverVideoId: _cover(course),
-          opensAt: course.opensAt,
-          closesAt: course.closesAt,
-          minutes: course.minutes,
-        ),
+        _summaryOf(course),
     ];
   }
+
+  CourseSummary _summaryOf(Course course) => CourseSummary(
+    id: course.id,
+    title: course.title,
+    isArabic: course.isArabic,
+    creatorNickname: course.creatorNickname,
+    lessonCount: course.lessons.where((l) => !l.isQuiz).length,
+    quizCount: course.lessons.where((l) => l.isQuiz).length,
+    coverVideoId: _cover(course),
+    opensAt: course.opensAt,
+    closesAt: course.closesAt,
+    minutes: course.minutes,
+  );
 
   @override
   Future<Course?> fetchCourse(String id) async {
