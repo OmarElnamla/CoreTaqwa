@@ -3,6 +3,9 @@
 Newest first.
 
 ## 2026-12-29
+- Phase 9 built from the owner's prompt: the calm blue-green theme, compact rows and a Continue bar on Home, markers on the course page, a calmer quiz, a quiet path in the Profile header, and a Trending row (FR-57) with its own database function that never gives counts away.
+- The privacy policy does not yet say that starts are counted per course for Trending. Proposed wording to the owner instead of changing it.
+- Creators can give the AI helper instructions (300 characters, without emails, links and long numbers).
 - The owner reported that the help assistant did not work. NVIDIA timed out on every request, even a short one. It now uses only Groq, with a second model as a backup, and the server tells the model which language to answer in.
 - The app and the privacy policy no longer name the AI company, at the owner's request. The policy still says that an outside company in the United States gets the texts.
 - Sections, lessons and quiz questions are held and dragged to change their order. The buttons stay for screen readers. In the editor a lesson stays in its section, in a suggestion of the AI helper it can go to another one.

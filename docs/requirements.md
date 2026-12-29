@@ -73,6 +73,9 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-55** Profile has a Help page. It shows ready answers to common questions, which also work offline, and the support address. Guests and registered users can also ask an AI assistant one question at a time about using the app. It answers only from a written guide, says when it does not know, and cannot see or change accounts. Emails, links and long numbers are removed before the question leaves our server. Questions and answers are not saved. 10 questions per user, and 300 for everyone, in 24 hours.
 - **FR-56** An answer of the assistant can be reported inside the app, once for each question. Admins see the question and answer with the other reports.
 
+### Home
+- **FR-57** Home shows a "Trending" row: open courses that the most different registered learners started in the last 14 days. A start is someone's first progress in that course. Guests and the course's creator do not count. A course needs at least 3 such learners. At most 5 courses, newest first when they tie, and no row when fewer than 2 qualify. Courses that have not opened, are closed or come from a blocked creator never appear. The app never shows a number of learners for a course.
+
 ### Creating courses
 - **FR-26** A registered user with a nickname and an approved application can create courses and edit only their own. Guests see a sign-up prompt.
 - **FR-44** To make courses, a registered user sends a form: real name, what they want to teach, why, and an optional link to a channel or website. An admin approves it or refuses it with a reason, and the user can then apply again. Only the user and admins can read the answers. Admins need no application.

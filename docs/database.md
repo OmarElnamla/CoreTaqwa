@@ -462,6 +462,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `claim_certificate(course_id, name)` | 7 | Registered learner | Gives the certificate after every quiz is passed. The name is final, and a second call changes nothing |
 | `apply_as_creator(full_name, subject, motivation, link)` | 6 | Registered, with a nickname | Sends an application, or a new one after a refusal |
 | `review_application(user_id, approve, reason, submitted_at)` | 6 | Admin | Approves or refuses. An outdated `submitted_at` is refused with `CT001`, as in `review_course` |
+| `get_trending_courses()` | 9 | Learner | The Trending row (FR-57): up to 5 course cards, or none. Runs as the caller over `course_cards`, so blocked, closed and unopened courses are gone. The counting is in `private.trending_course_ids()`, which returns only an order, never a number of learners |
 | `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
 | `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see. An approval after the chosen closing time is refused with `CT005` |

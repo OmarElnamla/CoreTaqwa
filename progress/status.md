@@ -14,6 +14,7 @@ Last updated: 2026-12-29
 | 7 More requests of the owner | Built, and checked on an Android 36 emulator |
 | After 7: opening and closing at a day and time | Built, and checked on an Android 36 emulator |
 | 8 AI helper and group links | Built, and checked on an Android 36 emulator. Uses the free Groq, tried with real playlists of the owner |
+| 9 Calm redesign and Trending | Built, and checked on an Android 36 emulator in both languages, both themes and at 200% text |
 | After 8: Help page with an AI assistant | Built. Uses Groq. Tried through the server. On the phone it failed on 2026-12-29 because NVIDIA did not answer, which was then removed |
 
 ## Waiting for the owner
@@ -26,11 +27,13 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 4. For "Continue with Google", follow [google-sign-in.md](../docs/google-sign-in.md). Until then the button is hidden in the hosted version. On the local backend a real Google account signed in on 2026-12-28.
 5. Read the legal texts and the data safety answers.
 6. Create the upload key and the Google Play account, and find 12 testers.
-7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md), [Phase 5](../docs/phase-5-checklist.md), [Phase 6](../docs/phase-6-checklist.md) and [Phase 7](../docs/phase-7-checklist.md).
+7. Test on a real phone with the checklists of [Phase 3](../docs/phase-3-checklist.md), [Phase 4](../docs/phase-4-checklist.md), [Phase 5](../docs/phase-5-checklist.md), [Phase 6](../docs/phase-6-checklist.md), [Phase 7](../docs/phase-7-checklist.md) and [Phase 9](../docs/phase-9-checklist.md).
 8. Done in the local database on 2026-12-28: the owner's account is an admin and owns the six courses of `supabase/owner_courses.sql`. Both have to be set up again in the hosted project.
 9. **Replace both keys of the AI helper before the launch**, because they were pasted in a chat, and delete the NVIDIA key, which is no longer used: [ai-helper.md](../docs/ai-helper.md). Turn on Zero Data Retention at Groq. Then the [Phase 8 checklist](../docs/phase-8-checklist.md).
 
 ## Next for Claude
+
+- Waiting for the owner's answer: add a line about Trending to the privacy policy (wording proposed on 2026-12-29).
 
 - When the owner has new keys: restart the local Supabase with Google sign-in on.
 - Push the legal pages when the repository and the address exist.

@@ -15,6 +15,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 7 (time filter, typed answers, profile pictures, ranks, certificates): built. Open points are in `docs/phase-7-checklist.md`.
 - Phase 8 (AI helper for creators, group links): built. The helper needs two keys from the owner, see `docs/ai-helper.md`. Open points are in `docs/phase-8-checklist.md`.
 - After Phase 8: a Help page with ready answers and an AI assistant (FR-55, FR-56): built. See `docs/help-assistant.md`.
+- Phase 9 (calm redesign, Trending on Home, FR-57): built. Open points are in `docs/phase-9-checklist.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first

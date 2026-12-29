@@ -26,6 +26,8 @@ export const guide = `
 - A video that does not load: check the internet connection and try again.
 - A course can open and close at a set time. Before it opens, the page shows the time and the lessons are locked. After it closes nobody can open it, but progress is kept, and the creator may open it again.
 - A course that disappeared was taken back or removed. Progress is kept if it comes back.
+- Home, from the top: search, "Trending" / "الأكثر رواجًا" (courses that many learners with an account started in the last 14 days; the row is hidden when there are not enough), "Continue" / "متابعة" for the last course you were busy with, the filters, then "All courses" / "كل الدورات". During a search, Trending and Continue are hidden.
+- On a course page a circle is a lesson and a diamond is a separate quiz. A filled one with a check is done, the gold one is next.
 - Search on Home finds courses and creators and forgives typing mistakes. Filters: Arabic or English, and how much time you have.
 
 # Quizzes

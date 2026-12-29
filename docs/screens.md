@@ -174,6 +174,18 @@ Dialogs:
 | **S25 Reports** | Reports about the AI helper, without a course | As before | Admin |
 | **S34 Help** | From Profile. Ready answers that open one by one, a question for the AI assistant with the note what is sent, the answer marked as AI with "Report this answer", the support address | Waiting. Not known, limit of the day, assistant not available, offline. The ready answers always work | Everyone |
 
+## Phase 9: Calm redesign and Trending
+
+Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star pattern is only on the splash, onboarding and welcome pages; tabs have a flat header.
+
+| Screen | Content | Special states | Who |
+|---|---|---|---|
+| **S04 Home** | Search, then "Trending" (cards that scroll sideways: picture with "Video from YouTube", title, creator, lessons), then a Continue bar for the last course that is open and not complete, then the filters, "All courses" and compact rows with the picture at the start | Trending and Continue are hidden while loading, on an error, when empty, and during a search or filter. Large text: the picture goes above the text | All |
+| **S05 My Learning** | The same compact rows, with progress and Continue | As before | All |
+| **S14 Course details** | A marker for each item: circle for a lesson, diamond for a separate quiz. Done is filled with a check, next is gold, the rest are outlined. The words stay in the row | As before | All |
+| **S15 Lesson** | The quiz question on a panel with its progress bar, answers as outlined cards | As before | All |
+| **S12 Profile** | A quiet line with circles and a diamond next to the title, for decoration only | Hidden when there is no room, such as very large text | All |
+
 ## Right-to-left rules
 
 - Lists, back arrows, progress bars and page swipes follow the app language.
