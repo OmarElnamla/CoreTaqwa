@@ -3,7 +3,7 @@
 Newest first.
 
 ## 2026-12-30
-- Trusted accounts (FR-70) publish without a review, chosen by the owner, and "Admin" or "Trusted" is next to names (FR-71). Removing a course ends the trust.
+- Trusted accounts (FR-70) publish without a review, chosen by the owner, and "Admin" or "Trusted" is next to names (FR-71). Removing a course ends the trust. Online since version 1.3.0 (`v1.3.0-test6`), with all migrations up to `20261230220000`. Not tried on a phone.
 - Phase 12 at the owner's request: lessons with own MP4 or MP3 files (FR-66), typed questions in entrance exams, any color for intro pages, a filter button, public profiles with an optional email (FR-67) and feedback (FR-68).
 - The AI helper had a switch for quizzes. Now it always drafts them and follows the instructions of the creator, tried with the real AI: "no quizzes", "five easy questions" and nothing gave 0, 5 and 3. Questions about "the video" or "the first text" are dropped on the server.
 - Security check: the versions 1.0.0 and 1.1.0 for testers were profile builds, which Android marks as debuggable. 1.1.1 is a locked release build. A password change now needs a recent login. The hourly limit of entrance exams could be passed with requests at the same time, fixed in the migration of this phase.

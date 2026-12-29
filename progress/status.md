@@ -18,6 +18,7 @@ Last updated: 2026-12-30
 | 10 Entrance exams, statistics and reviews | Built, tests pass. See the [Phase 10 checklist](../docs/phase-10-checklist.md), with the YouTube risk of entrance exams |
 | 11 Books, recordings, finish days, intro pages and AI quizzes | Built, tests pass. Not tried on a phone. See the [Phase 11 checklist](../docs/phase-11-checklist.md) |
 | 12 Own files, typed entrance questions, profiles and feedback | Built, tests pass. See the [Phase 12 checklist](../docs/phase-12-checklist.md) |
+| After 12: one attempt only, trusted accounts and badges | Built and online in 1.3.0, tests pass. Not tried on a phone |
 | After 8: Help page with an AI assistant | Built. Uses Groq. Tried through the server. On the phone it failed on 2026-12-29 because NVIDIA did not answer, which was then removed |
 
 ## Waiting for the owner
