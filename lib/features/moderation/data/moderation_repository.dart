@@ -55,6 +55,10 @@ abstract interface class ModerationRepository {
   Future<String?> fetchCreatorEmail(String creatorId);
   Future<void> removePicture(String userId);
 
+  /// Deletes the picture, bio and link, hides the email and closes the reports
+  /// about the profile.
+  Future<void> clearProfile(String userId);
+
   /// Applications to make courses, the oldest first.
   Future<List<PendingApplication>> fetchApplications({
     required int offset,
@@ -164,7 +168,7 @@ class SupabaseModerationRepository implements ModerationRepository {
     final rows = await _client
         .from('reports')
         .select(
-          'id, course_id, reason, details, review_user_id, '
+          'id, course_id, reason, details, review_user_id, profile_user_id, '
           'course:courses(title, language)',
         )
         .eq('status', 'open')
@@ -183,6 +187,7 @@ class SupabaseModerationRepository implements ModerationRepository {
           reason: ReportReason.fromCode(row['reason'] as String),
           details: row['details'] as String,
           reviewUserId: row['review_user_id'] as String?,
+          profileUserId: row['profile_user_id'] as String?,
         ),
     ];
   });
@@ -239,6 +244,11 @@ class SupabaseModerationRepository implements ModerationRepository {
       'remove_profile_picture',
       params: {'p_user_id': userId},
     ),
+  );
+
+  @override
+  Future<void> clearProfile(String userId) => guardSupabase(
+    () => _client.rpc<void>('clear_profile', params: {'p_user_id': userId}),
   );
 
   @override

@@ -154,4 +154,9 @@ class OpenReports extends PagedNotifier<Report> {
         .removeReview(report.courseId!, report.reviewUserId!);
     if (ref.mounted) ref.invalidateSelf();
   }
+
+  Future<void> clearProfile(String userId) async {
+    await ref.read(moderationRepositoryProvider).clearProfile(userId);
+    if (ref.mounted) ref.invalidateSelf();
+  }
 }

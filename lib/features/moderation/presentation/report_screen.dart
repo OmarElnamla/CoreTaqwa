@@ -101,4 +101,5 @@ String reportReasonText(ReportReason reason, AppLocalizations l10n) =>
       ReportReason.other => l10n.reportOther,
       ReportReason.ai => l10n.planTitle,
       ReportReason.review => l10n.reviewReported,
+      ReportReason.profile => l10n.personReported,
     };

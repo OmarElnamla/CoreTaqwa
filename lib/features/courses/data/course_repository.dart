@@ -20,6 +20,9 @@ abstract interface class CourseRepository {
     required int limit,
   });
 
+  /// The newest open courses of the person with [nickname].
+  Future<List<CourseSummary>> fetchCoursesOf(String nickname);
+
   /// Null when the course does not exist or is not published.
   Future<Course?> fetchCourse(String id);
 
@@ -75,6 +78,19 @@ class SupabaseCourseRepository implements CourseRepository {
     }
     return [for (final row in rows) _summary(row)];
   });
+
+  @override
+  Future<List<CourseSummary>> fetchCoursesOf(String nickname) =>
+      guardSupabase(() async {
+        final rows = await _client
+            .from('course_cards')
+            .select()
+            // A nickname belongs to one person only.
+            .eq('creator_nickname', nickname)
+            .order('published_at', ascending: false)
+            .limit(50);
+        return [for (final row in rows) _summary(row)];
+      });
 
   @override
   Future<List<CourseSummary>> fetchTrending() => guardSupabase(() async {

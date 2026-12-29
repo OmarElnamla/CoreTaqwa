@@ -15,7 +15,10 @@ enum ReportReason {
   ai,
 
   /// About one learner's review of a course.
-  review;
+  review,
+
+  /// About the page of a person.
+  profile;
 
   /// What a learner can choose for a course.
   static const forCourses = [
@@ -43,6 +46,7 @@ class Report {
     required this.reason,
     required this.details,
     this.reviewUserId,
+    this.profileUserId,
   });
 
   final String id;
@@ -50,7 +54,10 @@ class Report {
   /// Who wrote the review, for a report about a review.
   final String? reviewUserId;
 
-  /// Null for a report about the AI helper.
+  /// Whose page it is, for a report about a profile.
+  final String? profileUserId;
+
+  /// Null for a report about the AI helper or a profile.
   final String? courseId;
   final String? courseTitle;
   final bool isArabic;

@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/user_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/domain/auth_status.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -20,9 +21,16 @@ import 'review_providers.dart';
 
 /// The reviews under a course, and the user's own.
 class ReviewsSection extends ConsumerWidget {
-  const ReviewsSection({required this.course, super.key});
+  const ReviewsSection({
+    required this.course,
+    required this.location,
+    super.key,
+  });
 
   final Course course;
+
+  /// The address of the course page.
+  final String location;
 
   Future<void> _write(BuildContext context, CourseReview? mine) =>
       showDialog<void>(
@@ -83,6 +91,8 @@ class ReviewsSection extends ConsumerWidget {
             isGuest: status is! Registered,
             onWrite: (mine) => _write(context, mine),
             onReport: (review) => _report(context, ref, review),
+            onOpen: (review) =>
+                context.go(Routes.person(location, review.authorId)),
           ),
           AsyncError(:final error) => Row(
             spacing: Spacing.sm,
@@ -113,6 +123,7 @@ class _Reviews extends StatelessWidget {
     required this.isGuest,
     required this.onWrite,
     required this.onReport,
+    required this.onOpen,
   });
 
   final CourseReviews reviews;
@@ -121,6 +132,7 @@ class _Reviews extends StatelessWidget {
   final bool isGuest;
   final void Function(CourseReview? mine) onWrite;
   final void Function(CourseReview review) onReport;
+  final void Function(CourseReview review) onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +190,7 @@ class _Reviews extends StatelessWidget {
           for (final review in reviews.reviews)
             _ReviewTile(
               review: review,
+              onOpen: () => onOpen(review),
               onReport: review.authorId == userId || userId == null
                   ? null
                   : () => onReport(review),
@@ -188,9 +201,14 @@ class _Reviews extends StatelessWidget {
 }
 
 class _ReviewTile extends StatelessWidget {
-  const _ReviewTile({required this.review, required this.onReport});
+  const _ReviewTile({
+    required this.review,
+    required this.onOpen,
+    required this.onReport,
+  });
 
   final CourseReview review;
+  final VoidCallback onOpen;
   final VoidCallback? onReport;
 
   @override
@@ -217,7 +235,30 @@ class _ReviewTile extends StatelessWidget {
                     spacing: Spacing.sm,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(review.nickname, style: theme.textTheme.titleSmall),
+                      Semantics(
+                        button: true,
+                        label: l10n.personOpen(review.nickname),
+                        excludeSemantics: true,
+                        onTap: onOpen,
+                        child: InkWell(
+                          onTap: onOpen,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: 48,
+                              minWidth: 48,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Text(
+                                review.nickname,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       Stars(stars: review.stars),
                     ],
                   ),
@@ -240,30 +281,13 @@ class _ReviewTile extends StatelessWidget {
             if (review.body.isNotEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: Spacing.sm),
-                // Reviews keep the direction their author wrote them in.
-                child: Text(
-                  review.body,
-                  textDirection: _directionOf(review.body),
-                ),
+                child: UserText(review.body),
               ),
           ],
         ),
       ),
     );
   }
-}
-
-TextDirection? _directionOf(String text) {
-  final first = text.runes
-      .map(String.fromCharCode)
-      .firstWhere(
-        (char) => RegExp(r'\p{L}', unicode: true).hasMatch(char),
-        orElse: () => '',
-      );
-  if (first.isEmpty) return null;
-  return RegExp(r'[\u0590-\u08FF]').hasMatch(first)
-      ? TextDirection.rtl
-      : TextDirection.ltr;
 }
 
 /// 1 to 5 stars, read out as a number.

@@ -115,4 +115,7 @@ enum ValidationReason {
 
   /// A review with a link or an email address, or too long.
   reviewInvalid,
+
+  /// More messages about the app than the server takes in a day.
+  feedbackLimit,
 }

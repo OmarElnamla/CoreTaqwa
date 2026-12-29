@@ -56,6 +56,31 @@ class ReportsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _clearProfile(
+    BuildContext context,
+    WidgetRef ref,
+    String userId,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showConfirmation(
+      context,
+      title: l10n.personClearTitle,
+      body: l10n.personClearBody,
+      confirm: l10n.personClear,
+      isDestructive: true,
+    );
+    if (!confirmed) return;
+    try {
+      await ref.read(openReportsProvider.notifier).clearProfile(userId);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.personCleared)));
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(asFailure(error), l10n))),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -70,6 +95,7 @@ class ReportsScreen extends ConsumerWidget {
           report: report,
           onDismiss: () => _dismiss(context, ref, report.id),
           onRemoveReview: () => _removeReview(context, ref, report),
+          onClearProfile: (userId) => _clearProfile(context, ref, userId),
         ),
       ),
     );
@@ -81,11 +107,13 @@ class _ReportCard extends StatelessWidget {
     required this.report,
     required this.onDismiss,
     required this.onRemoveReview,
+    required this.onClearProfile,
   });
 
   final Report report;
   final VoidCallback onDismiss;
   final VoidCallback onRemoveReview;
+  final ValueChanged<String> onClearProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +155,17 @@ class _ReportCard extends StatelessWidget {
                     onPressed: onRemoveReview,
                     child: Text(l10n.reviewDelete),
                   ),
+                if (report.profileUserId case final userId?) ...[
+                  TextButton(
+                    onPressed: () =>
+                        context.go(Routes.person(Routes.reports, userId)),
+                    child: Text(l10n.personTitle),
+                  ),
+                  TextButton(
+                    onPressed: () => onClearProfile(userId),
+                    child: Text(l10n.personClear),
+                  ),
+                ],
                 TextButton(
                   onPressed: onDismiss,
                   child: Text(l10n.reportDismiss),

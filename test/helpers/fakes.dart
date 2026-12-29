@@ -20,6 +20,8 @@ import 'package:coretaqwa/features/creator/data/creator_repository.dart';
 import 'package:coretaqwa/features/creator/domain/course_plan.dart';
 import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
+import 'package:coretaqwa/features/feedback/data/feedback_repository.dart';
+import 'package:coretaqwa/features/feedback/domain/feedback.dart';
 import 'package:coretaqwa/features/help/data/help_repository.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/lessons/domain/watch_tracker.dart';
@@ -27,6 +29,7 @@ import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
 import 'package:coretaqwa/features/moderation/domain/moderation.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/profile/domain/creator_card.dart';
+import 'package:coretaqwa/features/profile/domain/profile.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
 import 'package:coretaqwa/features/reviews/data/review_repository.dart';
@@ -213,6 +216,56 @@ class FakeProfileRepository implements ProfileRepository {
     nicknames[userId] = nickname;
   }
 
+  /// Everything besides the nickname, by user ID.
+  final details = <String, OwnProfile>{};
+
+  /// The emails of the users, by ID.
+  final emails = <String, String>{};
+  final reported = <String>[];
+  AppFailure? nextPageFailure;
+
+  OwnProfile _profile(String userId) => OwnProfile(
+    nickname: nicknames[userId],
+    bio: details[userId]?.bio ?? '',
+    link: details[userId]?.link,
+    showsEmail: details[userId]?.showsEmail ?? false,
+  );
+
+  @override
+  Future<OwnProfile> fetchOwnProfile(String userId) async => _profile(userId);
+
+  @override
+  Future<void> saveProfile(String userId, OwnProfile profile) async {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+    await saveNickname(userId, profile.nickname!);
+    details[userId] = profile;
+  }
+
+  @override
+  Future<PublicProfile?> fetchProfile(String userId) async {
+    if (nextPageFailure case final failure?) {
+      nextPageFailure = null;
+      throw failure;
+    }
+    final profile = _profile(userId);
+    if (profile.nickname == null) return null;
+    return PublicProfile(
+      nickname: profile.nickname!,
+      bio: profile.bio,
+      link: profile.link,
+      email: profile.showsEmail ? emails[userId] : null,
+      picture: cards[userId]?.picture,
+      learnerCount: cards[userId]?.learnerCount ?? 0,
+      isCreator: cards[userId] != null,
+    );
+  }
+
+  @override
+  Future<void> reportProfile(String userId) async => reported.add(userId);
+
   /// By user ID. The own picture belongs to [ownId].
   final cards = <String, CreatorCard>{};
   String ownId = 'member-id';
@@ -288,6 +341,14 @@ class FakeCourseRepository implements CourseRepository {
     if (picked.length < 2) return const [];
     return [for (final course in picked) _summaryOf(course)];
   }
+
+  @override
+  Future<List<CourseSummary>> fetchCoursesOf(String nickname) async => [
+    for (final course in courses)
+      if (course.creatorNickname == nickname &&
+          !unavailable.contains(course.id))
+        _summaryOf(course),
+  ];
 
   /// Every search and language choice that was asked for.
   final filters = <CourseFilter>[];
@@ -1504,6 +1565,14 @@ class FakeModerationRepository implements ModerationRepository {
   }
 
   @override
+  Future<void> clearProfile(String userId) async {
+    _maybeFail();
+    _profiles.details.remove(userId);
+    _profiles.setPicture(userId, null);
+    reports.removeWhere((report) => report.profileUserId == userId);
+  }
+
+  @override
   Future<String?> fetchCreatorEmail(String creatorId) async =>
       '$creatorId@example.com';
 }
@@ -1702,5 +1771,45 @@ class FakeReviewRepository implements ReviewRepository {
   Future<void> report(String courseId, String authorId) async {
     _maybeFail();
     reported.add('$courseId/$authorId');
+  }
+}
+
+class FakeFeedbackRepository implements FeedbackRepository {
+  final open = <AppFeedback>[];
+  AppFailure? nextFailure;
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<void> send(FeedbackKind kind, String body) async {
+    _maybeFail();
+    open.add(
+      AppFeedback(
+        id: 'feedback-${open.length}',
+        kind: kind,
+        body: body.trim(),
+        sentAt: DateTime(2027),
+      ),
+    );
+  }
+
+  @override
+  Future<List<AppFeedback>> fetchOpen({
+    required int offset,
+    required int limit,
+  }) async {
+    _maybeFail();
+    return open.skip(offset).take(limit).toList();
+  }
+
+  @override
+  Future<void> finish(String id) async {
+    _maybeFail();
+    open.removeWhere((item) => item.id == id);
   }
 }

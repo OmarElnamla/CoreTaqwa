@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
 import '../domain/creator_card.dart';
+import '../domain/profile.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => SupabaseProfileRepository(),
@@ -18,6 +19,16 @@ abstract interface class ProfileRepository {
   Future<String?> fetchNickname(String userId);
 
   Future<void> saveNickname(String userId, String nickname);
+
+  Future<OwnProfile> fetchOwnProfile(String userId);
+
+  /// Everything except the picture.
+  Future<void> saveProfile(String userId, OwnProfile profile);
+
+  /// The page of a person. Null when there is none.
+  Future<PublicProfile?> fetchProfile(String userId);
+
+  Future<void> reportProfile(String userId);
 
   /// Null when the server shows nothing about this user.
   Future<CreatorCard?> fetchCreatorCard(String userId);
@@ -43,11 +54,63 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   @override
   Future<void> saveNickname(String userId, String nickname) =>
+      _update(userId, {'nickname': nickname});
+
+  @override
+  Future<OwnProfile> fetchOwnProfile(String userId) => guardSupabase(() async {
+    final row = await _client
+        .from('profiles')
+        .select('nickname, bio, link, shows_email')
+        .eq('id', userId)
+        .single();
+    return OwnProfile(
+      nickname: row['nickname'] as String?,
+      bio: row['bio'] as String,
+      link: row['link'] as String?,
+      showsEmail: row['shows_email'] as bool,
+    );
+  });
+
+  @override
+  Future<void> saveProfile(String userId, OwnProfile profile) =>
+      _update(userId, {
+        'nickname': profile.nickname,
+        'bio': profile.bio,
+        'link': profile.link,
+        'shows_email': profile.showsEmail,
+      });
+
+  @override
+  Future<PublicProfile?> fetchProfile(String userId) => guardSupabase(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_profile',
+      params: {'p_user_id': userId},
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single as Map<String, dynamic>;
+    final card = creatorCardFromRow(row);
+    return PublicProfile(
+      nickname: row['nickname'] as String,
+      bio: row['bio'] as String,
+      link: row['link'] as String?,
+      email: row['email'] as String?,
+      picture: card.picture,
+      learnerCount: card.learnerCount,
+      isCreator: row['is_creator'] as bool,
+    );
+  });
+
+  @override
+  Future<void> reportProfile(String userId) => guardSupabase(
+    () => _client.rpc<void>('report_profile', params: {'p_user_id': userId}),
+  );
+
+  Future<void> _update(String userId, Map<String, Object?> values) =>
       guardSupabase(() async {
         try {
           final updated = await _client
               .from('profiles')
-              .update({'nickname': nickname})
+              .update(values)
               .eq('id', userId)
               .select('id');
           // RLS does not raise an error: it simply changes no rows.

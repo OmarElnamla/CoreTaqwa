@@ -1170,5 +1170,58 @@
   "mediaPosition": "Position",
   "mediaSpeed": "Speed",
   "mediaFullScreen": "Full screen",
-  "mediaCloseFullScreen": "Close full screen"
+  "mediaCloseFullScreen": "Close full screen",
+  "accountEdit": "Edit account",
+  "accountSaved": "Your account was saved.",
+  "accountBio": "About you",
+  "accountBioHelp": "Everyone can read this. Do not write your address or phone number.",
+  "accountLink": "Your link (optional)",
+  "accountLinkHelp": "Your website, channel or other page.",
+  "accountLinkInvalid": "This is not a web address. It should look like https://example.com",
+  "accountShowEmail": "Show my email",
+  "accountEmailShown": "Everyone who opens your page can see {email}.",
+  "@accountEmailShown": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountEmailIsShown": "Your email is shown on your page. You can hide it in Edit account.",
+  "personMine": "See my page",
+  "personTitle": "Profile",
+  "personOpen": "Open the profile of {name}",
+  "@personOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personUnavailable": "This profile is not available.",
+  "personNoBio": "Nothing written yet.",
+  "personCourses": "Courses",
+  "personNoCourses": "No open courses right now.",
+  "personOptions": "Profile options",
+  "personReport": "Report profile",
+  "personReportBody": "The admins will look at the name, picture, text and link.",
+  "personReported": "Profile of a person",
+  "personClear": "Clear profile",
+  "personClearTitle": "Clear this profile?",
+  "personClearBody": "The picture, text and link are deleted, and the email is hidden. The nickname stays.",
+  "personCleared": "The profile was cleared.",
+  "feedbackTitle": "Send feedback",
+  "feedbackIntro": "Tell us what is broken or what you would like in the app. We read every message, but we cannot answer in the app.",
+  "feedbackProblem": "A problem",
+  "feedbackIdea": "An idea",
+  "feedbackOther": "Something else",
+  "feedbackText": "Your message",
+  "feedbackPrivate": "Do not write passwords or codes.",
+  "feedbackMissing": "Write a message first.",
+  "feedbackSend": "Send",
+  "feedbackSent": "Thank you. We got your message.",
+  "feedbackLimit": "Too many messages were sent today. Try again tomorrow.",
+  "feedbackInbox": "Feedback",
+  "feedbackEmpty": "No new feedback.",
+  "feedbackDone": "Done"
 }

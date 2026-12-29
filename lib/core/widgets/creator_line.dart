@@ -14,6 +14,7 @@ class CreatorLine extends StatelessWidget {
     required this.nickname,
     required this.picture,
     required this.learnerCount,
+    required this.onTap,
     super.key,
   });
 
@@ -23,43 +24,59 @@ class CreatorLine extends StatelessWidget {
   /// Null while it is unknown. Then there is no rank either.
   final int? learnerCount;
 
+  /// Opens the page of the creator.
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Row(
-      spacing: Spacing.sm,
-      children: [
-        Avatar(name: nickname, picture: picture),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Spacing.xs,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            spacing: Spacing.sm,
             children: [
-              Text(l10n.courseBy(nickname), style: theme.textTheme.bodyLarge),
-              if (learnerCount case final count?)
-                Wrap(
-                  spacing: Spacing.sm,
-                  runSpacing: Spacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+              Avatar(name: nickname, picture: picture),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Spacing.xs,
                   children: [
-                    Tag(
-                      icon: Icons.workspace_premium_outlined,
-                      tone: TagTone.time,
-                      label: rankText(Rank.of(count), l10n),
-                    ),
                     Text(
-                      l10n.learnerCount(count),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      l10n.courseBy(nickname),
+                      style: theme.textTheme.bodyLarge,
                     ),
+                    if (learnerCount case final count?)
+                      Wrap(
+                        spacing: Spacing.sm,
+                        runSpacing: Spacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Tag(
+                            icon: Icons.workspace_premium_outlined,
+                            tone: TagTone.time,
+                            label: rankText(Rank.of(count), l10n),
+                          ),
+                          Text(
+                            l10n.learnerCount(count),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
+              ),
+              const Icon(Icons.chevron_right),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

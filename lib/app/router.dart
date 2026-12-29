@@ -26,6 +26,8 @@ import '../features/creator/presentation/lesson_editor_screen.dart';
 import '../features/creator/presentation/marking_screen.dart';
 import '../features/creator/presentation/plan_course_screen.dart';
 import '../features/creator/presentation/quiz_editor_screen.dart';
+import '../features/feedback/presentation/feedback_inbox_screen.dart';
+import '../features/feedback/presentation/send_feedback_screen.dart';
 import '../features/help/presentation/help_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/learning/presentation/learning_screen.dart';
@@ -37,7 +39,9 @@ import '../features/moderation/presentation/reports_screen.dart';
 import '../features/moderation/presentation/review_course_screen.dart';
 import '../features/moderation/presentation/review_queue_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/profile/presentation/edit_account_screen.dart';
 import '../features/profile/presentation/nickname_screen.dart';
+import '../features/profile/presentation/person_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/legal_document_screen.dart';
 import '../features/settings/presentation/legal_screen.dart';
@@ -105,6 +109,15 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
     page(Routes.terms, const LegalDocumentScreen(page: LegalPage.terms)),
   ]);
 
+  GoRoute personRoute() => GoRoute(
+    path: Routes.personSegment,
+    parentNavigatorKey: rootKey,
+    builder: (_, state) => PersonScreen(
+      userId: state.pathParameters['userId']!,
+      location: state.matchedLocation,
+    ),
+  );
+
   GoRoute courseRoute() => GoRoute(
     path: Routes.courseSegment,
     parentNavigatorKey: rootKey,
@@ -113,6 +126,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
       location: state.matchedLocation,
     ),
     routes: [
+      personRoute(),
       GoRoute(
         path: Routes.lessonSegment,
         parentNavigatorKey: rootKey,
@@ -209,6 +223,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
   GoRoute reviewRoute(String list) => idPage(
     Routes.courseSegment,
     (ids) => ReviewCourseScreen(courseId: ids['courseId']!, listLocation: list),
+    [personRoute()],
   );
 
   StatefulShellBranch tab(
@@ -247,6 +262,10 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
             codeRoute(),
           ]),
           page('nickname', const NicknameScreen()),
+          page('edit', const EditAccountScreen()),
+          page('feedback', const SendFeedbackScreen()),
+          page('feedback-inbox', const FeedbackInboxScreen()),
+          personRoute(),
           page('help', const HelpScreen()),
           page('delete-account', const DeleteAccountScreen()),
           page('blocked', const BlockedCreatorsScreen()),
@@ -260,7 +279,10 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
           page('review', const ReviewQueueScreen(), [
             reviewRoute(Routes.reviewQueue),
           ]),
-          page('reports', const ReportsScreen(), [reviewRoute(Routes.reports)]),
+          page('reports', const ReportsScreen(), [
+            reviewRoute(Routes.reports),
+            personRoute(),
+          ]),
           legalRoute(),
         ]),
       ],

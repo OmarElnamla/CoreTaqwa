@@ -29,12 +29,16 @@ abstract final class Routes {
   static const profileLegal = '$profile/$legal';
   static const profileTerms = '$profileLegal/$terms';
   static const nickname = '$profile/nickname';
+  static const editAccount = '$profile/edit';
+  static const feedback = '$profile/feedback';
+  static const feedbackInbox = '$profile/feedback-inbox';
   static const help = '$profile/help';
   static const deleteAccount = '$profile/delete-account';
 
   // Courses open under Home or My Learning, so Back returns to the same list.
   static const courseSegment = 'course/:courseId';
   static const lessonSegment = 'lesson/:lessonId';
+  static const personSegment = 'person/:userId';
 
   static const newCourse = '$create/new';
   static const planCourse = '$newCourse/ai';
@@ -72,6 +76,10 @@ abstract final class Routes {
   static String review(String list, String courseId) =>
       '$list/course/$courseId';
 
+  /// The page of a person, on top of the page at [location].
+  static String person(String location, String userId) =>
+      '$location/person/$userId';
+
   static String certificate(String courseLocation) =>
       '$courseLocation/certificate';
   static String report(String courseLocation) => '$courseLocation/report';
@@ -98,6 +106,8 @@ String? redirectFor({
       return path == Routes.setPassword ? null : Routes.setPassword;
     case Guest():
       if (path == Routes.nickname ||
+          path == Routes.editAccount ||
+          path == Routes.feedbackInbox ||
           path == Routes.deleteAccount ||
           under(Routes.certificates) ||
           under(Routes.applications) ||

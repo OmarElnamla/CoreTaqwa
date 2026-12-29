@@ -163,7 +163,7 @@ class _CourseBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final content = [
-      _CourseIntro(course: course),
+      _CourseIntro(course: course, location: location),
       _CertificateCard(course: course, location: location),
       if (course.hasGroup) _GroupCard(link: course.groupLink),
       if (course.opensAt case final opensAt?)
@@ -191,7 +191,8 @@ class _CourseBody extends StatelessWidget {
             ],
           ),
         ],
-      if (course.opensAt == null) ReviewsSection(course: course),
+      if (course.opensAt == null)
+        ReviewsSection(course: course, location: location),
       const SizedBox(height: Spacing.lg),
     ];
     if (course.trailerVideoId case final trailer?) {
@@ -230,9 +231,10 @@ class _CourseBody extends StatelessWidget {
 
 /// Title, creator, facts, description and the progress so far.
 class _CourseIntro extends ConsumerWidget {
-  const _CourseIntro({required this.course});
+  const _CourseIntro({required this.course, required this.location});
 
   final Course course;
+  final String location;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -266,6 +268,7 @@ class _CourseIntro extends ConsumerWidget {
           nickname: course.creatorNickname,
           picture: creator?.picture,
           learnerCount: creator?.learnerCount,
+          onTap: () => context.go(Routes.person(location, course.creatorId)),
         ),
         const SizedBox(height: Spacing.md),
         Wrap(

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
-import '../../../core/pictures/picture_picker.dart';
 import '../../../core/ranks/rank.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -23,9 +22,10 @@ import '../../creator/domain/creator_application.dart';
 import '../../creator/presentation/creator_providers.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../settings/presentation/settings_controls.dart';
-import '../data/profile_repository.dart';
 import 'creator_card_provider.dart';
 import 'nickname_controller.dart';
+import 'picture_tile.dart';
+import 'profile_providers.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -119,6 +119,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               label: l10n.reportsTitle,
               route: Routes.reports,
             ),
+            _Link(
+              icon: Icons.inbox_outlined,
+              label: l10n.feedbackInbox,
+              route: Routes.feedbackInbox,
+            ),
           ],
         ),
       _Group(
@@ -144,6 +149,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             icon: Icons.help_outline,
             label: l10n.helpTitle,
             route: Routes.help,
+          ),
+          _Link(
+            icon: Icons.feedback_outlined,
+            label: l10n.feedbackTitle,
+            route: Routes.feedback,
           ),
           _Link(
             icon: Icons.person_off_outlined,
@@ -316,102 +326,6 @@ class _GuestCard extends StatelessWidget {
   }
 }
 
-enum _PictureAction { choose, remove }
-
-/// Adds, changes or removes the user's own picture.
-class _PictureTile extends ConsumerStatefulWidget {
-  const _PictureTile({required this.userId});
-
-  final String userId;
-
-  @override
-  ConsumerState<_PictureTile> createState() => _PictureTileState();
-}
-
-class _PictureTileState extends ConsumerState<_PictureTile> with SubmitState {
-  Future<void> _edit({required bool hasPicture}) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final action = hasPicture
-        ? await showModalBottomSheet<_PictureAction>(
-            context: context,
-            showDragHandle: true,
-            builder: (context) => SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.photo_library_outlined),
-                    title: Text(l10n.pictureChoose),
-                    onTap: () => Navigator.pop(context, _PictureAction.choose),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.delete_outline),
-                    title: Text(l10n.pictureRemove),
-                    onTap: () => Navigator.pop(context, _PictureAction.remove),
-                  ),
-                ],
-              ),
-            ),
-          )
-        : _PictureAction.choose;
-    if (action == null || !mounted) return;
-    var changed = false;
-    final done = await submit(() async {
-      final repository = ref.read(profileRepositoryProvider);
-      if (action == _PictureAction.remove) {
-        await repository.removePicture(widget.userId);
-        changed = true;
-      } else if (await ref.read(avatarPickerProvider)() case final png?) {
-        await repository.savePicture(png);
-        changed = true;
-      }
-    });
-    if (!done || !changed || !mounted) return;
-    ref.invalidate(creatorCardProvider(widget.userId));
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          action == _PictureAction.remove
-              ? l10n.pictureRemoved
-              : l10n.pictureSaved,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final card = ref.watch(creatorCardProvider(widget.userId));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Spacing.sm,
-      children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.photo_camera_outlined),
-          title: Text(l10n.pictureTitle),
-          subtitle: Text(l10n.pictureNote),
-          trailing: busy
-              ? SizedBox.square(
-                  dimension: Spacing.lg,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: l10n.commonLoading,
-                  ),
-                )
-              : const Icon(Icons.edit_outlined),
-          onTap: busy
-              ? null
-              : () => _edit(hasPicture: card.value?.picture != null),
-        ),
-        if (failure case final failure?) FailureText(failure),
-      ],
-    );
-  }
-}
-
 /// The user's own rank. Only for people who may make courses.
 class _RankCard extends ConsumerWidget {
   const _RankCard({required this.userId});
@@ -494,7 +408,8 @@ class _NicknameCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    void edit() => context.go(Routes.nickname);
+    final nickname = ref.watch(nicknameControllerProvider);
+    final showsEmail = ref.watch(ownProfileProvider).value?.showsEmail;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Spacing.md),
@@ -502,16 +417,16 @@ class _NicknameCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Spacing.sm,
           children: [
-            switch (ref.watch(nicknameControllerProvider)) {
+            switch (nickname) {
               AsyncData(value: _?) => ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.badge_outlined),
-                title: Text(l10n.nicknameTitle),
+                leading: const Icon(Icons.manage_accounts_outlined),
+                title: Text(l10n.accountEdit),
                 trailing: const Icon(Icons.edit_outlined),
-                onTap: edit,
+                onTap: () => context.go(Routes.editAccount),
               ),
               AsyncData() => FilledButton.tonal(
-                onPressed: edit,
+                onPressed: () => context.go(Routes.nickname),
                 child: Text(l10n.profileNoNickname),
               ),
               AsyncError(:final error, isLoading: false) => ListTile(
@@ -525,8 +440,26 @@ class _NicknameCard extends ConsumerWidget {
               ),
               _ => LinearProgressIndicator(semanticsLabel: l10n.commonLoading),
             },
-            _PictureTile(userId: userId),
-            const EmailHiddenNote(),
+            if (nickname.value != null)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.account_circle_outlined),
+                title: Text(l10n.personMine),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go(Routes.person(Routes.profile, userId)),
+              )
+            else if (nickname.hasValue)
+              PictureTile(userId: userId),
+            if (showsEmail case final showsEmail?)
+              showsEmail
+                  ? Row(
+                      spacing: Spacing.sm,
+                      children: [
+                        const Icon(Icons.visibility_outlined),
+                        Expanded(child: Text(l10n.accountEmailIsShown)),
+                      ],
+                    )
+                  : const EmailHiddenNote(),
           ],
         ),
       ),

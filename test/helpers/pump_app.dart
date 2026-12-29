@@ -19,6 +19,7 @@ import 'package:coretaqwa/features/courses/data/course_file_repository.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/creator/data/course_plan_repository.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
+import 'package:coretaqwa/features/feedback/data/feedback_repository.dart';
 import 'package:coretaqwa/features/help/data/help_repository.dart';
 import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
@@ -52,6 +53,7 @@ class TestApp {
   late final certificates = FakeCertificateRepository(creator);
   late final moderation = FakeModerationRepository(creator, courses, profiles);
   final help = FakeHelpRepository();
+  final feedback = FakeFeedbackRepository();
   late final reviews = FakeReviewRepository(auth, profiles);
   final player = FakePlayer();
   final files = FakeCourseFileRepository();
@@ -94,6 +96,7 @@ class TestApp {
           creatorRepositoryProvider.overrideWithValue(creator),
           coursePlanRepositoryProvider.overrideWithValue(plans),
           helpRepositoryProvider.overrideWithValue(help),
+          feedbackRepositoryProvider.overrideWithValue(feedback),
           reviewRepositoryProvider.overrideWithValue(reviews),
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),

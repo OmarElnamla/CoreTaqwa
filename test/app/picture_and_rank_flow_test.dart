@@ -19,6 +19,7 @@ void main() {
     app.profiles.nicknames['member-id'] = 'amal';
     await app.start();
     await app.tap(app.l10n.navProfile);
+    await app.tap(app.l10n.accountEdit);
     Avatar avatar() => tester.widget<Avatar>(find.byType(Avatar).first);
     expect(avatar().picture, isNull);
 
