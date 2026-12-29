@@ -40,7 +40,7 @@ https://omarelnamla.github.io/coretaqwa-app/ (public repository `coretaqwa-app`,
 
 ## Next for Claude
 
-- **Phase 11 is not online yet.** It needs the owner to log in with `npx.cmd supabase login`. Then: push the migrations 20261229170000 to 20261229200000 with `db push --remote`, deploy `organize-course`, `answer-question`, `draft-quizzes` and `clean-files`, then commit the change of `keep-awake.yml` that calls `clean-files` (before that, the daily job would fail), and publish a new version on the download page.
+- Phase 11 is online since 2026-12-29: migrations up to 20261229200000, four functions, and the daily job also calls `clean-files`. App version 1.1.0 is on the download page as `v1.1.0-test2`. Never edit those migrations.
 
 - When the owner has new keys: restart the local Supabase with Google sign-in on.
 - Push the legal pages when the repository and the address exist.
