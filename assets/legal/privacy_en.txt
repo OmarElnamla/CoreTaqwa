@@ -11,7 +11,7 @@ This policy explains what CoreTaqwa knows about you, why, and how you can delete
 # What we store
 For everyone, including guests:
 - a random user ID
-- the parts of each lesson you watched, and which lessons you completed
+- the parts of each lesson you watched, the pages of each book you opened, and which lessons and books you completed
 - your quiz and entrance exam scores, when you took each one, and whether you passed a course's entrance exam. The answers you choose are checked and not kept. The answers you type are kept, because the creator of the course has to mark them
 - the reports you send and the creators you block
 - technical sign-in data: IP address, type of device and app, and the times you signed in
@@ -22,9 +22,9 @@ If you create an account, also:
 - the nickname you choose
 - your profile picture, if you add one. We make it smaller and remove hidden data such as where a photo was taken
 - the name you type for a certificate, the course and the date
-- the courses, lessons, quizzes and certificate designs you make, and the link to a WhatsApp or Telegram group if you add one
+- the courses, lessons, quizzes and certificate designs you make, the books, recordings and pictures you upload or link to, and the link to a WhatsApp or Telegram group if you add one
 - the reviews you write: the stars and the text
-- for one day, the times when you used the AI helper
+- for one day, the times when you used the AI helper or let the AI write a quiz
 
 If you apply to make courses, also:
 - your real name, what you want to teach, why, and the link to your channel or website if you add one
@@ -32,7 +32,7 @@ If you apply to make courses, also:
 
 If you use "Continue with Google", Google also sends us your name, the address of your profile picture and an ID of your Google account. They are stored with your account, and the app does not show them to anyone. We never get your Google password.
 
-On your phone the app keeps your language, your theme, your sign-in and progress that was not sent yet.
+On your phone the app keeps your language, your theme, your sign-in and progress that was not sent yet. Books you open are kept there for a while, so they open faster. Recordings you download stay on your phone until you delete them.
 
 # Why we use it
 - to save your progress and show it on every phone where you log in
@@ -50,10 +50,11 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 - Other users see only your nickname, the reviews you write with your nickname, and, if you make courses, your published courses, your profile picture, your rank and your number of learners.
 - The creator of a course can read the answers you type in its quizzes, without your name or nickname. So do not write private information in them.
 - Only you can see the name on your certificates in the app. If you share a certificate, everyone who gets it can read the name.
-- If you have an account, the creator of a course you started, and the admins, see your nickname, how many of its lessons you completed, when you last learned in it and whether you got its certificate. Guests are only counted, without a nickname.
+- If you have an account, the creator of a course you started, and the admins, see your nickname, how many of its lessons you completed, how many you did not finish by the day the creator chose, when you last learned in it and whether you got its certificate. Guests are only counted, without a nickname.
 - Only you can see your quiz results and your blocked creators in the app.
 - Only you and the admins can read your application to make courses. Learners never see your real name.
-- Admins see the courses you submit and the reports. A report does not show them who sent it. If someone reports your review, the admins see its stars and text, and can delete it. When they review your course, they can also see your email and your profile picture.
+- Everyone who can open your course can open and download the books and recordings in it. Remove private details, such as an author name inside a file, before you upload it.
+- Admins see the courses you submit, with their files, and the reports. A report does not show them who sent it. If someone reports your review, the admins see its stars and text, and can delete it. When they review your course, they can also see your email and your profile picture.
 - Supabase stores the data for us, and an email service delivers our codes. They may use servers in other countries, and may use the data only to provide their service to us.
 - We share data with others only if the law requires it.
 
@@ -64,9 +65,13 @@ If you use "Continue with Google", Google knows that you use CoreTaqwa. We do no
 
 # AI helper for creators
 If you make courses, you can let an AI organize your videos. We read the public titles and descriptions of these videos from YouTube and send them, with any instructions you write for the AI, to an outside company in the United States that runs AI models. We first remove email addresses, links and long numbers from your instructions. We do not send your name, your email or anything else about you. This company may keep these texts for up to 30 days to find errors and abuse, and may not train AI models with them. Nothing is saved in the app until you save the course. If you report a suggestion, the admins see its text.
+You can also let the AI write a quiz. For that we send it the public title and description of the video, or the text you paste, such as your notes. We first remove email addresses, links and long numbers. Please do not paste names or other private things. We do not save the text you paste.
 
 # Help assistant
 On the Help page you can ask an AI a question about the app. We send your question to an outside company in the United States that runs AI models, without your name, your email or anything else about you. We first remove email addresses, links and long numbers. Please do not write names, passwords or other private things in it. This company may keep the question for up to 30 days to find errors and abuse, and may not train AI models with it. We do not save the question or the answer. We only count for one day that you asked. If you report an answer, the admins see your question and the answer.
+
+# Google Drive
+A creator can add a book or a recording from Google Drive. When you open or download it, your phone connects to Google, which then receives data such as your IP address and your device. Google's own policy applies to this. We do not get access to anyone's Google Drive.
 
 # WhatsApp and Telegram
 A course can have a link to a group on WhatsApp or Telegram. Only people with an account see the link. The app asks you before it opens the group. The creator runs the group, not we. Others in the group can see what WhatsApp or Telegram shows them, such as your phone number, name and picture. We do not learn whether you joined.
@@ -79,10 +84,11 @@ The words you search for are sent to our server to find courses. We do not save 
 - Guest data: until you leave the guest session, or until the guest was not used for 180 days.
 - Reports you sent stay after you delete your account, without a link to you. A report about a review keeps a copy of its stars and text until an admin handles it.
 - Reviews: until you delete them or your account.
+- Uploaded books, recordings and pictures: until you remove them, or delete the course or your account. The files themselves are then deleted within 2 days.
 - Copies in our backups and technical logs disappear within 30 days.
 
 # Delete your data
-- Account: open Profile, then "Delete account". Your data is deleted at once.
+- Account: open Profile, then "Delete account". Your data is deleted at once, and files you uploaded to courses within 2 days.
 - Guest: open Profile, then "Leave guest session".
 - Without the app: write to us from the email address of your account. We delete the account within 7 days.
 

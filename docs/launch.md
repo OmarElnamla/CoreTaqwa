@@ -103,13 +103,14 @@ Create the app in [Play Console](https://play.google.com/console): name **CoreTa
 | Email address | Yes | No | Optional | Account management |
 | Name (with "Continue with Google", the real name in an application to make courses, and the name on a certificate) | Yes | No | Optional | Account management, app functionality |
 | User IDs (random ID, nickname) | Yes | No | Required | App functionality, account management |
-| App interactions (watched parts, quiz and entrance exam results, blocks) | Yes | Yes, with YouTube: the videos you play | Required | App functionality, analytics (creators see the progress of their learners) |
-| Photos (profile picture, certificate design) | Yes | No | Optional | App functionality |
-| Other user-generated content (courses, quizzes, group links, typed answers, reviews, reports, applications) | Yes | No | Optional | App functionality |
+| App interactions (watched parts, pages read in books, quiz and entrance exam results, blocks) | Yes | Yes, with YouTube: the videos you play | Required | App functionality, analytics (creators see the progress of their learners) |
+| Photos (profile picture, certificate design, course cover) | Yes | No | Optional | App functionality |
+| Files and docs, audio, videos (books and recordings that a creator uploads) | Yes | No | Optional | App functionality |
+| Other user-generated content (courses, quizzes, intro pages, group links, typed answers, reviews, reports, applications) | Yes | No | Optional | App functionality |
 | Device or other IDs | Yes, by the YouTube player | Yes, with YouTube | Required | App functionality |
 
 - Search words are used only to answer the search and are not saved, which Google calls ephemeral processing.
-- The AI helper sends public titles and descriptions from YouTube to Groq, and the creator's optional instructions without emails, links and long numbers. Nothing else about the user. The instructions are not saved. In the content rating or AI questions, say that the app creates text with AI, and that users can report it in the app.
+- The AI helper sends public titles and descriptions from YouTube to Groq, and the creator's optional instructions without emails, links and long numbers. Nothing else about the user. For a quiz it also sends a text that the creator pastes, cleaned in the same way. The instructions and the text are not saved. In the content rating or AI questions, say that the app creates text with AI, and that users can report it in the app.
 - A question to the help assistant is "Other user-generated content". It goes to Groq, which works on your behalf, and neither the app nor the server saves it. A report about an answer is saved.
 - Encrypted in transit: yes.
 - Users can ask for deletion: yes.

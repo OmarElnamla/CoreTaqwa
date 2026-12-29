@@ -3,7 +3,7 @@ Last updated: 29 December 2026
 These terms apply when you use CoreTaqwa. If you do not agree with them, please do not use the app. "We" means the developer of CoreTaqwa, named on its Google Play page.
 
 # The app
-CoreTaqwa is a free learning app. Creators build courses from YouTube videos. Learners watch them and take quizzes. You must be at least 13 years old.
+CoreTaqwa is a free learning app. Creators build courses from YouTube videos and books. Learners watch, read and take quizzes. You must be at least 13 years old.
 
 # YouTube
 CoreTaqwa plays videos with YouTube API Services. By using CoreTaqwa, you also agree to be bound by the YouTube Terms of Service.
@@ -15,7 +15,7 @@ CoreTaqwa plays videos with YouTube API Services. By using CoreTaqwa, you also a
 - You can delete your account in the app at any time.
 
 # What is not allowed
-In courses, quizzes, certificates, answers, reviews, pictures, nicknames and reports you must not:
+In courses, quizzes, books, recordings, certificates, answers, reviews, pictures, nicknames and reports you must not:
 - insult, threaten, bully or harass anyone
 - spread hate against people because of their religion, origin, colour, sex, disability or age
 - show sexual content, or anything that harms or exploits children
@@ -32,12 +32,15 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - You first send an application, and an admin decides about it. Give your real name and true answers. We can refuse an application, and we tell you the reason in the app.
 - Your texts, quizzes and certificate designs stay yours. You allow us to store them and show them to the users of the app, for as long as they are in the app.
 - Videos stay on YouTube and belong to their owners. Use only videos that YouTube allows other apps to show.
+- Upload or link to a book or recording only if it is your own work, you have permission, or the law lets everyone share it. Finding it on the internet is not permission. Never upload a video or sound taken from YouTube.
+- Learners can open and download these files, and keep what they downloaded.
 - An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
 - You can choose when a course opens and closes. Before it opens, learners see the course but not its lessons. After it closes, learners can no longer open it until you open it again.
+- You can choose a day by which a lesson, quiz or book should be finished. After it, learners can still open it, marked "Late".
 - You can ask learners to pass an entrance exam before they see the lessons of your course.
 - You see the nicknames of learners with an account in your courses and how far they are. Use this only to improve your courses, and never to contact or expose them outside the app.
 - You mark the answers that learners type. Be fair, and do not use the answers for anything else.
-- The AI helper only makes suggestions. It has not seen the videos and can be wrong. Check everything: you are responsible for the course you save.
+- The AI helper only makes suggestions. It has not seen the videos and can be wrong, also in the quizzes it writes. Check every question and answer: you are responsible for what you save. Paste only texts you have the right to use.
 - If you link to a WhatsApp or Telegram group, you run that group. These terms also apply to what happens there, and you must not use it for spam or to collect data about learners.
 - Use only pictures you have the right to use. A certificate must not look as if it came from a school, university or authority that did not agree to it.
 - We can reject or remove a course that breaks these terms, and we tell you the reason in the app.
@@ -57,7 +60,10 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - You can report a course or its creator from the menu of the course page, and a review from its own menu.
 - You can block a creator, so you no longer see their courses.
 - We look at reports and remove what breaks these terms. We can close the account of someone who breaks them seriously or repeatedly.
-- If a course uses your work without permission, report it or write to us with a link to your work.
+- If a course uses your work, such as a book or recording, without permission, report it or write to us with a link to your work.
+
+# Books and recordings
+Books and recordings belong to their owners. You may use them for your own learning. Do not publish or sell them without permission.
 
 # What we do not promise
 Courses are made by users, not by us. They are for learning and do not replace advice from a doctor, a lawyer or another expert. We try to keep the app working and your progress safe, but we cannot promise that it always works, has no errors, or that a video stays available. We do not run or check the WhatsApp and Telegram groups of creators. Nothing here limits rights that the law gives you.
