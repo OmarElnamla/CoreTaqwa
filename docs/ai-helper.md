@@ -34,6 +34,7 @@ npx supabase start
 
 ```bash
 npx supabase functions deploy organize-course
+npx supabase functions deploy draft-quizzes
 npx supabase functions deploy answer-question
 ```
 
@@ -62,7 +63,13 @@ docker logs --tail 20 supabase_edge_runtime_coretaqwa
 4. It sends the titles and up to 300 characters of each description to Groq, without anything about the user. The answer must have a fixed form, every video is used exactly once, and a number that is not in the YouTube title is refused.
 5. The app shows the suggestion next to the titles on YouTube. Nothing is saved until the creator has checked it and chooses **Save as draft**. Then it is a normal draft that an admin has to approve.
 
+6. If the creator wants quizzes, the app then asks the function `draft-quizzes` for a few videos at a time. A quiz comes only when the title and description say enough. From a pasted transcript or notes it writes a better one. Each creator has 20 of these requests in 24 hours.
+
+**Quizzes use up the free plan quickly.** A long playlist needs several of the 100 requests a day that all creators share.
+
 A use counts just before the AI is asked, so a wrong link costs nothing. It also counts when the AI then fails.
+
+**Stronger models (checked on 2026-12-29).** `openai/gpt-oss-120b` gave the best quizzes of the free models at Groq. `qwen/qwen3.8-27b` made up bad questions. Google's Gemini can watch public YouTube videos, but its [terms](https://ai.google.dev/gemini-api/terms) forbid apps that people under 18 are likely to use, and ours starts at 13.
 
 The first version used Claude Opus 5.6, which costs money and takes 100 videos. The owner chose the free Groq on 2026-12-29. The old version is in Git, commit `6fd8ed3`.
 

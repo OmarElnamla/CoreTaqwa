@@ -133,3 +133,14 @@ An AI helper that turns a playlist into a draft course, and a link from a course
 - A suggestion can be reported inside the app
 - A course can link to WhatsApp or Telegram and to nothing else, and guests cannot read the link
 - The privacy policy, the terms and the data safety table cover both
+
+## Phase 11: Books, recordings, finish days, intro pages and AI quizzes
+
+**Decided by the owner (2026-12-29):** books belong to courses. A missed finish day never closes anything. Recordings are the creator's own files, because YouTube forbids downloads. The AI drafts quizzes by itself, and better ones from a pasted text.
+
+**Done when**
+- A learner reads a book inside the app and sees how many pages were read
+- Only people who can open a course can open its files
+- A late item stays open, and the creator sees who is late
+- No AI quiz is saved before the creator saw its questions and answers
+- The privacy policy, the terms and the data safety table cover files, pages and pasted texts

@@ -17,6 +17,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - After Phase 8: a Help page with ready answers and an AI assistant (FR-55, FR-56): built. See `docs/help-assistant.md`.
 - Phase 9 (calm redesign, Trending on Home, FR-57): built. Open points are in `docs/phase-9-checklist.md`.
 - Phase 10 (entrance exams, course statistics, reviews, FR-58 to FR-60): built. Open points, including the YouTube risk of entrance exams, are in `docs/phase-10-checklist.md`.
+- Phase 11 (quizzes written by the AI, books, recordings, finish days, intro pages, FR-61 to FR-65): built. Open points are in `docs/phase-11-checklist.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -40,13 +41,13 @@ If code and docs must differ, ask, then update the docs in the same commit.
 
 ## Stack
 
-Flutter stable (Android first, iOS-compatible), Riverpod without code generation, go_router, ARB localization, Supabase. Videos use `youtube_player`, and only `lesson_player.dart` may import it.
+Flutter stable (Android first, iOS-compatible), Riverpod without code generation, go_router, ARB localization, Supabase. Videos use `youtube_player`, and only `lesson_player.dart` may import it. Books use `pdfx`, and only `lib/core/files/book_view.dart` may import it (`pdfrx` needs a C compiler to build).
 
 Check current versions and official docs before adding or using a package. Do not rely on memory.
 
 ## Out of scope
 
-Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website (one download page for testers exists, see `progress/status.md`).
+Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs other than books in a course (FR-62), chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51, and an item may have a finish day that never locks it, FR-64), payments, notifications, website (one download page for testers exists, see `progress/status.md`).
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 
@@ -60,7 +61,7 @@ Security
 - Never put an email or private data in `profiles`, a public view, a log or an error message.
 - Correct answers live only in `answer_keys`, and for entrance exams in `entrance_answer_keys`. Grade on the server.
 - `security definer` functions go in the `private` schema with `search_path = ''`.
-- Keys for Groq and YouTube exist only as secrets of the functions `organize-course` and `answer-question`. The only things from a user that may go to an AI are the text of a help question and a creator's instructions to the AI helper, without emails, links and long numbers (`supabase/functions/_shared/private_data.ts`). Never save what the YouTube Data API returns.
+- Keys for Groq and YouTube exist only as secrets of the functions `organize-course`, `draft-quizzes` and `answer-question`. The only things from a user that may go to an AI are the text of a help question, a creator's instructions to the AI helper and a text that a creator pastes for a quiz, without emails, links and long numbers (`supabase/functions/_shared/private_data.ts`). Never save what the YouTube Data API returns.
 - The app never shows the name of the AI company. It says "an outside AI service", and the privacy policy says "an outside company in the United States".
 - When a screen or rule of the app changes, update `supabase/functions/answer-question/guide.ts`, or the assistant gives wrong answers.
 - Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.
@@ -76,7 +77,7 @@ UI
 - Use start/end, never left/right.
 - Every data screen has loading, empty, offline and error states.
 - Say "Your email is hidden from other users", never "completely anonymous".
-- Never cover the YouTube player, play it in the background or download videos.
+- Never cover the YouTube player, play it in the background or download videos. Recordings to download (FR-63) are the creator's own files, never taken from YouTube.
 - A certificate depends on passed quizzes only, never on watching. YouTube forbids rewards for viewing.
 - Never store the video length or other YouTube data. YouTube limits that to 30 days.
 - Show "Video from YouTube" wherever a YouTube picture appears, and `YouTubeLogo` next to every player. Never change the logo files.

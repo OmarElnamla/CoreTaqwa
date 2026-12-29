@@ -197,6 +197,19 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 | **Statistics** | A note that only the creator and admins see it, numbers in cards (learners, guests, last 7 days, finished, certificates, entrance passes), then learners by nickname with progress, last activity and certificate | Loading, empty, offline, error. The list loads more when scrolled | Creator, admin |
 | **S23 Reports** | A report about a review shows its stars and text, and "Remove review" | As before | Admin |
 
+## Phase 11: Books, recordings, finish days, intro pages and AI quizzes
+
+| Screen | Content | Special states | Who |
+|---|---|---|---|
+| **S14 Course details** | With an intro page: the cover and color at the top, the sentence, "who it is for" and what learners will be able to do. Books have the tag "Book" and their pages read. Items with a finish day show "Finish by" or "Late" | Without an intro page as before. A cover that fails to load leaves only the color | All |
+| **Book page** | Title, pages read with a bar, "Open the book" or "Continue from page", finish day, quiz, next lesson | As the lesson page | All |
+| **Book reader** | The PDF with "Page 3 of 200" | Loading, offline, error, "can't be opened here" with a button to Google Drive | All |
+| **Lesson page** | New: the list of recordings, each with "Download" or "Open in Google Drive" | Hidden without recordings | All |
+| **S20 Course editor** | The settings (Intro page, Entrance exam, Statistics and others) are now above the sections. New in each section: "Add book" | As before | Creator |
+| **Book form, recording form** | Upload or Google Drive link, title, and "I made this file, or I have permission to share it" | Uploading, too large, refused, wrong link | Creator |
+| **Intro page editor** | Preview, cover, six colors, texts | As other forms | Creator |
+| **AI helper** | A switch "Write a quiz after each video", then the progress. Under each video its quiz, to read with the answers, remove, or write again from a pasted text | Too little text, daily limit, busy: the course can be saved without the rest | Creator |
+
 ## Right-to-left rules
 
 - Lists, back arrows, progress bars and page swipes follow the app language.

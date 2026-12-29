@@ -81,11 +81,18 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-59** The creator of a course, and admins, see its statistics: learners, of them guests, starts in the last 7 days, learners who completed every lesson, certificates and entrance exam passes. Below that, registered learners with a nickname, most recently active first, with lessons completed, last activity and whether they have the certificate. Guests are only counted. The creator is never counted.
 - **FR-60** A registered user with a nickname who started a published course, and is not its creator, can review it: 1 to 5 stars and up to 300 characters, without links or email addresses. One review per person, which they can change or delete. Everyone sees the newest 20 reviews with nicknames, and the average from 3 reviews. Anyone signed in can report a review of someone else. Admins see the stars and text in the reports and can delete the review, which closes its reports.
 
+### Books, recordings, finish days and intro pages (Phase 11)
+- **FR-62** A course can contain books. A book is a PDF: uploaded, up to 50 MB, or a public file on Google Drive. It opens inside the app at the last page. A page counts as read after 3 seconds, and the lesson shows "45 of 200 pages read". 90% of the pages, and the quiz if there is one, complete it. The admin sees each book in the review.
+- **FR-63** A lesson with a video can have up to 5 recordings (MP3, M4A or MP4) to download, as an upload of up to 50 MB or a link to Google Drive. They must be the creator's own files or used with permission, which the creator confirms. Videos from YouTube can never be downloaded. Each creator can store 200 MB.
+- **FR-64** A creator can give each lesson, quiz or book a day and time to finish it. Nothing closes afterwards: it shows "Late" until it is complete. The statistics show how many items each learner is late with.
+- **FR-65** A course can have an intro page: a cover picture, one of six colors, a sentence, who the course is for and what learners will be able to do. It is at the top of the course page.
+
 ### Creating courses
 - **FR-26** A registered user with a nickname and an approved application can create courses and edit only their own. Guests see a sign-up prompt.
 - **FR-44** To make courses, a registered user sends a form: real name, what they want to teach, why, and an optional link to a channel or website. An admin approves it or refuses it with a reason, and the user can then apply again. Only the user and admins can read the answers. Admins need no application.
 - **FR-52** A creator can add one invite link to a course: a WhatsApp group or channel, or Telegram. Links to other places and to phone numbers are refused. Guests see that there is a group, and only registered users get the link. Before it opens, the app says that the creator runs the group and that others there can see the phone number. The link belongs to the reviewed content: the admin sees it, and changing it sends the course back to draft.
-- **FR-53** An AI helper for creators: they paste a YouTube playlist or up to 50 video links, and it suggests a title, a description, sections, an order and lesson titles. It reads only the public titles and descriptions, never the videos, and it writes no quizzes. The creator may add instructions of up to 300 characters, such as the number of sections. They cannot change the helper's rules. Nothing is saved before the creator has checked and, if needed, changed the suggestion. The result is a normal draft that needs approval. Each creator can use it 10 times in 24 hours.
+- **FR-53** An AI helper for creators: they paste a YouTube playlist or up to 50 video links, and it suggests a title, a description, sections, an order and lesson titles. It reads only the public titles and descriptions, never the videos. It can also draft quizzes (FR-61). The creator may add instructions of up to 300 characters, such as the number of sections. They cannot change the helper's rules. Nothing is saved before the creator has checked and, if needed, changed the suggestion. The result is a normal draft that needs approval. Each creator can use it 10 times in 24 hours.
+- **FR-61** The AI helper drafts a quiz after each video, if the creator leaves that switch on. It uses only the title and description, so it skips videos that say too little and marks each draft "Check carefully". For a better quiz the creator pastes a transcript or notes, for one lesson at a time. The creator sees every question with its answer before saving, and an admin before publishing. 20 requests per creator in 24 hours. The pasted text is not saved.
 - **FR-54** A creator can report a suggestion of the AI helper inside the app. Admins see it with the other reports.
 - **FR-27** A creator adds, edits, reorders and deletes sections, lessons and quizzes while the course is `draft` or `rejected`.
 - **FR-28** A creator submits a course for review. The course cannot be edited while it is waiting. The creator can withdraw it.
@@ -193,9 +200,9 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs, chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52, nor is the help assistant, FR-55, nor a review, FR-60, which has no replies), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
+Comments, PDFs other than books in a course (FR-62), chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52, nor is the help assistant, FR-55, nor a review, FR-60, which has no replies), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one, nor is a finish day, FR-64), payments, notifications, website. Do not build these or add tables for them.
 
-Also not requested, so not planned: categories, ratings other than reviews (FR-60), course cover uploads, social login other than Google, transferring guest progress into an existing account.
+Also not requested, so not planned: categories, ratings other than reviews (FR-60), social login other than Google, transferring guest progress into an existing account.
 
 ## 6. Assumptions
 

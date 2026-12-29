@@ -16,6 +16,7 @@ Last updated: 2026-12-29
 | 8 AI helper and group links | Built, and checked on an Android 36 emulator. Uses the free Groq, tried with real playlists of the owner |
 | 9 Calm redesign and Trending | Built, and checked on an Android 36 emulator in both languages, both themes and at 200% text |
 | 10 Entrance exams, statistics and reviews | Built, tests pass. See the [Phase 10 checklist](../docs/phase-10-checklist.md), with the YouTube risk of entrance exams |
+| 11 Books, recordings, finish days, intro pages and AI quizzes | Built, tests pass. Not tried on a phone. See the [Phase 11 checklist](../docs/phase-11-checklist.md) |
 | After 8: Help page with an AI assistant | Built. Uses Groq. Tried through the server. On the phone it failed on 2026-12-29 because NVIDIA did not answer, which was then removed |
 
 ## Waiting for the owner
@@ -39,6 +40,7 @@ https://omarelnamla.github.io/coretaqwa-app/ (public repository `coretaqwa-app`,
 
 ## Next for Claude
 
+- **Phase 11 is not online yet.** It needs the owner to log in with `npx.cmd supabase login`. Then: push the migrations 20261229170000 to 20261229200000 with `db push --remote`, deploy `organize-course`, `answer-question`, `draft-quizzes` and `clean-files`, then commit the change of `keep-awake.yml` that calls `clean-files` (before that, the daily job would fail), and publish a new version on the download page.
 
 - When the owner has new keys: restart the local Supabase with Google sign-in on.
 - Push the legal pages when the repository and the address exist.

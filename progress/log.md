@@ -3,6 +3,7 @@
 Newest first.
 
 ## 2026-12-29
+- Phase 11 at the owner's request: the AI drafts quizzes (FR-61), books with pages read (FR-62), recordings to download (FR-63), finish days (FR-64) and intro pages (FR-65). Downloading YouTube videos was refused because YouTube forbids it. Uploads, permissions and the clean-up were run end to end on the local server with temporary users. `pdfx` replaced `pdfrx`, which needs a C compiler.
 - Put the app online on the free Supabase plan, at the owner's request: migrations pushed with `db push --remote`, sign-in settings set through the Management API (the free plan refuses custom email texts without an own email service), AI functions deployed, and a daily GitHub Action that keeps the project awake. Checked with a temporary guest: sign-in, course list, Trending and the help assistant work, and the guest was deleted.
 - Phase 10 at the owner's request: entrance exams that hide the lessons until passed (FR-58), course statistics with nicknames and progress for the creator and admins (FR-59), and reviews with stars and a short text that can be reported and removed (FR-60). The owner chose entrance exams after a warning about YouTube's policy III.F.3.b. It is written down as a risk in the checklist.
 - Added the line about Trending to the privacy policy, as the owner agreed. The policy and terms now also describe reviews, statistics and entrance exams.

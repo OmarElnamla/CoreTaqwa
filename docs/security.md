@@ -111,6 +111,15 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 - Titles and descriptions come from strangers and could contain instructions for the AI. The answer can only be a plan: the server accepts a fixed form, takes video IDs from its own list and not from the AI, and shortens every text. The creator and an admin then see it before any learner does.
 - The daily limit is counted in the database with a lock, so parallel requests cannot go around it. The free plan of Groq is the last limit: it stops instead of costing money.
 
+- The function `draft-quizzes` works in the same way, with its own limit of 20 requests a day. It also sends a text that the creator pastes, after emails, links and long numbers were removed. That text is not saved or logged. The correct answers it suggests go to the creator only, and are saved through the same function as other quizzes.
+
+## Files of courses
+
+- The bucket `course-files` is private. A file can be read only by someone who can read a lesson or intro page that uses it, so books of drafts, closed courses and courses behind an entrance exam stay hidden. The app gets a link that works for a short time.
+- Only an approved creator can upload, only to the folder of an own course that can be edited, and only PDF, MP3, M4A, MP4 and PNG up to 50 MB. The app also checks that a book really starts like a PDF.
+- A published course cannot get other files without a new review. A file on Google Drive can be changed by its owner after the review, which the app cannot see. Learners can report the course.
+- The function `clean-files` uses the server's own key, which Supabase gives to functions. Anyone with the public key can start it, but it takes no input and only deletes files that nothing used for a day.
+
 ## Help assistant
 
 - The function `answer-question` has no database key of its own and reads nothing about the user. It asks the database, with the session of the user, whether they may ask.

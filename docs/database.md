@@ -254,7 +254,9 @@ Unique `(course_id, position)`, deferrable so items can swap places in one trans
 | id | uuid | PK |
 | section_id | uuid | FK to `sections(id)` on delete cascade |
 | title | text | 1 to 100 characters |
-| youtube_video_id | text | nullable, check `^[A-Za-z0-9_-]{11}$`. Null makes the lesson a separate quiz (Phase 6) |
+| youtube_video_id | text | nullable, check `^[A-Za-z0-9_-]{11}$`. Null makes the lesson a separate quiz (Phase 6), or a book when `is_book` is true |
+| is_book | boolean | default false. A book has no video. Cannot be changed later. Phase 11 |
+| due_at | timestamptz | nullable, the finish day. Never closes anything. Phase 11 |
 | search_title | text | generated from `title`. Phase 6 |
 | pass_percent | smallint | default 70, check 1 to 100. Added in Phase 3 |
 | position | int | check >= 0 |
@@ -313,6 +315,7 @@ Composite FK `(question_id, choice_id)` to `answer_choices(question_id, id)` on 
 | watched_at | timestamptz | nullable, set when 90% of the video was played. Added in Phase 3 |
 | completed_at | timestamptz | nullable, never cleared once set |
 | started_at, last_saved_at | timestamptz | default `now()` |
+| pages, pages_read, page_count, last_page | int4multirange, int, int, int | For books: the pages that were open, counted by the database, the length and the last page. Phase 11 |
 
 Index: `(lesson_id)`.
 
@@ -431,6 +434,13 @@ Check `user_id <> creator_id`. Index: `(creator_id)`.
 - `course_reviews (user_id, course_id, stars 1 to 5, body up to 300 characters, created_at, updated_at)`, primary key `(user_id, course_id)`, FK to `profiles` and `courses` on delete cascade.
 - `reports` gains `review_user_id` and the reason `review`. A review report always names the review. One open report per reporter and review, and the old one open report per reporter and course for the other reasons.
 
+### Phase 11 tables
+
+- `lesson_files (id, lesson_id, kind 'book' or 'recording', title, drive_id, path, created_at)`: exactly one of `drive_id` (a file on Google Drive) and `path` (in the bucket `course-files`). One book per book lesson, at most 5 recordings per video lesson. A trigger checks the kind and that the file is in the folder of its own course. Who can read a lesson can read its files.
+- `course_intros (course_id PK, cover_path, color, tagline, audience, outcomes)`: readable by everyone who can see the course, written by its creator while the course can be edited.
+- `private.quiz_writer_uses`: for the limit of 20 AI quiz requests in 24 hours.
+- Private bucket `course-files`: PDF, MP3, M4A, MP4 and PNG (covers), up to 50 MB each, 200 MB per creator, named `<course id>/<random id>.<type>`. Files that no lesson and no intro page uses are listed by `unused_course_files()` after one day, and the function `clean-files` deletes them once a day.
+
 ## View for Home
 
 `course_cards` has one row per published course that is open: title, language, creator nickname, number of lessons and of separate quizzes, closing time, opening time (null once the course is open), and the video ID for the picture (the trailer, or else the first lesson). Before the opening it has no picture without a trailer. `private.course_contents()` counts the lessons, because learners cannot read them yet. It uses `security_invoker`, so it obeys the same permissions as the tables behind it. `upcoming_at` is a computed column of `courses` with the same opening time, for the course page. The app uses these instead of comparing `opens_at` with the clock of the phone.
@@ -478,6 +488,9 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `save_review(course_id, stars, body)`, `delete_my_review(course_id)` | 10 | Registered starter, not the owner | Writes or deletes the caller's own review. Links and emails are refused with `22023` |
 | `get_course_rating(course_id)` | 10 | Learner | Average and count, only from 3 reviews |
 | `report_review(course_id, user_id)`, `remove_review(course_id, user_id)` | 10 | Anyone signed in / admin | Reports a review of someone else with a copy of its text / deletes it and closes its reports |
+| `save_book_progress(lesson_id, pages, last_page, page_count)` | 11 | Learner | Adds the pages that were open. 90% finish the book |
+| `use_quiz_writer()` | 11 | Approved creator | Counts one request for an AI quiz, at most 20 in 24 hours |
+| `unused_course_files()` | 11 | Server only | Names files that can be deleted |
 | `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
 | `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see. An approval after the chosen closing time is refused with `CT005` |
