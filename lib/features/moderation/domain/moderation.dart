@@ -1,5 +1,13 @@
 import '../../creator/domain/creator_application.dart';
 
+/// Someone whose courses go live without a review.
+class TrustedAccount {
+  const TrustedAccount({required this.id, required this.nickname});
+
+  final String id;
+  final String nickname;
+}
+
 /// Why a learner reports a course.
 enum ReportReason {
   inappropriate,

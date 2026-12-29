@@ -7,6 +7,7 @@ import '../../../core/errors/failure_message.dart';
 import '../../../core/links/links.dart';
 import '../../../core/ranks/rank.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/account_badge.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/course_row.dart';
 import '../../../core/widgets/course_text.dart';
@@ -18,6 +19,7 @@ import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/user_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../moderation/presentation/moderation_providers.dart';
 import '../data/profile_repository.dart';
 import '../domain/profile.dart';
 import 'profile_providers.dart';
@@ -51,21 +53,66 @@ class PersonScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _setTrusted(
+    BuildContext context,
+    WidgetRef ref,
+    PublicProfile profile,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final trust = profile.badge != AccountBadge.trusted;
+    final name = profile.nickname;
+    final confirmed = await showConfirmation(
+      context,
+      title: trust
+          ? l10n.trustedGiveTitle(name)
+          : l10n.trustedRemoveTitle(name),
+      body: trust ? l10n.trustedHelp : l10n.trustedRemoveBody,
+      confirm: trust ? l10n.trustedGive : l10n.trustedRemove,
+    );
+    if (!confirmed || !context.mounted) return;
+    final accounts = ref.read(trustedAccountsProvider.notifier);
+    String message;
+    try {
+      await (trust ? accounts.add(name) : accounts.remove(userId));
+      message = trust ? l10n.trustedAdded(name) : l10n.trustedRemoved(name);
+    } catch (error) {
+      message = failureMessage(asFailure(error), l10n);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final value = ref.watch(publicProfileProvider(userId));
+    // An admin needs no trust from others.
+    final canTrust =
+        (ref.watch(isAdminProvider).value ?? false) &&
+        value.value?.badge != AccountBadge.admin;
     final isOwn = ref.watch(currentUserIdProvider) == userId;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.personTitle),
         actions: [
-          if (!isOwn && value.value != null)
-            PopupMenuButton<bool>(
+          if (value.value case final profile? when !isOwn)
+            PopupMenuButton<VoidCallback>(
               tooltip: l10n.personOptions,
-              onSelected: (_) => _report(context, ref),
+              onSelected: (action) => action(),
               itemBuilder: (_) => [
-                PopupMenuItem(value: true, child: Text(l10n.personReport)),
+                if (canTrust)
+                  PopupMenuItem(
+                    value: () => _setTrusted(context, ref, profile),
+                    child: Text(
+                      profile.badge == AccountBadge.trusted
+                          ? l10n.trustedRemove
+                          : l10n.trustedGive,
+                    ),
+                  ),
+                PopupMenuItem(
+                  value: () => _report(context, ref),
+                  child: Text(l10n.personReport),
+                ),
               ],
             ),
         ],
@@ -152,6 +199,7 @@ class _Person extends ConsumerWidget {
                     style: theme.textTheme.headlineSmall,
                   ),
                 ),
+                if (profile.badge case final badge?) AccountBadgeTag(badge),
                 if (profile.isCreator) ...[
                   Tag(
                     icon: Icons.workspace_premium_outlined,

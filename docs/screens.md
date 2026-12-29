@@ -147,6 +147,7 @@ Dialogs:
 | **S17 Course editor** | Trailer link and days in the course details. "Add quiz" next to "Add lesson" | Closed: choose days or no limit, then open again | Owner |
 | **S27 Apply to teach** | Real name, subject, reason, optional link, and who can read it | Waiting. Refused: reason and a new form | Registered, not approved |
 | **S28 Applications** | Waiting applications, oldest first, with all answers, Approve and Refuse | Empty. Already handled by another admin | Admin |
+| **Trusted accounts** | How trust works, the trusted nicknames with "Stop trusting", and "Add an account" by nickname. The menu of a profile page has the same action | Empty. Unknown nickname | Admin |
 
 ## Phase 7: More requests of the owner
 

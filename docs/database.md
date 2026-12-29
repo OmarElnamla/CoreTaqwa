@@ -183,6 +183,10 @@ The admin flag. It is a separate, unexposed table and not a column on `profiles`
 
 Rows are added only by the project owner in the Supabase SQL editor.
 
+### `private.trusted_creators` (FR-70)
+
+`user_id` (primary key), `trusted_by` (the admin, null after that account is deleted) and `created_at`. No grants for app users. Admins change it with `set_trusted` and `trust_nickname`, and `remove_course` deletes the row of the creator.
+
 ### `public.creator_applications` (Phase 6)
 
 Private: it holds a real name. Only the applicant and admins can read it.
@@ -480,6 +484,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `save_quiz(lesson_id, quiz)` | 4 | Course owner | Replaces a lesson's questions, choices and keys in one transaction. Up to 50 questions, and an empty list removes the quiz. The server writes "True" and "False" in the course language |
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
 | `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`, `certificate_without_quiz`, `closing_passed`. An empty list means submitted |
+| `am_i_trusted()` | FR-70 | Anyone signed in | Whether the user is trusted. `submit_course` of a trusted account publishes at once and leaves `reviewed_at` null |
 | `use_ai_helper(p_count)` | 8 | Creators | Raises an error when the caller may not use the AI helper now, and counts a use if asked. Called by the function `organize-course` with the session of the user |
 | `use_help_assistant()` | After 8 | Anyone signed in | Counts a question to the help assistant, or refuses it: `CT006` after 10 of the caller in 24 hours, `CT007` after 300 of everyone. Called by the function `answer-question` with the session of the user |
 | `create_planned_course(p_plan)` | 8 | Creators | Saves a checked plan as a draft, completely or not at all. Runs as the caller, so all policies apply |
@@ -501,6 +506,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `get_course_rating(course_id)` | 10 | Learner | Average and count, only from 3 reviews |
 | `report_review(course_id, user_id)`, `remove_review(course_id, user_id)` | 10 | Anyone signed in / admin | Reports a review of someone else with a copy of its text / deletes it and closes its reports |
 | `get_profile(user_id)` | 12 | Anyone signed in | What a profile page shows. The email only if the person turned it on and confirmed it |
+| `creator_badge(card)`, `author_badge(review)` | FR-71 | Anyone signed in | Extra columns of `course_cards` and `course_reviews`: `admin`, `trusted` or null. `get_profile` and `get_creator_card` return the same as `badge` |
 | `report_profile(user_id)`, `clear_profile(user_id)` | 12 | Anyone signed in / admin | Reports someone else with a copy of the text / deletes picture, text and link, hides the email and closes the reports |
 | `send_feedback(kind, body)`, `finish_feedback(id)` | 12 | Anyone signed in / admin | Sends a message, at most 5 a day per person and 200 in total (`CT006`) / marks it as done |
 | `get_my_entrance(course_id)` | 12 | Learner | Whether the last attempt still waits, its score and result |
@@ -510,7 +516,8 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
 | `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see. An approval after the chosen closing time is refused with `CT005` |
-| `remove_course(id, reason)` | 4 | Admin | Takes down a published course and resolves its open reports |
+| `remove_course(id, reason)` | 4 | Admin | Takes down a published course, resolves its open reports and ends the trust of its creator |
+| `set_trusted(user_id, trusted)`, `trust_nickname(nickname)`, `get_trusted_accounts(offset, limit)` | FR-70 | Admin | Gives or ends trust, and lists trusted accounts. Refuses guests and people without a nickname with `CT008` |
 | `delete_my_account()` | 5 | Any user, own account | Deletes the user with their profile, progress, attempts, blocks, courses and sign-in log. Their reports stay without a name. A registered user must have logged in during the last 5 minutes, otherwise it refuses with `CT003` |
 | `private.delete_old_guests()` | 5 | `pg_cron`, every night | Deletes guests that were not used for 180 days |
 | `private.delete_old_sign_in_log()` | 5 | `pg_cron`, every night | Deletes entries older than 30 days from Supabase's sign-in log, which contains emails |

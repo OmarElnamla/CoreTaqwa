@@ -1,4 +1,5 @@
 import '../../../core/files/course_file.dart';
+import '../../../core/widgets/account_badge.dart';
 import 'course_intro.dart';
 
 /// What Home shows: the searched words, and the language and time of a course.
@@ -34,6 +35,7 @@ class CourseSummary {
     this.opensAt,
     this.closesAt,
     this.minutes,
+    this.creatorBadge,
   });
 
   final String id;
@@ -42,6 +44,7 @@ class CourseSummary {
   /// The language of the course, which can differ from the app language.
   final bool isArabic;
   final String creatorNickname;
+  final AccountBadge? creatorBadge;
   final int lessonCount;
 
   /// Separate quizzes, not those below a video.

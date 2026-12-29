@@ -13,6 +13,7 @@ import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../moderation/presentation/moderation_providers.dart';
 import '../data/creator_repository.dart';
 import '../domain/course_plan.dart';
 import '../domain/managed_course.dart';
@@ -127,7 +128,9 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     final confirmed = await showConfirmation(
       context,
       title: l10n.creatorReopenTitle,
-      body: l10n.creatorReopenBody,
+      body: ref.read(isTrustedProvider).value ?? false
+          ? l10n.creatorReopenTrustedBody
+          : l10n.creatorReopenBody,
       confirm: l10n.creatorReopen,
     );
     if (confirmed && mounted) await submit(_controller.returnToDraft);
@@ -238,6 +241,7 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final canEdit = _course.status.isEditable;
+    final isTrusted = ref.watch(isTrustedProvider).value ?? false;
     final sections = _moved ?? _course.sections;
     return FormPage(
       title: l10n.creatorEditCourse,
@@ -378,8 +382,9 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
         if (failure case final failure?) FailureText(failure),
         ...switch (_course.status) {
           CourseStatus.draft || CourseStatus.rejected => [
+            if (isTrusted) Text(l10n.creatorPublishHelp),
             BusyButton(
-              label: l10n.creatorSubmit,
+              label: isTrusted ? l10n.creatorPublish : l10n.creatorSubmit,
               busy: busy,
               onPressed: _submitForReview,
             ),

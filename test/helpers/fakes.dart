@@ -7,6 +7,7 @@ import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/files/course_file.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
+import 'package:coretaqwa/core/widgets/account_badge.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/certificates/data/certificate_repository.dart';
@@ -260,6 +261,7 @@ class FakeProfileRepository implements ProfileRepository {
       picture: cards[userId]?.picture,
       learnerCount: cards[userId]?.learnerCount ?? 0,
       isCreator: cards[userId] != null,
+      badge: cards[userId]?.badge,
     );
   }
 
@@ -278,6 +280,7 @@ class FakeProfileRepository implements ProfileRepository {
       cards[userId] = CreatorCard(
         picture: picture,
         learnerCount: cards[userId]?.learnerCount ?? 0,
+        badge: cards[userId]?.badge,
       );
 
   @override
@@ -298,6 +301,9 @@ class FakeCourseRepository implements CourseRepository {
 
   final FakeProgressRepository _progress;
   final courses = <Course>[];
+
+  /// By user ID.
+  final badges = <String, AccountBadge>{};
 
   /// Courses that were taken offline.
   final unavailable = <String>{};
@@ -394,6 +400,7 @@ class FakeCourseRepository implements CourseRepository {
     title: course.title,
     isArabic: course.isArabic,
     creatorNickname: course.creatorNickname,
+    creatorBadge: badges[course.creatorId],
     lessonCount: course.lessons.where((l) => !l.isQuiz).length,
     quizCount: course.lessons.where((l) => l.isQuiz).length,
     coverVideoId: _cover(course),
@@ -1237,6 +1244,9 @@ class FakeCreatorRepository implements CreatorRepository {
     replace(courseId, entranceExam: questions);
   }
 
+  /// Whether the user's courses go live at once.
+  bool trusted = false;
+
   @override
   Future<List<CourseProblem>> submit(String courseId) async {
     _maybeFail();
@@ -1258,7 +1268,10 @@ class FakeCreatorRepository implements CreatorRepository {
     if (_isPast(courses[courseId]!.details.closesAt)) {
       return [CourseProblem.closingPassed];
     }
-    replace(courseId, status: CourseStatus.pendingReview);
+    replace(
+      courseId,
+      status: trusted ? CourseStatus.published : CourseStatus.pendingReview,
+    );
     return [];
   }
 
@@ -1423,6 +1436,49 @@ class FakeModerationRepository implements ModerationRepository {
   Future<bool> isAdmin() async {
     _maybeFail();
     return admin;
+  }
+
+  @override
+  Future<bool> isTrusted() async => _creator.trusted;
+
+  /// The IDs of trusted people.
+  final trusted = <String>[];
+
+  @override
+  Future<List<TrustedAccount>> fetchTrusted({
+    required int offset,
+    required int limit,
+  }) async => [
+    for (final id in trusted.skip(offset).take(limit))
+      TrustedAccount(id: id, nickname: _profiles.nicknames[id]!),
+  ];
+
+  void _setBadge(String id, AccountBadge? badge) =>
+      _profiles.cards[id] = CreatorCard(
+        picture: _profiles.cards[id]?.picture,
+        learnerCount: _profiles.cards[id]?.learnerCount ?? 0,
+        badge: badge,
+      );
+
+  @override
+  Future<void> trust(String nickname) async {
+    _maybeFail();
+    final id = _profiles.nicknames.entries
+        .where((entry) => entry.value == nickname)
+        .firstOrNull
+        ?.key;
+    if (id == null) {
+      throw const ValidationFailure(ValidationReason.accountNotFound);
+    }
+    trusted.add(id);
+    _setBadge(id, AccountBadge.trusted);
+  }
+
+  @override
+  Future<void> stopTrusting(String userId) async {
+    _maybeFail();
+    trusted.remove(userId);
+    _setBadge(userId, null);
   }
 
   @override

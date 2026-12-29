@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
+import '../../../core/widgets/account_badge.dart';
 import '../domain/creator_card.dart';
 import '../domain/profile.dart';
 
@@ -97,6 +98,7 @@ class SupabaseProfileRepository implements ProfileRepository {
       picture: card.picture,
       learnerCount: card.learnerCount,
       isCreator: row['is_creator'] as bool,
+      badge: card.badge,
     );
   });
 
@@ -157,6 +159,7 @@ CreatorCard creatorCardFromRow(Map<String, dynamic> row) => CreatorCard(
     _ => null,
   },
   learnerCount: row['learner_count'] as int,
+  badge: AccountBadge.fromCode(row['badge']),
 );
 
 /// Explains which nickname rule the database refused, if it was one.

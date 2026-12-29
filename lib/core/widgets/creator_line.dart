@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../ranks/rank.dart';
 import '../theme/tokens.dart';
+import 'account_badge.dart';
 import 'avatar.dart';
 import 'tag.dart';
 
@@ -15,6 +16,7 @@ class CreatorLine extends StatelessWidget {
     required this.picture,
     required this.learnerCount,
     required this.onTap,
+    this.badge,
     super.key,
   });
 
@@ -23,6 +25,8 @@ class CreatorLine extends StatelessWidget {
 
   /// Null while it is unknown. Then there is no rank either.
   final int? learnerCount;
+
+  final AccountBadge? badge;
 
   /// Opens the page of the creator.
   final VoidCallback onTap;
@@ -46,9 +50,17 @@ class CreatorLine extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: Spacing.xs,
                   children: [
-                    Text(
-                      l10n.courseBy(nickname),
-                      style: theme.textTheme.bodyLarge,
+                    Wrap(
+                      spacing: Spacing.sm,
+                      runSpacing: Spacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          l10n.courseBy(nickname),
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                        if (badge case final badge?) AccountBadgeTag(badge),
+                      ],
                     ),
                     if (learnerCount case final count?)
                       Wrap(

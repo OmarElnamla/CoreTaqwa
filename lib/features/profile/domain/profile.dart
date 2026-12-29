@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../../core/widgets/account_badge.dart';
+
 /// What a user can change about the own account.
 class OwnProfile {
   const OwnProfile({
@@ -54,6 +56,7 @@ class PublicProfile {
     this.picture,
     this.learnerCount = 0,
     this.isCreator = false,
+    this.badge,
   });
 
   final String nickname;
@@ -67,4 +70,5 @@ class PublicProfile {
 
   /// Has at least one course that is open.
   final bool isCreator;
+  final AccountBadge? badge;
 }

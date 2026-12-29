@@ -268,6 +268,7 @@ class _CourseIntro extends ConsumerWidget {
           nickname: course.creatorNickname,
           picture: creator?.picture,
           learnerCount: creator?.learnerCount,
+          badge: creator?.badge,
           onTap: () => context.go(Routes.person(location, course.creatorId)),
         ),
         const SizedBox(height: Spacing.md),

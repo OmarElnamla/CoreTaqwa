@@ -99,12 +99,14 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-69** A creator can allow only one attempt at the quiz of a lesson, a book or a separate quiz. It is off by default. The app says so before the quiz and asks before sending. Whoever does not pass cannot complete the item or get the certificate, until the creator allows more attempts. Entrance exams keep their own limit.
 - **FR-54** A creator can report a suggestion of the AI helper inside the app. Admins see it with the other reports.
 - **FR-27** A creator adds, edits, reorders and deletes sections, lessons and quizzes while the course is `draft` or `rejected`.
+- **FR-70** An admin can mark an account with a nickname as trusted, and take that back. A trusted account needs no application, and its courses go live at once without a review. Everything else stays: limits, reports, and an admin can remove a course, which also ends the trust. Nobody can trust themselves except an admin.
+- **FR-71** The app shows "Admin" or "Trusted" next to the nickname wherever others see a creator or reviewer: Home, course page, reviews and profile page.
 - **FR-28** A creator submits a course for review. The course cannot be edited while it is waiting. The creator can withdraw it.
 - **FR-29** A course can be submitted only if it has at least one section, no empty sections, no separate quiz without questions, and every question has a correct answer.
 - **FR-30** To change a published course, the creator takes it back to `draft`. It leaves Home and needs approval again. Learner progress is kept. **[Q2]**
 
 ### Moderation
-- **FR-31** A course becomes public only after an admin approves it. A rejection includes a reason the creator can read.
+- **FR-31** A course becomes public only after an admin approves it, except for a trusted account (FR-70). A rejection includes a reason the creator can read.
 - **FR-32** Any learner, including a guest, can report a published course or its creator with a reason.
 - **FR-33** Any learner can block a creator. That creator's courses disappear for that learner only. Blocks can be undone in Settings.
 - **FR-34** An admin can review reports, dismiss them, or remove a published course with a reason.

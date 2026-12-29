@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/account_badge.dart';
 import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/closing_tag.dart';
 import '../../../core/widgets/course_row.dart';
@@ -353,11 +354,19 @@ class _CourseRow extends StatelessWidget {
         maxLines: 2,
       ),
       details: [
-        Text(
-          l10n.courseBy(course.creatorNickname),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        Wrap(
+          spacing: Spacing.sm,
+          runSpacing: Spacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              l10n.courseBy(course.creatorNickname),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (course.creatorBadge case final badge?) AccountBadgeTag(badge),
+          ],
         ),
         const SizedBox(height: Spacing.xs),
         Wrap(
@@ -548,7 +557,16 @@ class _TrendingCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall,
                     maxLines: 2,
                   ),
-                  Text(l10n.courseBy(course.creatorNickname), style: muted),
+                  Wrap(
+                    spacing: Spacing.sm,
+                    runSpacing: Spacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l10n.courseBy(course.creatorNickname), style: muted),
+                      if (course.creatorBadge case final badge?)
+                        AccountBadgeTag(badge),
+                    ],
+                  ),
                   Text(l10n.courseLessons(course.lessonCount), style: muted),
                 ],
               ),

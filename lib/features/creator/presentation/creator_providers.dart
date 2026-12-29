@@ -164,6 +164,8 @@ class ManagedCourseController extends AsyncNotifier<ManagedCourse?> {
     await run(
       (repository) async => problems = await repository.submit(courseId),
     );
+    // The course of a trusted account is on Home at once.
+    if (ref.mounted) ref.invalidate(publishedCoursesProvider);
     return problems;
   }
 

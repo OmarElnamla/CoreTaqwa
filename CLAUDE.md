@@ -18,7 +18,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 9 (calm redesign, Trending on Home, FR-57): built. Open points are in `docs/phase-9-checklist.md`.
 - Phase 10 (entrance exams, course statistics, reviews, FR-58 to FR-60): built. Open points, including the YouTube risk of entrance exams, are in `docs/phase-10-checklist.md`.
 - Phase 11 (quizzes written by the AI, books, recordings, finish days, intro pages, FR-61 to FR-65): built. Open points are in `docs/phase-11-checklist.md`.
-- Phase 12 (lessons with own MP4 and MP3 files, typed entrance questions, public profiles, feedback, FR-66 to FR-68): built. Open points are in `docs/phase-12-checklist.md`.
+- Phase 12 (lessons with own MP4 and MP3 files, typed entrance questions, public profiles, feedback, FR-66 to FR-68), single attempts (FR-69), trusted accounts and badges (FR-70, FR-71): built. Open points are in `docs/phase-12-checklist.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -57,7 +57,7 @@ Do not add features that were not requested. If something is unclear or conflict
 Security
 - Enable RLS on every table, in the migration that creates it. Revoke default grants, then grant only what is needed.
 - Supabase guests have the `authenticated` role. Creator permissions must check `private.is_permanent_user()`.
-- Only approved applicants and admins create courses (`private.can_create_courses()`). The real name in `creator_applications` is for the applicant and admins only.
+- Only approved applicants, trusted accounts (FR-70) and admins create courses (`private.can_create_courses()`). Only courses of trusted accounts go live without a review. The real name in `creator_applications` is for the applicant and admins only.
 - Admin status lives only in `private.admins`. Never read it from user metadata.
 - Never put an email or private data in `profiles`, a public view, a log or an error message. Only `get_profile` returns an email, and only while its owner has turned on `shows_email` (FR-67).
 - Correct answers live only in `answer_keys`, and for entrance exams in `entrance_answer_keys`. Grade on the server.

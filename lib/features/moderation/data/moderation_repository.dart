@@ -22,6 +22,9 @@ abstract interface class ModerationRepository {
     required int limit,
   });
 
+  /// Whether the user's own courses go live without a review.
+  Future<bool> isTrusted();
+
   // For admins. The server refuses everyone else.
 
   /// Only decides which screens to show.
@@ -58,6 +61,16 @@ abstract interface class ModerationRepository {
   /// Deletes the picture, bio and link, hides the email and closes the reports
   /// about the profile.
   Future<void> clearProfile(String userId);
+
+  /// People whose courses go live without a review, the newest first.
+  Future<List<TrustedAccount>> fetchTrusted({
+    required int offset,
+    required int limit,
+  });
+
+  /// Fails with [ValidationReason.accountNotFound] if nobody has [nickname].
+  Future<void> trust(String nickname);
+  Future<void> stopTrusting(String userId);
 
   /// Applications to make courses, the oldest first.
   Future<List<PendingApplication>> fetchApplications({
@@ -134,6 +147,36 @@ class SupabaseModerationRepository implements ModerationRepository {
   @override
   Future<bool> isAdmin() =>
       guardSupabase(() => _client.rpc<bool>('am_i_admin'));
+
+  @override
+  Future<bool> isTrusted() =>
+      guardSupabase(() => _client.rpc<bool>('am_i_trusted'));
+
+  @override
+  Future<List<TrustedAccount>> fetchTrusted({
+    required int offset,
+    required int limit,
+  }) => guardSupabase(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_trusted_accounts',
+      params: {'p_offset': offset, 'p_limit': limit},
+    );
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        TrustedAccount(
+          id: row['user_id'] as String,
+          nickname: row['nickname'] as String,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> trust(String nickname) =>
+      _decide('trust_nickname', {'p_nickname': nickname});
+
+  @override
+  Future<void> stopTrusting(String userId) =>
+      _decide('set_trusted', {'p_user_id': userId, 'p_trusted': false});
 
   @override
   Future<List<PendingCourse>> fetchQueue({
@@ -294,6 +337,7 @@ class SupabaseModerationRepository implements ModerationRepository {
       throw switch (error.code) {
         'CT001' => ValidationFailure(outdated),
         'CT005' => const ValidationFailure(ValidationReason.closingPassed),
+        'CT008' => const ValidationFailure(ValidationReason.accountNotFound),
         _ => error,
       };
     }

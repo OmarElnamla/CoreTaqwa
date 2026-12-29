@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/supabase_guard.dart';
 import '../../../core/files/course_file.dart';
+import '../../../core/widgets/account_badge.dart';
 import '../domain/course.dart';
 import '../domain/course_intro.dart';
 
@@ -37,6 +38,9 @@ abstract interface class CourseRepository {
 class SupabaseCourseRepository implements CourseRepository {
   SupabaseClient get _client => Supabase.instance.client;
 
+  /// The view, and a column that the server computes.
+  static const _card = '*, creator_badge';
+
   @override
   Future<List<CourseSummary>> fetchPublished(
     CourseFilter filter, {
@@ -50,7 +54,7 @@ class SupabaseCourseRepository implements CourseRepository {
     };
     final List<Map<String, dynamic>> rows;
     if (filter.query.trim().isEmpty) {
-      var cards = _client.from('course_cards').select();
+      var cards = _client.from('course_cards').select(_card);
       if (language != null) cards = cards.eq('language', language);
       if (filter.length?.minMinutes case final min?) {
         cards = cards.gte('estimated_minutes', min);
@@ -63,18 +67,19 @@ class SupabaseCourseRepository implements CourseRepository {
           .order('id', ascending: true)
           .range(offset, offset + limit - 1);
     } else {
-      final found = await _client.rpc<List<dynamic>>(
-        'search_courses',
-        params: {
-          'p_query': filter.query,
-          'p_language': language,
-          'p_offset': offset,
-          'p_limit': limit,
-          'p_min_minutes': filter.length?.minMinutes,
-          'p_max_minutes': filter.length?.maxMinutes,
-        },
-      );
-      rows = found.cast<Map<String, dynamic>>();
+      rows = await _client
+          .rpc<List<Map<String, dynamic>>>(
+            'search_courses',
+            params: {
+              'p_query': filter.query,
+              'p_language': language,
+              'p_offset': offset,
+              'p_limit': limit,
+              'p_min_minutes': filter.length?.minMinutes,
+              'p_max_minutes': filter.length?.maxMinutes,
+            },
+          )
+          .select(_card);
     }
     return [for (final row in rows) _summary(row)];
   });
@@ -84,7 +89,7 @@ class SupabaseCourseRepository implements CourseRepository {
       guardSupabase(() async {
         final rows = await _client
             .from('course_cards')
-            .select()
+            .select(_card)
             // A nickname belongs to one person only.
             .eq('creator_nickname', nickname)
             .order('published_at', ascending: false)
@@ -94,8 +99,10 @@ class SupabaseCourseRepository implements CourseRepository {
 
   @override
   Future<List<CourseSummary>> fetchTrending() => guardSupabase(() async {
-    final rows = await _client.rpc<List<dynamic>>('get_trending_courses');
-    return [for (final row in rows.cast<Map<String, dynamic>>()) _summary(row)];
+    final rows = await _client
+        .rpc<List<Map<String, dynamic>>>('get_trending_courses')
+        .select(_card);
+    return [for (final row in rows) _summary(row)];
   });
 
   CourseSummary _summary(Map<String, dynamic> row) => CourseSummary(
@@ -103,6 +110,7 @@ class SupabaseCourseRepository implements CourseRepository {
     title: row['title'] as String,
     isArabic: row['language'] == 'ar',
     creatorNickname: row['creator_nickname'] as String? ?? '',
+    creatorBadge: AccountBadge.fromCode(row['creator_badge']),
     lessonCount: row['lesson_count'] as int,
     quizCount: row['quiz_count'] as int,
     coverVideoId: row['cover_video_id'] as String?,

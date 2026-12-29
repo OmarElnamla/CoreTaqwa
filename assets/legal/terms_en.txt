@@ -34,7 +34,7 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - Videos stay on YouTube and belong to their owners. Use only videos that YouTube allows other apps to show.
 - Upload or link to a book or recording only if it is your own work, you have permission, or the law lets everyone share it. Finding it on the internet is not permission. Never upload a video or sound taken from YouTube.
 - Learners can open, play and download these files, and keep what they downloaded.
-- An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
+- An admin reviews every course before it is published, except the courses of accounts marked "Trusted". An admin chooses these accounts and can end that at any time. A review or the word "Trusted" does not mean that we agree with the course or guarantee that it is correct.
 - You can choose when a course opens and closes. Before it opens, learners see the course but not its lessons. After it closes, learners can no longer open it until you open it again.
 - You can choose a day by which a lesson, quiz or book should be finished. After it, learners can still open it, marked "Late".
 - You can ask learners to pass an entrance exam before they see the lessons of your course.

@@ -724,5 +724,22 @@
   "creatorSingleAttemptHelp": "يؤدي المتعلم الاختبار مرة واحدة. ومن لا ينجح لا يمكنه إكماله ولا الحصول على الشهادة.",
   "quizSingleConfirmTitle": "إرسال إجاباتك؟",
   "quizSingleConfirmBody": "يمكنك أداء هذا الاختبار مرة واحدة فقط، ولن تتمكن من تغيير إجاباتك بعد الإرسال.",
-  "quizAttemptUsed": "لقد استخدمت محاولتك الوحيدة."
+  "quizAttemptUsed": "لقد استخدمت محاولتك الوحيدة.",
+  "badgeAdmin": "مشرف",
+  "badgeTrusted": "موثوق",
+  "trustedTitle": "الحسابات الموثوقة",
+  "trustedHelp": "تُنشر دورات هؤلاء فورًا دون أن يراجعها أحد. وإذا أزلت إحدى دوراتهم، فلن يبقى حسابهم موثوقًا.",
+  "trustedEmpty": "لا توجد حسابات موثوقة بعد.",
+  "trustedAdd": "إضافة حساب",
+  "trustedRemove": "إلغاء الثقة",
+  "trustedGive": "جعل الحساب موثوقًا",
+  "trustedGiveTitle": "جعل {nickname} حسابًا موثوقًا؟",
+  "trustedRemoveTitle": "إلغاء الثقة بحساب {nickname}؟",
+  "trustedRemoveBody": "ستحتاج الدورات الجديدة إلى موافقتك من جديد. وتبقى الدورات المنشورة متاحة.",
+  "trustedAdded": "أصبح {nickname} حسابًا موثوقًا.",
+  "trustedRemoved": "لم يعد {nickname} حسابًا موثوقًا.",
+  "trustedNotFound": "لا يوجد حساب بهذا الاسم المستعار.",
+  "creatorPublish": "نشر",
+  "creatorPublishHelp": "حسابك موثوق، لذلك يرى المتعلمون الدورة فورًا.",
+  "creatorReopenTrustedBody": "لن يراها المتعلمون حتى تنشرها من جديد. سيبقى تقدمهم محفوظًا."
 }

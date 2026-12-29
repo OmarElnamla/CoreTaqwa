@@ -7,6 +7,7 @@ import '../../../core/errors/failure_message.dart';
 import '../../../core/ranks/rank.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/account_badge.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/form_page.dart';
@@ -110,6 +111,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               route: Routes.applications,
             ),
             _Link(
+              icon: Icons.verified_outlined,
+              label: l10n.trustedTitle,
+              route: Routes.trusted,
+            ),
+            _Link(
               icon: Icons.rate_review_outlined,
               label: l10n.reviewQueue,
               route: Routes.reviewQueue,
@@ -203,14 +209,15 @@ class _Identity extends ConsumerWidget {
         ? null
         : ref.watch(nicknameControllerProvider).value;
     final name = email == null ? l10n.profileGuest : nickname;
+    final card = email == null || userId == null
+        ? null
+        : ref.watch(creatorCardProvider(userId!)).value;
     return Row(
       spacing: Spacing.md,
       children: [
         Avatar(
           name: nickname,
-          picture: email == null || userId == null
-              ? null
-              : ref.watch(creatorCardProvider(userId!)).value?.picture,
+          picture: card?.picture,
           radius: 28,
           backgroundColor: brand.onHeader,
           foregroundColor: brand.header,
@@ -219,13 +226,21 @@ class _Identity extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (name != null)
-                Text(
-                  name,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: brand.onHeader,
-                  ),
-                ),
+              Wrap(
+                spacing: Spacing.sm,
+                runSpacing: Spacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (name != null)
+                    Text(
+                      name,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: brand.onHeader,
+                      ),
+                    ),
+                  if (card?.badge case final badge?) AccountBadgeTag(badge),
+                ],
+              ),
               if (email case final email?)
                 Text(email, textDirection: TextDirection.ltr),
             ],
@@ -337,6 +352,7 @@ class _RankCard extends ConsumerWidget {
     final isAdmin = ref.watch(isAdminProvider).value ?? false;
     final isCreator =
         isAdmin ||
+        (ref.watch(isTrustedProvider).value ?? false) ||
         ref.watch(myApplicationProvider).value?.status ==
             ApplicationStatus.approved;
     final count = ref.watch(creatorCardProvider(userId)).value?.learnerCount;

@@ -121,4 +121,7 @@ enum ValidationReason {
 
   /// More messages about the app than the server takes in a day.
   feedbackLimit,
+
+  /// No account has the nickname that an admin typed.
+  accountNotFound,
 }

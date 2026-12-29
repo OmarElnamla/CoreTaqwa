@@ -1,3 +1,5 @@
+import '../../../core/widgets/account_badge.dart';
+
 /// One person's review of a course.
 class CourseReview {
   const CourseReview({
@@ -5,12 +7,14 @@ class CourseReview {
     required this.nickname,
     required this.stars,
     required this.body,
+    this.badge,
   });
 
   static const maxBody = 300;
 
   final String authorId;
   final String nickname;
+  final AccountBadge? badge;
 
   /// 1 to 5.
   final int stars;

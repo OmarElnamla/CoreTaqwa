@@ -72,12 +72,17 @@ class CreateScreen extends ConsumerWidget {
       );
     }
 
-    // Admins need no application. This only decides what to show: the server
+    // Admins and trusted accounts need no application. This only decides what to show: the server
     // checks both again.
     final isAdmin = ref.watch(isAdminProvider);
     final application = ref.watch(myApplicationProvider);
-    if (isAdmin.value ?? false) return const _OwnCourseList();
-    if (!application.hasValue || (isAdmin.isLoading && !isAdmin.hasError)) {
+    final isTrusted = ref.watch(isTrustedProvider);
+    if ((isAdmin.value ?? false) || (isTrusted.value ?? false)) {
+      return const _OwnCourseList();
+    }
+    if (!application.hasValue ||
+        (isAdmin.isLoading && !isAdmin.hasError) ||
+        (isTrusted.isLoading && !isTrusted.hasError)) {
       return _Step(
         child: _Waiting(
           value: application,

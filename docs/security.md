@@ -28,6 +28,7 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 |---|---|---|---|---|
 | `profiles` | Everyone signed in: rows with a nickname. Self: own row. Admin: all | Trigger only | Registered: own `nickname`, `bio`, `link` and `shows_email` only | - (removed with the account) |
 | `private.admins` | - | - (project owner, SQL editor) | - (project owner) | - (project owner) |
+| `private.trusted_creators` | - (admin: fn) | Admin: fn | - | Admin: fn |
 | `profile_pictures` | Own row. Others only through `get_creator_card`, for a creator with an open course | Registered: own | Registered: own | Own. Admin: fn |
 | `certificate_designs` | Course owner, admin, and holders of a certificate with it | Course owner, while editable: fn | - (a change makes a new row) | Course owner: fn, only if no certificate uses it |
 | `course_groups` | Course owner, admin, and registered users while the course is open to learners. Never guests | Course owner, while editable | Course owner, while editable | Course owner, while editable |
@@ -72,7 +73,8 @@ A Supabase anonymous user has the same `authenticated` role as a registered user
 ### 3. Creators cannot publish their own course
 
 - App users have no insert or update grant on `status`, `published_at` or the other review columns.
-- `submit_course` can only set `pending_review`. Only `review_course` sets `published`, and it requires an admin.
+- `submit_course` sets `pending_review`. Only `private.publish_course` sets `published`. Nobody can call it directly: `review_course` calls it for an admin, and `submit_course` for a trusted account (FR-70).
+- Only an admin gives trust. Removing a course ends it, because the creator could publish the course again at once. `private.trusted_creators` cannot be read. Only the badge of one account is public, like the badge of an admin (FR-71).
 - Content is locked while a course is `pending_review` or `published`. Otherwise a creator could get approval and then swap the videos.
 - A change to a section, lesson or quiz locks the course row (`private.can_edit_course`), so it cannot slip in while the course is being submitted.
 - `review_course` needs the `submitted_at` the admin looked at. Withdrawing, swapping a video and resubmitting makes the old approval fail.
@@ -155,6 +157,7 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 | Bots can create many guests | Supabase limits guest sign-ins per hour per IP address. The owner chose no CAPTCHA at launch (2026-12-27). Add one if bots appear |
 | That same limit can block a classroom on one Wi-Fi network | Raise the limit in the dashboard before launch |
 | A guest who logs in to another account, or removes the app, leaves the old guest behind | A nightly job deletes guests that were not used for 180 days |
+| Nobody checks a course of a trusted account before learners see it | Chosen by the owner on 2026-12-30. Learners can report it, and an admin can remove it |
 | An admin can approve their own course | Accepted by the owner on 2026-12-27, because there may be only one admin. Decide again when there are more |
 | Watch progress is reported by the phone | Limited by server checks, see [database.md](database.md) |
 

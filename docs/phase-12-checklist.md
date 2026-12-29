@@ -32,6 +32,12 @@ Do this on a real phone, in Arabic and English, with an admin or approved creato
 - [ ] "One attempt only" on a quiz: the app asks before sending, then shows the score without a retry, also after reopening (FR-69, version 1.2.1)
 - Known limit: a guest can start over as a new guest and take such a quiz again. An account cannot.
 
+## Trusted accounts and badges (FR-70, FR-71, version 1.3.0)
+- [ ] Profile > Trusted accounts: add someone by nickname, and take it back
+- [ ] After closing and opening the app, that person sees "Publish" instead of "Submit for review", and the course is on Home at once
+- [ ] Removing one of their courses ends the trust
+- [ ] "Admin" and "Trusted" are next to the name on Home, the course page, reviews and the profile page
+
 ## Known limits
 - The AI cannot watch videos. It reads titles and descriptions, or a pasted text.
 - If typed answers of an entrance exam are not marked, the learner cannot open the course. Creators must look at "Answers to mark" often.

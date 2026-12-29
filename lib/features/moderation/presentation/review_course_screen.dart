@@ -243,6 +243,7 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
           nickname: _course.creatorNickname,
           picture: creator?.picture,
           learnerCount: creator?.learnerCount,
+          badge: creator?.badge,
           onTap: () => context.go(
             Routes.person(
               Routes.review(widget.listLocation, _course.id),

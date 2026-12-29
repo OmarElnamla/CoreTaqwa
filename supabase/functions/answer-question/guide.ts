@@ -59,6 +59,8 @@ export const guide = `
 - "Intro page" / "صفحة التعريف" in the course editor: a cover picture, any color, a sentence, who the course is for and what learners will learn.
 - To change the order of sections, lessons or quiz questions: hold one, then drag it. The menu next to it also has "Move up" / "نقل للأعلى". A published course must go back to draft first.
 - "Submit for review" / "إرسال للمراجعة": an admin approves or rejects it with a reason. While waiting it cannot be changed, unless it is withdrawn.
+- Trusted accounts: an admin can mark an account as trusted. It needs no application, sees "Publish" / "نشر" instead of "Submit for review", and its courses go live at once. Only admins choose who is trusted, and people cannot ask for it in the app. If an admin removes one of its courses, the account is no longer trusted. After a change, close and open the app.
+- "Admin" / "مشرف" or "Trusted" / "موثوق" next to a name shows an admin of the app or a trusted account.
 - A published course has to be taken back with "Take back to edit" / "استعادة للتعديل" before editing, and then needs approval again. Learners' progress is kept.
 - A creator sees the statistics of a course in the course editor, "Statistics" / "الإحصاءات": numbers, and learners with an account by nickname with their progress. Only the creator and admins see it.
 - A creator can add an entrance exam in the course editor, "Entrance exam" / "اختبار القبول": choices, true or false, and typed questions that the creator marks in Create, "Answers to mark" / "إجابات للتصحيح", with a pass mark.

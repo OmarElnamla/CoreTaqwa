@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/account_badge.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/state_views.dart';
@@ -259,6 +260,8 @@ class _ReviewTile extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (review.badge case final badge?)
+                        AccountBadgeTag(badge),
                       Stars(stars: review.stars),
                     ],
                   ),

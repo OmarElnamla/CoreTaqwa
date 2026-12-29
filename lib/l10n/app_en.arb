@@ -1236,5 +1236,50 @@
   "creatorSingleAttemptHelp": "Learners can take the quiz once. Whoever doesn't pass can't complete it or get the certificate.",
   "quizSingleConfirmTitle": "Submit your answers?",
   "quizSingleConfirmBody": "You can take this quiz only once, so you can't change your answers afterwards.",
-  "quizAttemptUsed": "You have used your only attempt."
+  "quizAttemptUsed": "You have used your only attempt.",
+  "badgeAdmin": "Admin",
+  "badgeTrusted": "Trusted",
+  "trustedTitle": "Trusted accounts",
+  "trustedHelp": "Courses from these people go live at once. Nobody checks them first. If you remove one of their courses, they are no longer trusted.",
+  "trustedEmpty": "No trusted accounts yet.",
+  "trustedAdd": "Add an account",
+  "trustedRemove": "Stop trusting",
+  "trustedGive": "Trust this account",
+  "trustedGiveTitle": "Trust {nickname}?",
+  "@trustedGiveTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "trustedRemoveTitle": "Stop trusting {nickname}?",
+  "@trustedRemoveTitle": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "trustedRemoveBody": "New courses will need your approval again. Published courses stay online.",
+  "trustedAdded": "{nickname} is now trusted.",
+  "@trustedAdded": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "trustedRemoved": "{nickname} is no longer trusted.",
+  "@trustedRemoved": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "trustedNotFound": "There is no account with this nickname.",
+  "creatorPublish": "Publish",
+  "creatorPublishHelp": "Your account is trusted, so learners see the course at once.",
+  "creatorReopenTrustedBody": "Learners won't see it until you publish it again. Their progress is kept."
 }

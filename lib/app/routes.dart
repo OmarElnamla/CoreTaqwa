@@ -32,6 +32,7 @@ abstract final class Routes {
   static const editAccount = '$profile/edit';
   static const feedback = '$profile/feedback';
   static const feedbackInbox = '$profile/feedback-inbox';
+  static const trusted = '$profile/trusted';
   static const help = '$profile/help';
   static const deleteAccount = '$profile/delete-account';
 
@@ -108,6 +109,7 @@ String? redirectFor({
       if (path == Routes.nickname ||
           path == Routes.editAccount ||
           path == Routes.feedbackInbox ||
+          path == Routes.trusted ||
           path == Routes.deleteAccount ||
           under(Routes.certificates) ||
           under(Routes.applications) ||

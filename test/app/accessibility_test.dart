@@ -276,6 +276,11 @@ void main() {
       await app.tap(app.l10n.applicationsTitle);
       await check(app, 'applications');
       await app.back();
+      app.moderation.trusted.add('badr-id');
+      app.profiles.nicknames['badr-id'] = 'badr_teacher';
+      await app.tap(app.l10n.trustedTitle);
+      await check(app, 'trusted accounts');
+      await app.back();
       await app.tap(app.l10n.reviewQueue);
       await check(app, 'review queue');
       await app.tap('Waiting course');

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
+import '../../../core/widgets/account_badge.dart';
 import '../domain/review.dart';
 
 final reviewRepositoryProvider = Provider<ReviewRepository>(
@@ -34,7 +35,10 @@ class SupabaseReviewRepository implements ReviewRepository {
         final (rows, rating) = await (
           _client
               .from('course_reviews')
-              .select('user_id, stars, body, reviewer:profiles(nickname)')
+              .select(
+                'user_id, stars, body, author_badge, '
+                'reviewer:profiles(nickname)',
+              )
               .eq('course_id', courseId)
               .order('updated_at', ascending: false)
               .limit(CourseReviews.shown),
@@ -55,6 +59,7 @@ class SupabaseReviewRepository implements ReviewRepository {
                     (row['reviewer'] as Map<String, dynamic>?)?['nickname']
                         as String? ??
                     '',
+                badge: AccountBadge.fromCode(row['author_badge']),
                 stars: row['stars'] as int,
                 body: row['body'] as String,
               ),

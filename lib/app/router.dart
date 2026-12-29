@@ -38,6 +38,7 @@ import '../features/moderation/presentation/report_screen.dart';
 import '../features/moderation/presentation/reports_screen.dart';
 import '../features/moderation/presentation/review_course_screen.dart';
 import '../features/moderation/presentation/review_queue_screen.dart';
+import '../features/moderation/presentation/trusted_accounts_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/profile/presentation/edit_account_screen.dart';
 import '../features/profile/presentation/nickname_screen.dart';
@@ -265,6 +266,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
           page('edit', const EditAccountScreen()),
           page('feedback', const SendFeedbackScreen()),
           page('feedback-inbox', const FeedbackInboxScreen()),
+          page('trusted', const TrustedAccountsScreen()),
           personRoute(),
           page('help', const HelpScreen()),
           page('delete-account', const DeleteAccountScreen()),

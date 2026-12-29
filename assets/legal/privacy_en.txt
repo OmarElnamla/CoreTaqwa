@@ -49,7 +49,7 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 - to protect the app against misuse
 
 # Who can see it
-- Everyone who uses the app, also as a guest, can open your profile page when you have a nickname. It shows your nickname, your profile picture, the text about you and your link. It shows your email only if you turn on "Show my email", and you can turn that off again at any time. If you make courses, it also shows your published courses, your rank and your number of learners.
+- Everyone who uses the app, also as a guest, can open your profile page when you have a nickname. It shows your nickname, your profile picture, the text about you and your link. It shows your email only if you turn on "Show my email", and you can turn that off again at any time. If you make courses, it also shows your published courses, your rank and your number of learners. If you are an admin or an admin marked your account as trusted, everyone sees that next to your nickname.
 - Other users see the reviews you write, with your nickname.
 - The creator of a course can read the answers you type in its quizzes, without your name or nickname. So do not write private information in them.
 - Only you can see the name on your certificates in the app. If you share a certificate, everyone who gets it can read the name.
