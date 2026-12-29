@@ -33,7 +33,6 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 
 ## Next for Claude
 
-- Waiting for the owner's answer: add a line about Trending to the privacy policy (wording proposed on 2026-12-29).
 
 - When the owner has new keys: restart the local Supabase with Google sign-in on.
 - Push the legal pages when the repository and the address exist.

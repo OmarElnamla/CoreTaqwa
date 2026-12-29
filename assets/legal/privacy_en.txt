@@ -37,6 +37,7 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 - to save your progress and show it on every phone where you log in
 - to check quizzes, show results and make certificates
 - to show how many learners a creator has, as a number and a rank
+- to show which courses many learners started in the last 14 days, without showing who they are or how many
 - to send codes when you create an account or reset your password
 - to decide who can make courses
 - to review courses and handle reports
