@@ -41,7 +41,7 @@ Do this on a real phone, in Arabic and English, with an admin or approved creato
 ## Known limits
 - The AI cannot watch videos. It reads titles and descriptions, or a pasted text.
 - If typed answers of an entrance exam are not marked, the learner cannot open the course. Creators must look at "Answers to mark" often.
-- Google Drive limits how often a public file can be opened in a day, and shows a warning page for large files. Such a file does not play in the app.
+- Google Drive limits how often a public file can be opened in a day, and shows a warning page for large files. The app asks Google to skip that page: on 2026-12-30 a public 565 MB MP4 played on the Android 36 emulator, also after a jump to the middle, and parts of a public 1.6 GB file could be read. A much used 4.1 GB file did not play, because Google answered "Quota exceeded". This is not an official interface, so Google can change it. Not tried: playing a 2 GB file, and any Drive file on a real phone.
 - The free plan of Supabase allows 5 GB of downloads a month. One learner who watches a 50 MB video uses 1% of that.
 - Files play only while the lesson is open, not in the background.
 - An email that was shown can have been copied before it was hidden again.

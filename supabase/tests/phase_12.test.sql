@@ -174,5 +174,6 @@ select throws_ok($$select public.get_profile(pg_temp.person('a1'))$$, '42501', n
 select throws_ok($$select public.send_feedback('idea', 'Text')$$, '42501', null, 'not even feedback');
 reset role;
 
+select ok(not ('video/mp4' = any (allowed_mime_types)), 'videos are not uploaded') from storage.buckets where id = 'course-files';
 select * from finish();
 rollback;

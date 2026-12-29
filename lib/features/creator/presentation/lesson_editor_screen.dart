@@ -253,12 +253,11 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
           onChanged: busy ? null : (value) => setState(() => file.isOn = value),
           title: Text(label),
         ),
+        if (file.isOn && !file.isAudio) Text(l10n.creatorVideoDriveHelp),
         if (file.isOn)
           FileSourceField(
             source: file.source,
-            endings: file.isAudio
-                ? CourseFile.audioEndings
-                : CourseFile.videoEndings,
+            endings: file.isAudio ? CourseFile.audioEndings : const [],
             enabled: !busy,
             onChanged: () => setState(() {}),
           ),
@@ -385,7 +384,9 @@ class _NewFile {
   _NewFile({required this.isAudio});
 
   final bool isAudio;
-  final source = FileSource();
+
+  /// Videos are too large for the server, so they stay on Google Drive.
+  late final source = FileSource()..isDrive = !isAudio;
   bool isOn = false;
   bool isSaved = false;
 }

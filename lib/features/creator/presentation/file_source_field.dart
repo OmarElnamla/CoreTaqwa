@@ -53,6 +53,9 @@ class FileSourceField extends ConsumerWidget {
   });
 
   final FileSource source;
+
+  /// The types that can be uploaded. Without any, the file must be on Google
+  /// Drive.
   final List<String> endings;
   final VoidCallback onChanged;
   final bool enabled;
@@ -83,30 +86,31 @@ class FileSourceField extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Spacing.md,
       children: [
-        RadioGroup<bool>(
-          groupValue: source.isDrive,
-          onChanged: (value) {
-            if (!enabled || value == null) return;
-            source.isDrive = value;
-            onChanged();
-          },
-          child: Column(
-            children: [
-              RadioListTile(
-                value: false,
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.fileFromPhone),
-                subtitle: Text(l10n.fileFromPhoneHelp),
-              ),
-              RadioListTile(
-                value: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.fileFromDrive),
-                subtitle: Text(l10n.fileFromDriveHelp),
-              ),
-            ],
+        if (endings.isNotEmpty)
+          RadioGroup<bool>(
+            groupValue: source.isDrive,
+            onChanged: (value) {
+              if (!enabled || value == null) return;
+              source.isDrive = value;
+              onChanged();
+            },
+            child: Column(
+              children: [
+                RadioListTile(
+                  value: false,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.fileFromPhone),
+                  subtitle: Text(l10n.fileFromPhoneHelp),
+                ),
+                RadioListTile(
+                  value: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.fileFromDrive),
+                  subtitle: Text(l10n.fileFromDriveHelp),
+                ),
+              ],
+            ),
           ),
-        ),
         if (source.isDrive)
           TextFormField(
             controller: source.link,

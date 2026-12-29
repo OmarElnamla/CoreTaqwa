@@ -217,7 +217,7 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 |---|---|---|---|
 | **S04 Home** | A filter button next to the search field opens a sheet with language and time. Chips below show what is on, and each can be removed | The button shows how many are on | All |
 | **S15 Lesson** | With more than one source: "YouTube", "Video file", "Sound only". Own files play in a simple player with speed and full screen | One source: no choice. A file that fails: Try again | All |
-| **Lesson form** | An optional YouTube link, a video file and a sound file, each as upload or Google Drive link | At least one is needed, at most 5 files | Creator |
+| **Lesson form** | An optional YouTube link, a video file as Google Drive link, and a sound file as upload or Google Drive link | At least one is needed, at most 5 files | Creator |
 | **Entrance exam** | Typed questions, then "Waiting for the creator" until they are marked | As the quiz | All |
 | **Intro page editor** | Six colors and "Any color" with hue, strength, brightness and a code | A wrong code shows an error | Creator |
 | **S12 Profile** | "Edit account", "See my page", "Send feedback". Admins see "You are an admin" and "Feedback" | Without a nickname: choose one first | All |

@@ -353,14 +353,15 @@ void main() {
     expect(find.text(l10n.creatorSourceMissing), findsOneWidget);
 
     await app.tap(l10n.creatorVideoFile);
-    app.chosenFile = const ChosenFile(name: 'talk.mp4', path: 'x', bytes: 9);
-    await app.tap(l10n.fileChoose);
+    // Videos are never uploaded.
+    expect(find.text(l10n.creatorVideoDriveHelp), findsOneWidget);
+    expect(find.text(l10n.fileFromPhone), findsNothing);
+    expect(find.text(l10n.fileChoose), findsNothing);
+    await app.type(l10n.fileDriveLink, driveLink);
     await app.tap(l10n.fileRights);
     await app.tap(l10n.creatorAudioFile);
-    await app.tester.ensureVisible(find.text(l10n.fileFromDrive).last);
-    await app.tester.tap(find.text(l10n.fileFromDrive).last);
-    await app.tester.pumpAndSettle();
-    await app.type(l10n.fileDriveLink, driveLink);
+    app.chosenFile = const ChosenFile(name: 'talk.mp3', path: 'x', bytes: 9);
+    await app.tap(l10n.fileChoose);
     await app.tester.ensureVisible(find.text(l10n.fileRights).last);
     await app.tester.tap(find.text(l10n.fileRights).last);
     await app.tester.pumpAndSettle();
@@ -376,7 +377,7 @@ void main() {
     expect(lesson.details.isMedia, isTrue);
     expect(
       [for (final file in lesson.recordings) file.title],
-      ['talk', 'Own files'],
+      ['Own files', 'talk'],
     );
     expect([for (final file in lesson.recordings) file.isAudio], [false, true]);
   });

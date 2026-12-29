@@ -447,7 +447,7 @@ Check `user_id <> creator_id`. Index: `(creator_id)`.
 - `lesson_files (id, lesson_id, kind 'book' or 'recording', title, drive_id, path, created_at)`: exactly one of `drive_id` (a file on Google Drive) and `path` (in the bucket `course-files`). One book per book lesson, at most 5 recordings per video lesson. A trigger checks the kind and that the file is in the folder of its own course. Who can read a lesson can read its files.
 - `course_intros (course_id PK, cover_path, color, tagline, audience, outcomes)`: readable by everyone who can see the course, written by its creator while the course can be edited.
 - `private.quiz_writer_uses`: for the limit of 20 AI quiz requests in 24 hours.
-- Private bucket `course-files`: PDF, MP3, M4A, MP4 and PNG (covers), up to 50 MB each, 200 MB per creator, named `<course id>/<random id>.<type>`. Files that no lesson and no intro page uses are listed by `unused_course_files()` after one day, and the function `clean-files` deletes them once a day.
+- Private bucket `course-files`: PDF, MP3, M4A and PNG (covers), and MP4 files from before `20261230230000`, up to 50 MB each, 200 MB per creator, named `<course id>/<random id>.<type>`. Files that no lesson and no intro page uses are listed by `unused_course_files()` after one day, and the function `clean-files` deletes them once a day.
 
 ### Phase 12 tables
 

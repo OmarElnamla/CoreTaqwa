@@ -26,7 +26,6 @@ class CourseFile {
   static const maxRecordings = 5;
 
   static const bookEndings = ['pdf'];
-  static const videoEndings = ['mp4'];
   static const audioEndings = ['mp3', 'm4a'];
 
   final String id;

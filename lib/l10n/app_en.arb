@@ -1134,7 +1134,7 @@
   "profileIsAdmin": "You are an admin",
   "creatorSources": "Video and sound",
   "creatorSourcesHelp": "Add a YouTube link, a video file, a sound file, or more than one. Learners choose what to play. Sound needs much less internet.",
-  "creatorVideoFile": "Add a video file (MP4)",
+  "creatorVideoFile": "Add a video from Google Drive (MP4)",
   "creatorAudioFile": "Add a sound file (MP3)",
   "creatorFileRule": "Only your own files. Files downloaded from YouTube are not allowed.",
   "creatorSourceMissing": "Add a YouTube link, a video file or a sound file.",
@@ -1281,5 +1281,6 @@
   "trustedNotFound": "There is no account with this nickname.",
   "creatorPublish": "Publish",
   "creatorPublishHelp": "Your account is trusted, so learners see the course at once.",
-  "creatorReopenTrustedBody": "Learners won't see it until you publish it again. Their progress is kept."
+  "creatorReopenTrustedBody": "Learners won't see it until you publish it again. Their progress is kept.",
+  "creatorVideoDriveHelp": "Put the MP4 file on your Google Drive, share it with \"Anyone with the link\", then paste the link here. Large videos work too. If very many people open the file in one day, Google can block it for a while."
 }

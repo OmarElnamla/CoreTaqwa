@@ -51,7 +51,6 @@ class SupabaseCourseFileRepository implements CourseFileRepository {
     'pdf': 'application/pdf',
     'mp3': 'audio/mpeg',
     'm4a': 'audio/mp4',
-    'mp4': 'video/mp4',
   };
 
   /// Larger books would fill the phone.

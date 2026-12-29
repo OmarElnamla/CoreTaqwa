@@ -120,7 +120,7 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 ## Files of courses
 
 - The bucket `course-files` is private. A file can be read only by someone who can read a lesson or intro page that uses it, so books of drafts, closed courses and courses behind an entrance exam stay hidden. The app gets a link that works for a short time.
-- Only an approved creator can upload, only to the folder of an own course that can be edited, and only PDF, MP3, M4A, MP4 and PNG up to 50 MB. The app also checks that a book really starts like a PDF.
+- Only an approved creator can upload, only to the folder of an own course that can be edited, and only PDF, MP3, M4A and PNG up to 50 MB. The app also checks that a book really starts like a PDF.
 - A published course cannot get other files without a new review. A file on Google Drive can be changed by its owner after the review, which the app cannot see. Learners can report the course.
 - The function `clean-files` uses the server's own key, which Supabase gives to functions. Anyone with the public key can start it, but it takes no input and only deletes files that nothing used for a day.
 
