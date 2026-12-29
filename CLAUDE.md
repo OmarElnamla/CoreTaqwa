@@ -58,7 +58,7 @@ Security
 - Never put an email or private data in `profiles`, a public view, a log or an error message.
 - Correct answers live only in `answer_keys`. Grade on the server.
 - `security definer` functions go in the `private` schema with `search_path = ''`.
-- Keys for Groq and YouTube exist only as secrets of the functions `organize-course` and `answer-question`. The only thing from a user that may go to an AI is the text of a help question, without emails, links and long numbers. Never save what the YouTube Data API returns.
+- Keys for Groq and YouTube exist only as secrets of the functions `organize-course` and `answer-question`. The only things from a user that may go to an AI are the text of a help question and a creator's instructions to the AI helper, without emails, links and long numbers (`supabase/functions/_shared/private_data.ts`). Never save what the YouTube Data API returns.
 - The app never shows the name of the AI company. It says "an outside AI service", and the privacy policy says "an outside company in the United States".
 - When a screen or rule of the app changes, update `supabase/functions/answer-question/guide.ts`, or the assistant gives wrong answers.
 - Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.

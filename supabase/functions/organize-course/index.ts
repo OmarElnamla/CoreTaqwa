@@ -57,7 +57,7 @@ async function organize(request: Request) {
   await useHelper(request, true);
   const answer = await askGroq(
     groqKey,
-    promptFor(input.language, playlistTitles, videos),
+    promptFor(input.language, playlistTitles, videos, input.instructions),
   );
   return { ...planFrom(answer, videos, input.language), skipped };
 }

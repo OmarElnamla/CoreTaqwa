@@ -33,6 +33,9 @@ class PlanLinks {
   static const maxVideos = 50;
   static const maxPlaylists = 5;
 
+  /// What the creator may ask of the AI. The server has the same limit.
+  static const maxInstructions = 300;
+
   final List<String> playlistIds;
   final List<String> videoIds;
 

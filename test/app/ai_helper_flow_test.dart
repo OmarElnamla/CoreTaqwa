@@ -68,12 +68,14 @@ void main() {
     expect(app.plans.asked, isEmpty);
 
     await app.type(l10n.planLinks, _playlist);
+    await app.type(l10n.planInstructions, 'Two sections, please');
     await tester.ensureVisible(find.text(l10n.planStart));
     await tester.tap(find.text(l10n.planStart));
     await tester.pump();
     expect(find.text(l10n.planWaiting), findsOneWidget);
     await tester.pumpAndSettle();
     expect(app.plans.asked.single.playlistIds, ['PLMnrQYtC5_9M']);
+    expect(app.plans.askedInstructions.single, 'Two sections, please');
 
     expect(find.text(l10n.planReview), findsOneWidget);
     expect(find.text(l10n.planSkipped(2)), findsOneWidget);

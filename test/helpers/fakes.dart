@@ -1203,6 +1203,7 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   CoursePlan? answer;
   AppFailure? nextFailure;
   final asked = <PlanLinks>[];
+  final askedInstructions = <String>[];
   final saved = <CoursePlan>[];
   final reports = <String>[];
 
@@ -1214,8 +1215,13 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   }
 
   @override
-  Future<CoursePlan> organize(PlanLinks links, {required bool isArabic}) async {
+  Future<CoursePlan> organize(
+    PlanLinks links, {
+    required bool isArabic,
+    String instructions = '',
+  }) async {
     asked.add(links);
+    askedInstructions.add(instructions);
     // Long enough for a test to see the waiting text.
     await Future<void>.delayed(const Duration(seconds: 1));
     _maybeFail();

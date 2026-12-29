@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  maxInstructions,
   maxVideos,
   planFrom,
   promptFor,
@@ -30,7 +31,7 @@ test("a request names public videos or playlists once each", () => {
   const id = "jNQXAC9IVRw";
   assert.deepEqual(
     readRequest({ playlist_ids: ["PL1"], video_ids: [id, id], language: "ar" }),
-    { playlistIds: ["PL1"], videoIds: [id], language: "ar" },
+    { playlistIds: ["PL1"], videoIds: [id], language: "ar", instructions: "" },
   );
 });
 
@@ -46,6 +47,8 @@ test("bad requests are refused", () => {
       { ...ok, playlist_ids: ["PL1&key=x"] },
       { ...ok, video_ids: ["short"] },
       { ...ok, video_ids: [5] },
+      { ...ok, instructions: 5 },
+      { ...ok, instructions: "x".repeat(maxInstructions + 1) },
     ]
   ) {
     assert.throws(() => readRequest(body), problem("invalid_request"));
@@ -175,4 +178,19 @@ test("an answer that is not JSON is no plan", () => {
     () => planFrom('{"title":', videos, "en"),
     problem("unavailable"),
   );
+});
+
+test("the creator's wishes go to the AI without private data", () => {
+  const request = readRequest({
+    playlist_ids: ["PL1"],
+    video_ids: [],
+    language: "en",
+    instructions: "  Three sections. Ask me at sam@example.com ",
+  });
+  assert.equal(request.instructions, "Three sections. Ask me at [email]");
+  const prompt = JSON.parse(
+    promptFor("en", [], videos, request.instructions).text,
+  );
+  assert.equal(prompt.teacher_wishes, "Three sections. Ask me at [email]");
+  assert.equal(JSON.parse(promptFor("en", [], videos).text).teacher_wishes, undefined);
 });

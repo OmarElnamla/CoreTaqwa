@@ -8,6 +8,7 @@ import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/list_group.dart';
+import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/course_plan_repository.dart';
 import '../domain/course_plan.dart';
@@ -32,6 +33,7 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
 
   final _form = GlobalKey<FormState>();
   final _links = TextEditingController();
+  final _instructions = TextEditingController();
   final _title = TextEditingController();
   final _description = TextEditingController();
   bool? _chosenArabic;
@@ -49,6 +51,7 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   @override
   void dispose() {
     _links.dispose();
+    _instructions.dispose();
     _title.dispose();
     _description.dispose();
     super.dispose();
@@ -60,7 +63,11 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     await submit(() async {
       final plan = await ref
           .read(coursePlanRepositoryProvider)
-          .organize(PlanLinks.fromText(_links.text), isArabic: _isArabic);
+          .organize(
+            PlanLinks.fromText(_links.text),
+            isArabic: _isArabic,
+            instructions: _instructions.text,
+          );
       if (!mounted) return;
       _title.text = plan.title;
       _description.text = plan.description;
@@ -231,6 +238,23 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         alignLabelWithHint: true,
       ),
       validator: _validateLinks,
+    ),
+    TextFormField(
+      key: const ValueKey('instructions'),
+      controller: _instructions,
+      enabled: !busy,
+      maxLength: PlanLinks.maxInstructions,
+      inputFormatters: const [TextLimit(PlanLinks.maxInstructions)],
+      buildCounter: textLimitCounter(_instructions, PlanLinks.maxInstructions),
+      keyboardType: TextInputType.multiline,
+      minLines: 2,
+      maxLines: 5,
+      decoration: InputDecoration(
+        labelText: l10n.planInstructions,
+        helperText: l10n.planInstructionsHelp,
+        helperMaxLines: 3,
+        alignLabelWithHint: true,
+      ),
     ),
     Text(l10n.planNotice, style: Theme.of(context).textTheme.bodySmall),
     if (failure case final failure?) FailureText(failure),

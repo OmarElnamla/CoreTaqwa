@@ -14,7 +14,11 @@ final coursePlanRepositoryProvider = Provider<CoursePlanRepository>(
 /// fails.
 abstract interface class CoursePlanRepository {
   /// Asks the AI for a plan. It can take up to two minutes, and saves nothing.
-  Future<CoursePlan> organize(PlanLinks links, {required bool isArabic});
+  Future<CoursePlan> organize(
+    PlanLinks links, {
+    required bool isArabic,
+    String instructions = '',
+  });
 
   /// Saves [plan] as a draft, completely or not at all. Returns the ID of the
   /// new course.
@@ -30,26 +34,31 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
   SupabaseClient get _client => Supabase.instance.client;
 
   @override
-  Future<CoursePlan> organize(PlanLinks links, {required bool isArabic}) =>
-      guardSupabase(() async {
-        try {
-          final response = await _client.functions.invoke(
-            'organize-course',
-            body: {
-              'playlist_ids': links.playlistIds,
-              'video_ids': links.videoIds,
-              'language': isArabic ? 'ar' : 'en',
-            },
-          );
-          return coursePlanFromJson(
-            response.data as Map<String, dynamic>,
-            isArabic: isArabic,
-          );
-        } on FunctionException catch (error) {
-          throw planFailure(error);
-        }
-        // A little longer than the server allows itself.
-      }, timeout: const Duration(seconds: 160));
+  Future<CoursePlan> organize(
+    PlanLinks links, {
+    required bool isArabic,
+    String instructions = '',
+  }) => guardSupabase(() async {
+    try {
+      final response = await _client.functions.invoke(
+        'organize-course',
+        body: {
+          'playlist_ids': links.playlistIds,
+          'video_ids': links.videoIds,
+          'language': isArabic ? 'ar' : 'en',
+          if (instructions.trim().isNotEmpty)
+            'instructions': instructions.trim(),
+        },
+      );
+      return coursePlanFromJson(
+        response.data as Map<String, dynamic>,
+        isArabic: isArabic,
+      );
+    } on FunctionException catch (error) {
+      throw planFailure(error);
+    }
+    // A little longer than the server allows itself.
+  }, timeout: const Duration(seconds: 160));
 
   @override
   Future<String> save(CoursePlan plan) => guardSupabase(
