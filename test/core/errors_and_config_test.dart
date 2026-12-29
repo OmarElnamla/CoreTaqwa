@@ -102,5 +102,16 @@ void main() {
         expect(() => release(email: email), throwsStateError, reason: email);
       }
     });
+    test('a release for testers needs https, but no address yet', () {
+      void tester(String url) => Env.validate(
+        url: url,
+        key: 'sb_publishable_x',
+        email: '',
+        isRelease: true,
+        isTest: true,
+      );
+      expect(() => tester(hosted), returnsNormally);
+      expect(() => tester('http://10.0.2.2:54321'), throwsStateError);
+    });
   });
 }

@@ -36,7 +36,7 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 
 ## Download page for testers
 
-https://omarelnamla.github.io/coretaqwa-app/ (public repository `coretaqwa-app`, local copy in `~/dev/coretaqwa-app`), at the owner's request on 2026-12-29. For an update: raise the version in `pubspec.yaml`, run `flutter build apk --profile --target-platform android-arm,android-arm64 --dart-define-from-file=config/env.hosted.json`, and add the file as `CoreTaqwa.apk` to a new release. It is signed with the debug key of this PC, so keep `~/.android/debug.keystore`.
+https://omarelnamla.github.io/coretaqwa-app/ (public repository `coretaqwa-app`, local copy in `~/dev/coretaqwa-app`), at the owner's request on 2026-12-29. For an update: raise the version in `pubspec.yaml`, run `flutter build apk --release --target-platform android-arm,android-arm64 --dart-define-from-file=config/env.hosted.json --dart-define=TEST_BUILD=true` (never `--profile`: Android then lets a computer read the app's saved login), and add the file as `CoreTaqwa.apk` to a new release. It is signed with the debug key of this PC, so keep `~/.android/debug.keystore`.
 
 ## Next for Claude
 

@@ -18,6 +18,10 @@ abstract final class Env {
     'GOOGLE_WEB_CLIENT_ID',
   );
 
+  /// A release build for testers, before the owner has chosen a contact address.
+  /// Never set this for Google Play.
+  static const isTestBuild = bool.fromEnvironment('TEST_BUILD');
+
   /// Shown in test builds until the owner has chosen an address.
   static const missingSupportEmail = 'support-email-not-set@example.invalid';
 
@@ -28,6 +32,7 @@ abstract final class Env {
     String email = supportEmail,
     String googleClientId = googleWebClientId,
     bool isRelease = kReleaseMode,
+    bool isTest = isTestBuild,
   }) {
     if (url.isEmpty || key.isEmpty) {
       throw StateError(
@@ -48,6 +53,7 @@ abstract final class Env {
     if (!url.startsWith('https://')) {
       throw StateError('A release build needs the hosted https SUPABASE_URL.');
     }
+    if (isTest) return;
     if (!RegExp(r'^\S+@\S+\.\S+$').hasMatch(email) ||
         RegExp(r'[@.](example|invalid|test)\b').hasMatch(email)) {
       throw StateError('A release build needs a real SUPPORT_EMAIL.');

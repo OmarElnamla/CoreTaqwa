@@ -135,6 +135,10 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 - The config file is git-ignored. `--dart-define-from-file` keeps values out of git but does not hide them inside the app, so it must never contain a secret.
 - Android backup is turned off for the app, so an old session is not restored to another device.
 
+- A new password can be set only within a day after signing in with a code or password. A stolen old session cannot take the account over, and a password change signs out all other phones. Checked on 2026-12-29 against the local sign-in server.
+- Versions for testers are release builds with `TEST_BUILD=true`. The first two were profile builds, which Android marks as debuggable: someone with the unlocked phone, a cable and developer mode could read the saved login. Fixed in 1.1.1.
+- The database accepts only encrypted connections. GitHub warns about packages with known security problems.
+
 ## Google sign-in
 
 - The server checks Google's signature, that the token was made for this app, and a random value (nonce) that proves this app asked for it.

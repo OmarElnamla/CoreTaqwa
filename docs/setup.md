@@ -64,7 +64,8 @@ The project ref is the part of the dashboard address after `/project/`. `db push
 Open [Sign In / Providers](https://supabase.com/dashboard/project/_/auth/providers):
 1. Turn on **Allow anonymous sign-ins**.
 2. Keep **Allow new users to sign up** on.
-3. Open **Email** and set: **Confirm email** on, minimum password length **8**, password requirements **letters and digits**, email OTP length **6**, email OTP expiration **600** seconds.
+3. Open **Email** and set: **Confirm email** on, minimum password length **8**, password requirements **letters and digits**, email OTP length **6**, email OTP expiration **600** seconds. Also turn on **Secure password change**.
+4. In [Database settings](https://supabase.com/dashboard/project/_/database/settings), turn on **Enforce SSL on incoming connections**.
 
 ### 4. Email sending (SMTP)
 The built-in email service sends 2 emails per hour, only to your own Supabase team, and new free projects cannot edit its templates. So this step is required for the 6-digit codes.
