@@ -23,6 +23,14 @@ final certificatePickerProvider = Provider<Future<Uint8List?> Function()>(
   },
 );
 
+/// The same for the cover of a course. Tests replace it.
+final coverPickerProvider = Provider<Future<Uint8List?> Function()>(
+  (ref) => () async {
+    final bytes = await _pick(1280);
+    return bytes == null ? null : smallPng(bytes);
+  },
+);
+
 /// The server refuses certificate pictures above this size.
 const maxCertificateBytes = 1500000;
 

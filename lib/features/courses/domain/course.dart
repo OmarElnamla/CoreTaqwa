@@ -1,3 +1,6 @@
+import '../../../core/files/course_file.dart';
+import 'course_intro.dart';
+
 /// What Home shows: the searched words, and the language and time of a course.
 typedef CourseFilter = ({String query, bool? isArabic, CourseLength? length});
 
@@ -108,6 +111,7 @@ class Course {
     this.groupLink,
     this.hasEntranceExam = false,
     this.hasEntered = false,
+    this.intro,
   });
 
   final String id;
@@ -135,6 +139,9 @@ class Course {
 
   /// The user passed the entrance exam.
   final bool hasEntered;
+
+  /// What makes its page special. Null when the creator added nothing.
+  final CourseIntro? intro;
 
   /// Until the exam is passed its sections have no lessons.
   bool get needsEntranceExam => hasEntranceExam && !hasEntered;
@@ -171,18 +178,14 @@ class Course {
     groupLink: groupLink,
     hasEntranceExam: hasEntranceExam,
     hasEntered: hasEntered,
+    intro: intro,
     sections: [
       for (final section in sections)
         Section(
           title: section.title,
           lessons: [
             for (final lesson in section.lessons)
-              Lesson(
-                id: lesson.id,
-                title: lesson.title,
-                videoId: lesson.videoId,
-                progress: newer[lesson.id] ?? lesson.progress,
-              ),
+              lesson.withProgress(newer[lesson.id] ?? lesson.progress),
           ],
         ),
     ],
@@ -196,23 +199,52 @@ class Section {
   final List<Lesson> lessons;
 }
 
-/// A video, a video with a quiz, or a quiz alone.
+/// A video or a book, with or without a quiz, or a quiz alone.
 class Lesson {
   const Lesson({
     required this.id,
     required this.title,
     required this.videoId,
+    this.isBook = false,
+    this.files = const [],
+    this.dueAt,
     this.progress = const LessonProgress(),
   });
 
   final String id;
   final String title;
 
-  /// Null for a separate quiz.
+  /// Null for a book and a separate quiz.
   final String? videoId;
+  final bool isBook;
+
+  /// The book, or the recordings of a video.
+  final List<CourseFile> files;
+
+  /// When it should be finished. It stays open afterwards.
+  final DateTime? dueAt;
   final LessonProgress progress;
 
-  bool get isQuiz => videoId == null;
+  bool get isQuiz => videoId == null && !isBook;
+
+  CourseFile? get book => files.where((file) => file.isBook).firstOrNull;
+  List<CourseFile> get recordings => [
+    for (final file in files)
+      if (!file.isBook) file,
+  ];
+
+  bool isLateAt(DateTime now) =>
+      !progress.isCompleted && dueAt != null && !dueAt!.isAfter(now);
+
+  Lesson withProgress(LessonProgress progress) => Lesson(
+    id: id,
+    title: title,
+    videoId: videoId,
+    isBook: isBook,
+    files: files,
+    dueAt: dueAt,
+    progress: progress,
+  );
 }
 
 /// What the server has recorded for one lesson.
@@ -222,12 +254,24 @@ class LessonProgress {
     this.isStarted = false,
     this.isWatched = false,
     this.isCompleted = false,
+    this.pagesRead = 0,
+    this.pageCount,
+    this.lastPage,
   });
 
   final int watchedSeconds;
   final bool isStarted;
 
-  /// 90% of the video was played.
+  /// Different pages of a book.
+  final int pagesRead;
+
+  /// Null until the book was opened.
+  final int? pageCount;
+
+  /// Where the reader stopped.
+  final int? lastPage;
+
+  /// 90% of the video was played, or of the book was read.
   final bool isWatched;
 
   /// Watched, and the quiz, if any, is passed. Never undone.
@@ -239,5 +283,8 @@ class LessonProgress {
     isStarted: true,
     isWatched: isWatched || isCompleted,
     isCompleted: this.isCompleted || isCompleted,
+    pagesRead: pagesRead,
+    pageCount: pageCount,
+    lastPage: lastPage,
   );
 }

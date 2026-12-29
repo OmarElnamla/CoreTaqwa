@@ -4,6 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
+import '../../../core/files/course_file.dart';
+import '../../courses/data/course_repository.dart' show filesFromRows;
+import '../../courses/domain/course_intro.dart';
 import '../domain/creator_application.dart';
 import '../domain/managed_course.dart';
 
@@ -57,6 +60,21 @@ abstract interface class CreatorRepository {
   Future<void> saveEntranceExam(String courseId, List<QuestionDraft> questions);
 
   /// Returns what is missing. Empty means the course was submitted.
+  /// Adds a book or a recording to a lesson, either from Google Drive or
+  /// uploaded before to [path].
+  Future<void> addFile(
+    String lessonId, {
+    required bool isBook,
+    required String title,
+    String? driveId,
+    String? path,
+  });
+
+  /// Also removes an uploaded file itself.
+  Future<void> deleteFile(CourseFile file);
+
+  Future<void> saveIntro(String courseId, CourseIntro intro);
+
   Future<List<CourseProblem>> submit(String courseId);
 
   /// Withdraws a submission, or takes a published course back for editing.
@@ -150,8 +168,11 @@ class SupabaseCreatorRepository implements CreatorRepository {
           'entrance:entrance_questions(type, prompt, position, '
           'answer_choices:entrance_choices(id, label, position), '
           'answer_keys:entrance_answer_keys(choice_id)), '
+          'intro:course_intros(color, tagline, audience, outcomes, cover_path), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
+          'is_book, due_at, '
+          'lesson_files(id, kind, title, drive_id, path, created_at), '
           'questions(type, prompt, position, '
           'answer_choices(id, label, position), answer_keys(choice_id))))',
         )
@@ -215,7 +236,11 @@ class SupabaseCreatorRepository implements CreatorRepository {
       guardSupabase(() async {
         final row = await _client
             .from('lessons')
-            .insert({'section_id': sectionId, ..._lessonValues(details)})
+            .insert({
+              'section_id': sectionId,
+              'is_book': details.isBook,
+              ..._lessonValues(details),
+            })
             .select('id')
             .single();
         return row['id'] as String;
@@ -248,6 +273,58 @@ class SupabaseCreatorRepository implements CreatorRepository {
     'p_exam': quizToJson(questions),
     'p_pass_percent': ManagedCourse.entrancePassPercent,
   });
+
+  @override
+  Future<void> addFile(
+    String lessonId, {
+    required bool isBook,
+    required String title,
+    String? driveId,
+    String? path,
+  }) => guardSupabase(
+    () => _client.from('lesson_files').insert({
+      'lesson_id': lessonId,
+      'kind': isBook ? 'book' : 'recording',
+      'title': title.trim(),
+      'drive_id': driveId,
+      'path': path,
+    }),
+  );
+
+  @override
+  Future<void> deleteFile(CourseFile file) async {
+    await _delete('lesson_files', file.id);
+    final path = file.path;
+    if (path == null) return;
+    try {
+      await guardSupabase(
+        () => _client.storage.from('course-files').remove([path]),
+      );
+    } on AppFailure {
+      // Nobody can open it any more. The daily clean-up removes it.
+    }
+  }
+
+  @override
+  Future<void> saveIntro(String courseId, CourseIntro intro) =>
+      guardSupabase(() async {
+        final intros = _client.from('course_intros');
+        final values = {
+          'color': intro.color.name,
+          'tagline': intro.tagline.trim(),
+          'audience': intro.audience.trim(),
+          'outcomes': intro.outcomes,
+          'cover_path': intro.coverPath,
+        };
+        // Not an upsert, because the course of an intro can never change.
+        final changed = await intros
+            .update(values)
+            .eq('course_id', courseId)
+            .select('course_id');
+        if (changed.isEmpty) {
+          await intros.insert({'course_id': courseId, ...values});
+        }
+      });
 
   @override
   Future<List<CourseProblem>> submit(String courseId) =>
@@ -306,6 +383,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
           lessonCount: row['lesson_count'] as int,
           lastActiveAt: DateTime.parse(row['last_active_at'] as String),
           hasCertificate: row['has_certificate'] as bool,
+          lateCount: row['late_count'] as int,
         ),
     ];
   });
@@ -373,6 +451,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
     'title': details.title.trim(),
     'youtube_video_id': details.videoId,
     'pass_percent': details.passPercent,
+    'due_at': _timeValue(details.dueAt),
   };
 
   Future<void> _call(String function, Map<String, dynamic> params) =>
@@ -423,6 +502,10 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
     for (final question in _ordered(row['entrance'] ?? const <dynamic>[]))
       _question(question),
   ],
+  intro: switch (row['intro']) {
+    final Map<String, dynamic> intro => CourseIntro.fromRow(intro),
+    _ => null,
+  },
   sections: [
     for (final section in _ordered(row['sections']))
       ManagedSection(
@@ -436,7 +519,10 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
                 title: lesson['title'] as String,
                 videoId: lesson['youtube_video_id'] as String?,
                 passPercent: lesson['pass_percent'] as int,
+                isBook: lesson['is_book'] as bool? ?? false,
+                dueAt: _time(lesson['due_at']),
               ),
+              files: filesFromRows(lesson['lesson_files']),
               quiz: [
                 for (final question in _ordered(lesson['questions']))
                   _question(question),

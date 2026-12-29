@@ -3,7 +3,9 @@ import 'package:meta/meta.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/supabase_guard.dart';
+import '../../../core/files/course_file.dart';
 import '../domain/course.dart';
+import '../domain/course_intro.dart';
 
 final courseRepositoryProvider = Provider<CourseRepository>(
   (ref) => SupabaseCourseRepository(),
@@ -104,8 +106,12 @@ class SupabaseCourseRepository implements CourseRepository {
           'has_group, group:course_groups(link), '
           'creator:profiles!courses_creator_id_fkey(nickname), '
           'entrance_questions(id), entrance_passes(user_id), '
+          'intro:course_intros(color, tagline, audience, outcomes, cover_path), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
-          'position, lesson_progress(watched_seconds, watched_at, completed_at)))',
+          'is_book, due_at, position, '
+          'lesson_files(id, kind, title, drive_id, path, created_at), '
+          'lesson_progress(watched_seconds, watched_at, completed_at, '
+          'pages_read, page_count, last_page)))',
         )
         .eq('id', id)
         .eq('status', 'published')
@@ -166,6 +172,10 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
   hasEntranceExam: _hasRows(row['entrance_questions']),
   // RLS limits passes to the user's own.
   hasEntered: row['has_entered'] as bool? ?? _hasRows(row['entrance_passes']),
+  intro: switch (row['intro']) {
+    final Map<String, dynamic> intro => CourseIntro.fromRow(intro),
+    _ => null,
+  },
   sections: [
     for (final section in _ordered(row['sections']))
       Section(
@@ -181,12 +191,26 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
                 id: lesson['id'] as String,
                 title: lesson['title'] as String,
                 videoId: lesson['youtube_video_id'] as String?,
+                isBook: lesson['is_book'] as bool? ?? false,
+                files: filesFromRows(lesson['lesson_files']),
+                dueAt: _time(lesson['due_at']),
                 progress: _progress(lesson['lesson_progress'] as List<dynamic>),
               ),
         ],
       ),
   ],
 );
+
+/// The files of a lesson, the oldest first.
+List<CourseFile> filesFromRows(Object? rows) {
+  final sorted =
+      (rows as List<dynamic>? ?? const []).cast<Map<String, dynamic>>().toList()
+        ..sort(
+          (a, b) =>
+              (a['created_at'] as String).compareTo(b['created_at'] as String),
+        );
+  return [for (final row in sorted) CourseFile.fromRow(row)];
+}
 
 DateTime? _time(Object? value) =>
     value == null ? null : DateTime.parse(value as String);
@@ -203,5 +227,8 @@ LessonProgress _progress(List<dynamic> rows) {
     isStarted: true,
     isWatched: row['watched_at'] != null,
     isCompleted: row['completed_at'] != null,
+    pagesRead: row['pages_read'] as int? ?? 0,
+    pageCount: row['page_count'] as int?,
+    lastPage: row['last_page'] as int?,
   );
 }

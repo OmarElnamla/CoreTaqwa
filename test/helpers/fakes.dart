@@ -1,16 +1,20 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:coretaqwa/core/certificates/certificate_design.dart';
 import 'package:coretaqwa/core/errors/app_failure.dart';
+import 'package:coretaqwa/core/files/course_file.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/certificates/data/certificate_repository.dart';
 import 'package:coretaqwa/features/certificates/domain/certificate.dart';
+import 'package:coretaqwa/features/courses/data/course_file_repository.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/courses/domain/course.dart';
+import 'package:coretaqwa/features/courses/domain/course_intro.dart';
 import 'package:coretaqwa/features/creator/data/course_plan_repository.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
 import 'package:coretaqwa/features/creator/domain/course_plan.dart';
@@ -439,6 +443,106 @@ class FakeProgressRepository implements ProgressRepository {
     saved[lessonId] = progress;
     return (progress: progress, accepted: true);
   }
+
+  /// Pages that were read, by lesson.
+  final pages = <String, Set<int>>{};
+
+  @override
+  Future<LessonProgress> saveBook({
+    required String lessonId,
+    required Set<int> pages,
+    required int lastPage,
+    required int pageCount,
+  }) async {
+    if (failures.isNotEmpty) throw failures.removeAt(0);
+    final read = this.pages.putIfAbsent(lessonId, () => {})..addAll(pages);
+    final isWatched = read.length * 10 >= pageCount * 9;
+    return saved[lessonId] = LessonProgress(
+      isStarted: true,
+      isWatched: isWatched,
+      isCompleted: isWatched && !openQuizzes.contains(lessonId),
+      pagesRead: read.length,
+      pageCount: pageCount,
+      lastPage: lastPage,
+    );
+  }
+}
+
+/// Books and other files, without a server or a real PDF.
+class FakeCourseFileRepository implements CourseFileRepository {
+  /// Names of the uploaded files, by their place.
+  final uploaded = <String, String>{};
+  AppFailure? nextFailure;
+
+  /// Thrown for every book until it is set back to null.
+  AppFailure? bookFailure;
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<String> upload(String courseId, ChosenFile file) async {
+    _maybeFail();
+    final path = '$courseId/file-${uploaded.length}.${file.ending}';
+    uploaded[path] = file.name;
+    return path;
+  }
+
+  @override
+  Future<String> uploadCover(String courseId, Uint8List png) async {
+    _maybeFail();
+    final path = '$courseId/file-${uploaded.length}.png';
+    uploaded[path] = 'cover';
+    return path;
+  }
+
+  @override
+  Future<Uri> downloadAddress(CourseFile file) async {
+    _maybeFail();
+    return file.drivePage ?? Uri.parse('https://files.example/${file.path}');
+  }
+
+  @override
+  Future<String> openBook(
+    CourseFile file, {
+    void Function(double? share)? onProgress,
+  }) async {
+    if (bookFailure case final failure?) throw failure;
+    return 'book.pdf';
+  }
+
+  @override
+  Future<Uint8List> fetchCover(String path) async => _pixel;
+}
+
+final _pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
+  '+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
+
+/// Stands in for the PDF viewer.
+class FakeBook {
+  FakeBook({this.pageCount = 10});
+
+  final int pageCount;
+  late int firstPage;
+  late void Function(int page, int pageCount) _onPage;
+
+  Widget build({
+    required String path,
+    required int firstPage,
+    required void Function(int page, int pageCount) onPage,
+  }) {
+    this.firstPage = firstPage;
+    _onPage = onPage;
+    return const SizedBox.expand();
+  }
+
+  void turnTo(int page) => _onPage(page, pageCount);
 }
 
 /// Grades like the server does.
@@ -756,6 +860,7 @@ class FakeCreatorRepository implements CreatorRepository {
     bool? hasCertificate,
     ({String? link})? group,
     List<QuestionDraft>? entranceExam,
+    CourseIntro? intro,
   }) {
     final old = courses[id]!;
     courses[id] = ManagedCourse(
@@ -773,6 +878,7 @@ class FakeCreatorRepository implements CreatorRepository {
       hasCertificate: hasCertificate ?? old.hasCertificate,
       groupLink: group == null ? old.groupLink : group.link,
       entranceExam: entranceExam ?? old.entranceExam,
+      intro: intro ?? old.intro,
     );
   }
 
@@ -941,7 +1047,12 @@ class FakeCreatorRepository implements CreatorRepository {
       _editLesson(
         id,
         (lesson) => [
-          ManagedLesson(id: id, details: details, quiz: lesson.quiz),
+          ManagedLesson(
+            id: id,
+            details: details,
+            quiz: lesson.quiz,
+            files: lesson.files,
+          ),
         ],
       );
 
@@ -970,9 +1081,69 @@ class FakeCreatorRepository implements CreatorRepository {
       _editLesson(
         lessonId,
         (lesson) => [
-          ManagedLesson(id: lessonId, details: lesson.details, quiz: questions),
+          ManagedLesson(
+            id: lessonId,
+            details: lesson.details,
+            quiz: questions,
+            files: lesson.files,
+          ),
         ],
       );
+
+  @override
+  Future<void> addFile(
+    String lessonId, {
+    required bool isBook,
+    required String title,
+    String? driveId,
+    String? path,
+  }) async => _editLesson(
+    lessonId,
+    (lesson) => [
+      ManagedLesson(
+        id: lessonId,
+        details: lesson.details,
+        quiz: lesson.quiz,
+        files: [
+          ...lesson.files,
+          CourseFile(
+            id: _newId('file'),
+            title: title,
+            isBook: isBook,
+            driveId: driveId,
+            path: path,
+          ),
+        ],
+      ),
+    ],
+  );
+
+  @override
+  Future<void> deleteFile(CourseFile file) async => _editLesson(
+    courses.values
+        .expand((course) => course.sections)
+        .expand((section) => section.lessons)
+        .firstWhere((lesson) => lesson.files.contains(file))
+        .id,
+    (lesson) => [
+      ManagedLesson(
+        id: lesson.id,
+        details: lesson.details,
+        quiz: lesson.quiz,
+        files: [
+          for (final other in lesson.files)
+            if (other.id != file.id) other,
+        ],
+      ),
+    ],
+  );
+
+  @override
+  Future<void> saveIntro(String courseId, CourseIntro intro) async {
+    _maybeFail();
+    if (!courses[courseId]!.status.isEditable) throw const PermissionFailure();
+    replace(courseId, intro: intro);
+  }
 
   @override
   Future<void> saveEntranceExam(
@@ -996,6 +1167,11 @@ class FakeCreatorRepository implements CreatorRepository {
         .expand((section) => section.lessons)
         .any((lesson) => lesson.isQuiz && lesson.quiz.isEmpty)) {
       return [CourseProblem.emptyQuiz];
+    }
+    if (sections
+        .expand((section) => section.lessons)
+        .any((lesson) => lesson.details.isBook && lesson.book == null)) {
+      return [CourseProblem.emptyBook];
     }
     if (_isPast(courses[courseId]!.details.closesAt)) {
       return [CourseProblem.closingPassed];

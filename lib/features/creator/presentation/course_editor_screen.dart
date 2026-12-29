@@ -267,6 +267,62 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
             onPressed: () => context.go(Routes.courseDetails(_course.id)),
             child: Text(l10n.creatorEditDetails),
           ),
+        ListGroup(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: Text(l10n.introTitle),
+              subtitle: Text(
+                _course.intro == null ? l10n.introNone : l10n.introDone,
+              ),
+              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
+              onTap: canEdit
+                  ? () => context.go(Routes.editIntro(_course.id))
+                  : null,
+            ),
+            ListTile(
+              leading: const Icon(Icons.insights_outlined),
+              title: Text(l10n.statsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go(Routes.courseStats(_course.id)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: Text(l10n.entranceTitle),
+              subtitle: Text(
+                _course.entranceExam.isEmpty
+                    ? l10n.creatorEntranceNone
+                    : l10n.creatorEntranceCount(_course.entranceExam.length),
+              ),
+              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
+              onTap: canEdit
+                  ? () => context.go(Routes.editEntranceExam(_course.id))
+                  : null,
+            ),
+            ListTile(
+              leading: const Icon(Icons.workspace_premium_outlined),
+              title: Text(l10n.certificateTitle),
+              subtitle: Text(
+                _course.hasCertificate
+                    ? l10n.certificateOn
+                    : l10n.certificateOff,
+              ),
+              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
+              onTap: canEdit
+                  ? () => context.go(Routes.editCertificate(_course.id))
+                  : null,
+            ),
+            ListTile(
+              leading: const Icon(Icons.groups_outlined),
+              title: Text(l10n.groupTitle),
+              subtitle: _course.groupLink == null
+                  ? Text(l10n.groupNone)
+                  : Text(_course.groupLink!, textDirection: TextDirection.ltr),
+              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
+              onTap: canEdit && !busy ? _editGroup : null,
+            ),
+          ],
+        ),
         if (canEdit &&
             (sections.length > 1 || sections.any((s) => s.lessons.length > 1)))
           Text(l10n.creatorDragHelp),
@@ -318,51 +374,6 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
             icon: const Icon(Icons.add),
             label: Text(l10n.creatorAddSection),
           ),
-        ListGroup(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.insights_outlined),
-              title: Text(l10n.statsTitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go(Routes.courseStats(_course.id)),
-            ),
-            ListTile(
-              leading: const Icon(Icons.fact_check_outlined),
-              title: Text(l10n.entranceTitle),
-              subtitle: Text(
-                _course.entranceExam.isEmpty
-                    ? l10n.creatorEntranceNone
-                    : l10n.creatorEntranceCount(_course.entranceExam.length),
-              ),
-              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
-              onTap: canEdit
-                  ? () => context.go(Routes.editEntranceExam(_course.id))
-                  : null,
-            ),
-            ListTile(
-              leading: const Icon(Icons.workspace_premium_outlined),
-              title: Text(l10n.certificateTitle),
-              subtitle: Text(
-                _course.hasCertificate
-                    ? l10n.certificateOn
-                    : l10n.certificateOff,
-              ),
-              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
-              onTap: canEdit
-                  ? () => context.go(Routes.editCertificate(_course.id))
-                  : null,
-            ),
-            ListTile(
-              leading: const Icon(Icons.groups_outlined),
-              title: Text(l10n.groupTitle),
-              subtitle: _course.groupLink == null
-                  ? Text(l10n.groupNone)
-                  : Text(_course.groupLink!, textDirection: TextDirection.ltr),
-              trailing: canEdit ? const Icon(Icons.chevron_right) : null,
-              onTap: canEdit && !busy ? _editGroup : null,
-            ),
-          ],
-        ),
         if (_problems.isNotEmpty) _ProblemList(problems: _problems),
         if (failure case final failure?) FailureText(failure),
         ...switch (_course.status) {
@@ -515,6 +526,8 @@ class _SectionCard extends StatelessWidget {
                   leading: Icon(
                     lesson.isQuiz
                         ? Icons.quiz_outlined
+                        : lesson.details.isBook
+                        ? Icons.menu_book_outlined
                         : Icons.play_circle_outline,
                   ),
                   title: CourseText(
@@ -522,9 +535,15 @@ class _SectionCard extends StatelessWidget {
                     isArabic: course.isArabic,
                   ),
                   subtitle: Text(
-                    lesson.isQuiz
-                        ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
-                        : l10n.creatorQuestionCount(lesson.quiz.length),
+                    [
+                      lesson.isQuiz
+                          ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
+                          : l10n.creatorQuestionCount(lesson.quiz.length),
+                      if (lesson.recordings.isNotEmpty)
+                        l10n.recordingCount(lesson.recordings.length),
+                      if (lesson.details.dueAt case final dueAt?)
+                        l10n.dueBy(dayAndTime(dueAt, context)),
+                    ].join('\n'),
                   ),
                   trailing: lessonMenu?.call(lesson),
                   onTap: canEdit
@@ -555,6 +574,12 @@ class _SectionCard extends StatelessWidget {
                         context.go(Routes.newQuiz(course.id, section.id)),
                     icon: const Icon(Icons.quiz_outlined),
                     label: Text(l10n.creatorAddQuiz),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        context.go(Routes.newBook(course.id, section.id)),
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: Text(l10n.bookAdd),
                   ),
                 ],
               ),
@@ -596,6 +621,7 @@ class _ProblemList extends StatelessWidget {
                     CourseProblem.noSections => l10n.creatorNoSections,
                     CourseProblem.emptySection => l10n.creatorEmptySection,
                     CourseProblem.emptyQuiz => l10n.creatorEmptyQuiz,
+                    CourseProblem.emptyBook => l10n.creatorEmptyBook,
                     CourseProblem.missingAnswer => l10n.creatorMissingAnswer,
                     CourseProblem.certificateWithoutQuiz =>
                       l10n.creatorCertificateWithoutQuiz,

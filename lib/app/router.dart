@@ -16,10 +16,12 @@ import '../features/certificates/presentation/certificate_screen.dart';
 import '../features/certificates/presentation/certificates_screen.dart';
 import '../features/courses/presentation/course_screen.dart';
 import '../features/creator/presentation/apply_screen.dart';
+import '../features/creator/presentation/book_editor_screen.dart';
 import '../features/creator/presentation/course_editor_screen.dart';
 import '../features/creator/presentation/course_form_screen.dart';
 import '../features/creator/presentation/course_stats_screen.dart';
 import '../features/creator/presentation/create_screen.dart';
+import '../features/creator/presentation/intro_editor_screen.dart';
 import '../features/creator/presentation/lesson_editor_screen.dart';
 import '../features/creator/presentation/marking_screen.dart';
 import '../features/creator/presentation/plan_course_screen.dart';
@@ -177,6 +179,14 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
           sectionId: ids['sectionId']!,
         ),
       ),
+      idPage(
+        'section/:sectionId/new-book',
+        (ids) => NewBookScreen(
+          courseId: ids['courseId']!,
+          sectionId: ids['sectionId']!,
+        ),
+      ),
+      idPage('intro', (ids) => IntroEditorScreen(courseId: ids['courseId']!)),
       idPage(
         Routes.lessonSegment,
         (ids) => LessonEditorScreen.edit(

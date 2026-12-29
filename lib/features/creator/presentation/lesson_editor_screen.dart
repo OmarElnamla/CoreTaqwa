@@ -3,15 +3,21 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/files/course_file.dart';
+import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/managed_course.dart';
 import '../domain/youtube_link.dart';
+import 'book_editor_screen.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
+import 'due_field.dart';
 import 'number_field.dart';
+import 'recording_screen.dart';
 import 'video_link_field.dart';
 
 /// Title, video and pass mark of a new or existing lesson. A separate quiz has
@@ -61,6 +67,8 @@ class LessonEditorScreen extends StatelessWidget {
         final lesson = course.lesson(id);
         return lesson == null
             ? null
+            : lesson.details.isBook
+            ? BookForm(course: course, lesson: lesson)
             : _LessonForm(
                 course: course,
                 lesson: lesson,
@@ -108,6 +116,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
   late final _title = TextEditingController(text: _initial?.title);
   late final _link = TextEditingController(text: _initialLink);
   late final _passPercent = TextEditingController(text: _initialPassPercent);
+  late DateTime? _dueAt = _initial?.dueAt?.toLocal();
 
   @override
   void dispose() {
@@ -120,7 +129,8 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
   bool get _isDirty =>
       _title.text != (_initial?.title ?? '') ||
       _link.text != _initialLink ||
-      _passPercent.text != _initialPassPercent;
+      _passPercent.text != _initialPassPercent ||
+      _dueAt != _initial?.dueAt?.toLocal();
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
@@ -128,6 +138,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       title: _title.text,
       videoId: widget.isQuiz ? null : videoIdFromLink(_link.text)!,
       passPercent: numberFrom(_passPercent.text)!,
+      dueAt: _dueAt,
     );
     final courseId = widget.course.id;
     String? newId;
@@ -153,6 +164,23 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       widget.isQuiz && newId != null
           ? Routes.editQuiz(courseId, newId!)
           : Routes.editCourse(courseId),
+    );
+  }
+
+  Future<void> _deleteRecording(CourseFile file) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showConfirmation(
+      context,
+      title: l10n.recordingDeleteTitle,
+      body: l10n.recordingDeleteBody,
+      confirm: l10n.commonDelete,
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await submit(
+      () => ref
+          .read(managedCourseProvider(widget.course.id).notifier)
+          .run((repository) => repository.deleteFile(file)),
     );
   }
 
@@ -192,6 +220,10 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
                 label: l10n.creatorLink,
                 helper: l10n.creatorLinkHelp,
               ),
+            DueField(
+              dueAt: _dueAt,
+              onChanged: (value) => setState(() => _dueAt = value),
+            ),
             NumberField(
               controller: _passPercent,
               label: l10n.creatorPassMark,
@@ -209,8 +241,48 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
                 icon: const Icon(Icons.quiz_outlined),
                 label: Text(l10n.creatorEditQuiz),
               )
-            else if (!widget.isQuiz)
+            else if (!widget.isQuiz) ...[
               Text(l10n.creatorQuizLater),
+              Text(l10n.recordingLater),
+            ],
+            if (widget.lesson case final lesson? when !widget.isQuiz)
+              ListGroup(
+                children: [
+                  ListTile(
+                    title: Text(l10n.recordingsTitle),
+                    subtitle: Text(l10n.recordingsHelp),
+                  ),
+                  for (final file in lesson.recordings)
+                    ListTile(
+                      leading: Icon(
+                        file.driveId == null
+                            ? Icons.download_outlined
+                            : Icons.add_to_drive,
+                      ),
+                      title: CourseText(
+                        file.title,
+                        isArabic: widget.course.isArabic,
+                      ),
+                      trailing: IconButton(
+                        onPressed: busy ? null : () => _deleteRecording(file),
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: l10n.recordingDelete(file.title),
+                      ),
+                    ),
+                  if (lesson.recordings.length < CourseFile.maxRecordings)
+                    ListTile(
+                      leading: const Icon(Icons.add),
+                      title: Text(l10n.recordingAdd),
+                      onTap: busy
+                          ? null
+                          : () => openNewRecording(
+                              context,
+                              course: widget.course,
+                              lessonId: lesson.id,
+                            ),
+                    ),
+                ],
+              ),
             if (failure case final failure?) FailureText(failure),
             BusyButton(label: l10n.commonSave, busy: busy, onPressed: _save),
           ],

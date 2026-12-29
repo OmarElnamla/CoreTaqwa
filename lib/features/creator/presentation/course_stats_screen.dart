@@ -145,7 +145,13 @@ class _LearnerRow extends StatelessWidget {
       // Nicknames are written left to right in both languages.
       title: Text(learner.nickname, textDirection: TextDirection.ltr),
       subtitle: Text(
-        l10n.statsLearnerProgress(learner.completedCount, learner.lessonCount),
+        [
+          l10n.statsLearnerProgress(
+            learner.completedCount,
+            learner.lessonCount,
+          ),
+          if (learner.lateCount > 0) l10n.statsLate(learner.lateCount),
+        ].join('\n'),
       ),
       trailing: learner.hasCertificate
           ? Tooltip(

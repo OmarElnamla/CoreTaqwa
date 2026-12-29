@@ -1,7 +1,11 @@
 import 'dart:io';
 
+import 'package:coretaqwa/core/files/course_file.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
+import 'package:coretaqwa/core/theme/intro_colors.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
+import 'package:coretaqwa/features/courses/domain/course.dart';
+import 'package:coretaqwa/features/courses/domain/course_intro.dart';
 import 'package:coretaqwa/features/creator/domain/course_plan.dart';
 import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
@@ -101,6 +105,77 @@ void main() {
       await check(app, 'profile of a guest');
       await app.tap(app.l10n.authLogIn);
       await check(app, 'log in', contrast: false);
+      semantics.dispose();
+    });
+
+    testInBothLanguages('books, files and intro, ${theme.name}', (
+      tester,
+      language,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final app = TestApp(
+        tester,
+        language,
+        status: const Registered('member-id', email: 'member@example.com'),
+      );
+      app.settings.values[SettingKey.themeMode] = theme.name;
+      app.profiles.nicknames['member-id'] = 'boss';
+      app.creator.approve('member-id');
+      const file = CourseFile(
+        id: 'file',
+        title: 'Reader',
+        isBook: true,
+        path: 'c/f.pdf',
+      );
+      app.courses.courses.add(
+        Course(
+          id: 'intro',
+          title: 'Course with an intro',
+          description: '',
+          isArabic: false,
+          creatorId: 'creator',
+          creatorNickname: 'badr',
+          intro: const CourseIntro(
+            color: IntroColor.clay,
+            tagline: 'Short and clear',
+            audience: 'Beginners',
+            outcomes: ['One thing'],
+          ),
+          sections: [
+            Section(
+              title: 'Part',
+              lessons: [
+                Lesson(
+                  id: 'book',
+                  title: 'Late book',
+                  videoId: null,
+                  isBook: true,
+                  files: const [file],
+                  dueAt: DateTime(2026),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      final id = await app.creator.createCourse(
+        const CourseDetails(title: 'Own course', isArabic: false),
+      );
+      await app.creator.addSection(id, 'Section');
+      await app.start();
+      await app.tap('Course with an intro');
+      await check(app, 'course with an intro');
+      await app.tap('Late book');
+      await check(app, 'book');
+      await app.back();
+      await app.back();
+      await app.tap(app.l10n.navCreate);
+      await app.tap('Own course');
+      await app.tap(app.l10n.bookAdd);
+      await check(app, 'new book', contrast: false);
+      await app.back();
+      await app.tap(app.l10n.introTitle);
+      await check(app, 'intro editor', contrast: false);
       semantics.dispose();
     });
 

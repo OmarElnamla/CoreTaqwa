@@ -3,6 +3,9 @@ import 'dart:typed_data';
 
 import 'package:coretaqwa/app/app.dart';
 import 'package:coretaqwa/core/certificates/certificate_sharer.dart';
+import 'package:coretaqwa/core/files/book_view.dart';
+import 'package:coretaqwa/core/files/course_file.dart';
+import 'package:coretaqwa/core/files/file_chooser.dart';
 import 'package:coretaqwa/core/links/links.dart';
 import 'package:coretaqwa/core/pictures/picture_picker.dart';
 import 'package:coretaqwa/core/settings/language.dart';
@@ -11,6 +14,7 @@ import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/certificates/data/certificate_repository.dart';
+import 'package:coretaqwa/features/courses/data/course_file_repository.dart';
 import 'package:coretaqwa/features/courses/data/course_repository.dart';
 import 'package:coretaqwa/features/creator/data/course_plan_repository.dart';
 import 'package:coretaqwa/features/creator/data/creator_repository.dart';
@@ -49,6 +53,11 @@ class TestApp {
   final help = FakeHelpRepository();
   late final reviews = FakeReviewRepository(auth, profiles);
   final player = FakePlayer();
+  final files = FakeCourseFileRepository();
+  final book = FakeBook();
+
+  /// The file the user chooses, or null when they choose none.
+  ChosenFile? chosenFile;
 
   /// The picture the user chooses, or null when they choose none.
   Uint8List? avatar = samplePng;
@@ -87,6 +96,10 @@ class TestApp {
           reviewRepositoryProvider.overrideWithValue(reviews),
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
+          courseFileRepositoryProvider.overrideWithValue(files),
+          bookViewBuilderProvider.overrideWithValue(book.build),
+          fileChooserProvider.overrideWithValue((_) async => chosenFile),
+          coverPickerProvider.overrideWithValue(() async => avatar),
           appVersionProvider.overrideWith((ref) => '1.0.0 (1)'),
           certificateRepositoryProvider.overrideWithValue(certificates),
           avatarPickerProvider.overrideWithValue(() async => avatar),

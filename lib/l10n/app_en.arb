@@ -952,5 +952,159 @@
   "planQuizNone": "The title and description say too little for a good quiz. Paste a transcript or notes, or save without a quiz.",
   "planQuizWeak": "Check carefully: the AI has not seen the video. It wrote this from the title and description, so questions or answers can be wrong. You can change them after saving.",
   "planQuizFromText": "Written from your text. The AI can still make mistakes, so check every question and answer.",
-  "planQuizRight": "Correct answer"
+  "planQuizRight": "Correct answer",
+  "bookTitle": "Book",
+  "bookAdd": "Add book",
+  "bookAddIntro": "Learners read the book inside the app, and see how many pages they have read. It must be a PDF file.",
+  "bookOpen": "Open the book",
+  "bookContinue": "Continue from page {page}",
+  "@bookContinue": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "bookReplace": "Use another file",
+  "bookLoading": "Loading the book. Large books take a while.",
+  "bookPage": "Page {page} of {total}",
+  "@bookPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bookPagesRead": "{read} of {total} pages read",
+  "@bookPagesRead": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bookRule": "Read 90% of the pages to complete the book. A page counts after 3 seconds.",
+  "bookRuleQuiz": "Read 90% of the pages and pass the quiz to complete the book. A page counts after 3 seconds.",
+  "bookUnreadable": "The book can't be opened here. It must be a PDF file, and on Google Drive it must be shared with \"Anyone with the link\".",
+  "courseBooks": "{count, plural, =1{1 book} other{{count} books}}",
+  "@courseBooks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizNowRead": "Now read the rest of the book to complete it.",
+  "creatorEmptyBook": "A book has no file. Add one or delete the book.",
+  "fileFromPhone": "Upload from this phone",
+  "fileFromPhoneHelp": "Up to 50 MB",
+  "fileFromDrive": "Link from Google Drive",
+  "fileFromDriveHelp": "For larger files. Share the file with \"Anyone with the link\" first.",
+  "fileDriveLink": "Google Drive link",
+  "fileDriveInvalid": "Paste the link of one file from Google Drive, not of a folder.",
+  "fileChoose": "Choose a file",
+  "fileMissing": "Choose a file first.",
+  "fileRights": "I made this file, or I have permission to share it.",
+  "fileRightsMissing": "You can only add files that you may share.",
+  "fileUploading": "Uploading. Keep the app open.",
+  "fileInvalid": "This file can't be used. Choose another one.",
+  "fileTooLarge": "The file is larger than 50 MB. Put it on Google Drive and paste the link.",
+  "fileRefused": "The file was not uploaded. All your files together can take up to 200 MB. Use Google Drive for more.",
+  "fileDownload": "Download",
+  "fileOpenDrive": "Open in Google Drive",
+  "recordingsTitle": "Files to download",
+  "recordingsSource": "Shared by the creator of the course, not from YouTube.",
+  "recordingsHelp": "Your own MP3 or MP4 recordings of this lesson. Learners can download them.",
+  "recordingAdd": "Add a recording",
+  "recordingIntro": "Add an MP3, M4A or MP4 file of your own. Files downloaded from YouTube are not allowed.",
+  "recordingLater": "After saving, you can also add MP3 or MP4 files for learners to download.",
+  "recordingCount": "{count, plural, =1{1 file to download} other{{count} files to download}}",
+  "@recordingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingDelete": "Delete {title}",
+  "@recordingDelete": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingDeleteTitle": "Delete this file?",
+  "recordingDeleteBody": "Learners can no longer download it.",
+  "dueBy": "Finish by {time}",
+  "@dueBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dueLate": "Late. It was due {time}",
+  "@dueLate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dueSwitch": "Finish by a chosen day",
+  "dueSwitchHelp": "Learners see the day. Afterwards it stays open and shows \"Late\".",
+  "dueLabel": "Finish by",
+  "statsLate": "{count, plural, =1{1 lesson late} other{{count} lessons late}}",
+  "@statsLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "introTitle": "Intro page",
+  "introNone": "Add a color, a picture and what learners will know",
+  "introDone": "On",
+  "introHelp": "This is the top of your course page. It looks like this:",
+  "introColor": "Color",
+  "introColorTeal": "Teal",
+  "introColorBlue": "Blue",
+  "introColorPlum": "Plum",
+  "introColorClay": "Clay",
+  "introColorOlive": "Olive",
+  "introColorSlate": "Slate",
+  "introCoverAdd": "Add a picture",
+  "introCoverChange": "Change the picture",
+  "introCoverRemove": "Remove the picture",
+  "introCoverRule": "Use a picture that you made or may share. A wide picture looks best.",
+  "introTagline": "One sentence about the course",
+  "introTaglineHelp": "Shown below the title.",
+  "introOutcomes": "What you'll learn",
+  "introOutcomesHelp": "One point per line, up to {count}.",
+  "@introOutcomesHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "introOutcomesInvalid": "Write at most {count} lines, each up to {length} characters.",
+  "@introOutcomesInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "introAudience": "Who this course is for"
 }

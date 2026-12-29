@@ -1,3 +1,6 @@
+import '../../../core/files/course_file.dart';
+import '../../courses/domain/course_intro.dart';
+
 /// Where a course is on its way to being public.
 enum CourseStatus {
   draft('draft'),
@@ -109,6 +112,7 @@ class ManagedCourse {
     this.hasCertificate = false,
     this.groupLink,
     this.entranceExam = const [],
+    this.intro,
   });
 
   /// Learners need this score in the entrance exam.
@@ -138,6 +142,9 @@ class ManagedCourse {
   /// Empty when learners can open the lessons at once.
   final List<QuestionDraft> entranceExam;
 
+  /// Null when the creator added nothing to the course page.
+  final CourseIntro? intro;
+
   bool get isUpcoming => _isUpcoming(status, details.opensAt);
   bool get isClosed => _isClosed(status, closesAt);
 
@@ -163,12 +170,13 @@ class ManagedSection {
   final List<ManagedLesson> lessons;
 }
 
-/// A video, a video with a quiz, or a quiz alone.
+/// A video or a book, with or without a quiz, or a quiz alone.
 class ManagedLesson {
   const ManagedLesson({
     required this.id,
     required this.details,
     required this.quiz,
+    this.files = const [],
   });
 
   final String id;
@@ -177,7 +185,16 @@ class ManagedLesson {
   /// Empty when the lesson has no quiz.
   final List<QuestionDraft> quiz;
 
-  bool get isQuiz => details.videoId == null;
+  /// The book, or the recordings of a video.
+  final List<CourseFile> files;
+
+  bool get isQuiz => details.videoId == null && !details.isBook;
+
+  CourseFile? get book => files.where((file) => file.isBook).firstOrNull;
+  List<CourseFile> get recordings => [
+    for (final file in files)
+      if (!file.isBook) file,
+  ];
 }
 
 /// What the creator types about a lesson.
@@ -186,6 +203,8 @@ class LessonDetails {
     required this.title,
     required this.videoId,
     this.passPercent = defaultPassPercent,
+    this.isBook = false,
+    this.dueAt,
   });
 
   static const maxTitle = 100;
@@ -193,9 +212,15 @@ class LessonDetails {
 
   final String title;
 
-  /// Null for a separate quiz.
+  /// Null for a book and a separate quiz.
   final String? videoId;
   final int passPercent;
+
+  /// Chosen once, when the lesson is made.
+  final bool isBook;
+
+  /// When learners should finish it. Null when they can take their time.
+  final DateTime? dueAt;
 }
 
 enum QuestionType {
@@ -290,6 +315,7 @@ enum CourseProblem {
   noSections('no_sections'),
   emptySection('empty_section'),
   emptyQuiz('empty_quiz'),
+  emptyBook('empty_book'),
   missingAnswer('missing_answer'),
   certificateWithoutQuiz('certificate_without_quiz'),
   closingPassed('closing_passed');
@@ -334,6 +360,7 @@ class CourseLearner {
     required this.lessonCount,
     required this.lastActiveAt,
     required this.hasCertificate,
+    this.lateCount = 0,
   });
 
   final String nickname;
@@ -341,4 +368,7 @@ class CourseLearner {
   final int lessonCount;
   final DateTime lastActiveAt;
   final bool hasCertificate;
+
+  /// Lessons that should be finished by now and are not.
+  final int lateCount;
 }

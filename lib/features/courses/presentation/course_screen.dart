@@ -12,6 +12,7 @@ import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/creator_line.dart';
 import '../../../core/widgets/dialogs.dart';
+import '../../../core/widgets/due_tag.dart';
 import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/progress_marker.dart';
 import '../../../core/widgets/progress_summary.dart';
@@ -31,6 +32,7 @@ import '../../quizzes/domain/quiz.dart';
 import '../../reviews/presentation/reviews_section.dart';
 import '../domain/course.dart';
 import '../domain/group_link.dart';
+import 'course_hero.dart';
 import 'course_providers.dart';
 
 /// A course's description and its lessons. Every lesson can be opened.
@@ -206,10 +208,13 @@ class _CourseBody extends StatelessWidget {
         ],
       );
     }
-    final cover = course.lessons
-        .where((lesson) => !lesson.isQuiz)
-        .firstOrNull
-        ?.videoId;
+    // The creator's own picture takes the place of the one from YouTube.
+    final cover = course.intro?.coverPath != null
+        ? null
+        : course.lessons
+              .where((lesson) => lesson.videoId != null)
+              .firstOrNull
+              ?.videoId;
     return ListView(
       padding: const EdgeInsets.all(Spacing.md),
       children: [
@@ -236,18 +241,26 @@ class _CourseIntro extends ConsumerWidget {
     // Only decoration: the nickname stays when it cannot be loaded.
     final creator = ref.watch(creatorCardProvider(course.creatorId)).value;
     final quizzes = course.lessons.where((lesson) => lesson.isQuiz).length;
-    final lessons = course.lessons.length - quizzes;
+    final books = course.lessons.where((lesson) => lesson.isBook).length;
+    final lessons = course.lessons.length - quizzes - books;
     final done = course.lessons
         .where((lesson) => lesson.progress.isCompleted)
         .length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CourseText(
-          course.title,
-          isArabic: course.isArabic,
-          style: theme.textTheme.headlineSmall,
-        ),
+        if (course.intro case final intro?)
+          CourseHero(
+            title: course.title,
+            isArabic: course.isArabic,
+            intro: intro,
+          )
+        else
+          CourseText(
+            course.title,
+            isArabic: course.isArabic,
+            style: theme.textTheme.headlineSmall,
+          ),
         const SizedBox(height: Spacing.sm),
         CreatorLine(
           nickname: course.creatorNickname,
@@ -271,6 +284,11 @@ class _CourseIntro extends ConsumerWidget {
                 icon: Icons.play_circle_outline,
                 label: l10n.courseLessons(lessons),
               ),
+            if (books > 0)
+              Tag(
+                icon: Icons.menu_book_outlined,
+                label: l10n.courseBooks(books),
+              ),
             if (quizzes > 0)
               Tag(
                 icon: Icons.quiz_outlined,
@@ -290,6 +308,10 @@ class _CourseIntro extends ConsumerWidget {
         if (course.description.isNotEmpty) ...[
           const SizedBox(height: Spacing.md),
           CourseText(course.description, isArabic: course.isArabic),
+        ],
+        if (course.intro case final intro?) ...[
+          const SizedBox(height: Spacing.md),
+          CourseOutcomes(intro: intro, isArabic: course.isArabic),
         ],
         if (course.isStarted) ...[
           const SizedBox(height: Spacing.lg),
@@ -549,8 +571,14 @@ class _LessonTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final isDone = lesson.progress.isCompleted;
+    final showsDue = !isDone && lesson.dueAt != null;
     final facts = [
       if (lesson.isQuiz) l10n.quizTitle,
+      if (lesson.isBook)
+        switch (lesson.progress.pageCount) {
+          final count? => l10n.bookPagesRead(lesson.progress.pagesRead, count),
+          null => l10n.bookTitle,
+        },
       if (isDone) l10n.lessonCompleted else if (isNext) l10n.lessonNext,
     ];
     return ListTile(
@@ -566,11 +594,20 @@ class _LessonTile extends StatelessWidget {
             : MarkerState.todo,
       ),
       title: CourseText(lesson.title, isArabic: isArabic),
-      subtitle: facts.isEmpty
+      subtitle: facts.isEmpty && !showsDue
           ? null
           : Wrap(
               spacing: Spacing.md,
-              children: [for (final fact in facts) Text(fact)],
+              runSpacing: Spacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final fact in facts) Text(fact),
+                if (showsDue)
+                  DueTag(
+                    dueAt: lesson.dueAt!,
+                    isLate: lesson.isLateAt(DateTime.now()),
+                  ),
+              ],
             ),
       onTap: onTap,
     );

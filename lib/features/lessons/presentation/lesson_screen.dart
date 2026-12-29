@@ -10,6 +10,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/video/lesson_player.dart';
 import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/due_tag.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/youtube_logo.dart';
@@ -18,8 +19,11 @@ import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../quizzes/presentation/quiz_controller.dart';
 import '../domain/watch_tracker.dart';
+import 'book_progress_controller.dart';
+import 'book_reader_screen.dart';
 import 'progress_controller.dart';
 import 'quiz_section.dart';
+import 'recordings_section.dart';
 
 /// Plays one lesson and records what was watched.
 class LessonScreen extends ConsumerWidget {
@@ -45,7 +49,11 @@ class LessonScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          lesson?.isQuiz ?? false ? l10n.quizTitle : l10n.lessonTitle,
+          lesson?.isQuiz ?? false
+              ? l10n.quizTitle
+              : lesson?.isBook ?? false
+              ? l10n.bookTitle
+              : l10n.lessonTitle,
         ),
       ),
       body: switch (value) {
@@ -62,6 +70,12 @@ class LessonScreen extends ConsumerWidget {
                     course: course,
                     lesson: lesson,
                     videoId: videoId,
+                    courseLocation: courseLocation,
+                  ),
+                  null when lesson.isBook => _BookBody(
+                    key: ValueKey(lessonId),
+                    course: course,
+                    lesson: lesson,
                     courseLocation: courseLocation,
                   ),
                   null => _QuizBody(
@@ -117,6 +131,7 @@ class _QuizBody extends ConsumerWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: Spacing.sm),
+        _Due(lesson: lesson.withProgress(progress)),
         if (progress.isCompleted)
           const _Completed()
         else
@@ -135,6 +150,126 @@ class _QuizBody extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// A book: how much of it was read, and the way to read on.
+class _BookBody extends ConsumerWidget {
+  const _BookBody({
+    required this.course,
+    required this.lesson,
+    required this.courseLocation,
+    super.key,
+  });
+
+  final Course course;
+  final Lesson lesson;
+  final String courseLocation;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final book = lesson.book;
+    if (book == null) {
+      return MessageView(
+        icon: Icons.menu_book_outlined,
+        message: l10n.courseUnavailable,
+      );
+    }
+    final progress =
+        ref.watch(progressControllerProvider).saved[lesson.id] ??
+        lesson.progress;
+    final isUnsaved = ref
+        .watch(bookProgressControllerProvider)
+        .contains(lesson.id);
+    final quiz = ref.watch(quizControllerProvider(lesson.id)).value;
+    final lastPage = progress.lastPage;
+    return ListView(
+      padding: const EdgeInsets.all(Spacing.md),
+      children: [
+        CourseText(
+          lesson.title,
+          isArabic: course.isArabic,
+          style: theme.textTheme.headlineSmall,
+        ),
+        const SizedBox(height: Spacing.sm),
+        _Due(lesson: lesson.withProgress(progress)),
+        if (progress.isCompleted) const _Completed(),
+        const SizedBox(height: Spacing.sm),
+        if (progress.pageCount case final count?) ...[
+          Text(
+            l10n.bookPagesRead(progress.pagesRead, count),
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: Spacing.xs),
+          ExcludeSemantics(
+            child: LinearProgressIndicator(value: progress.pagesRead / count),
+          ),
+          const SizedBox(height: Spacing.sm),
+        ],
+        if (!progress.isCompleted)
+          Text(
+            progress.isWatched
+                ? l10n.lessonPassQuiz
+                : quiz != null
+                ? l10n.bookRuleQuiz
+                : l10n.bookRule,
+            style: theme.textTheme.bodySmall,
+          ),
+        if (isUnsaved)
+          Text(
+            l10n.lessonNotSaved,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          ),
+        const SizedBox(height: Spacing.lg),
+        FilledButton.icon(
+          onPressed: () => openBookReader(
+            context,
+            file: book,
+            lessonId: lesson.id,
+            firstPage: lastPage,
+          ),
+          icon: const Icon(Icons.menu_book_outlined),
+          label: Text(
+            lastPage == null ? l10n.bookOpen : l10n.bookContinue(lastPage),
+          ),
+        ),
+        QuizSection(
+          lessonId: lesson.id,
+          isArabic: course.isArabic,
+          progress: progress,
+          hasVideo: false,
+          isBook: true,
+        ),
+        _NextButton(
+          next: course.lessonAfter(lesson.id),
+          courseLocation: courseLocation,
+        ),
+      ],
+    );
+  }
+}
+
+/// When the item should be finished. Shows nothing without such a day, or when
+/// the item is complete.
+class _Due extends StatelessWidget {
+  const _Due({required this.lesson});
+
+  final Lesson lesson;
+
+  @override
+  Widget build(BuildContext context) => switch (lesson.dueAt) {
+    final dueAt? when !lesson.progress.isCompleted => Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.sm),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: DueTag(dueAt: dueAt, isLate: lesson.isLateAt(DateTime.now())),
+      ),
+    ),
+    _ => const SizedBox.shrink(),
+  };
 }
 
 /// Opens the next lesson or quiz. Shows nothing after the last one.
@@ -267,6 +402,7 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
           style: theme.textTheme.headlineSmall,
         ),
         YouTubeLogo(videoId: widget.videoId),
+        _Due(lesson: lesson.withProgress(progress)),
         _WatchProgress(
           progress: progress,
           durationSeconds: _durationSeconds,
@@ -281,6 +417,10 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
             ),
           ),
         ],
+        RecordingsSection(
+          files: lesson.recordings,
+          isArabic: widget.course.isArabic,
+        ),
         QuizSection(
           lessonId: lesson.id,
           isArabic: widget.course.isArabic,

@@ -60,6 +60,9 @@ abstract final class Routes {
       '${editCourse(courseId)}/section/$sectionId/new-lesson';
   static String newQuiz(String courseId, String sectionId) =>
       '${editCourse(courseId)}/section/$sectionId/new-quiz';
+  static String newBook(String courseId, String sectionId) =>
+      '${editCourse(courseId)}/section/$sectionId/new-book';
+  static String editIntro(String courseId) => '${editCourse(courseId)}/intro';
   static String editLesson(String courseId, String lessonId) =>
       '${editCourse(courseId)}/lesson/$lessonId';
   static String editQuiz(String courseId, String lessonId) =>

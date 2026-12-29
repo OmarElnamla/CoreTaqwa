@@ -21,6 +21,7 @@ class QuizSection extends ConsumerStatefulWidget {
     required this.isArabic,
     required this.progress,
     required this.hasVideo,
+    this.isBook = false,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class QuizSection extends ConsumerStatefulWidget {
 
   /// False for a separate quiz.
   final bool hasVideo;
+
+  /// The quiz is below a book.
+  final bool isBook;
 
   @override
   ConsumerState<QuizSection> createState() => _QuizSectionState();
@@ -79,7 +83,7 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.hasVideo) ...[
+        if (widget.hasVideo || widget.isBook) ...[
           const SizedBox(height: Spacing.lg),
           const Divider(height: 1),
           const SizedBox(height: Spacing.lg),
@@ -122,6 +126,7 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
             result: result,
             isArabic: widget.isArabic,
             hasVideo: widget.hasVideo,
+            isBook: widget.isBook,
             onRetry: () {
               controller.restart();
               _showTop();
@@ -398,6 +403,7 @@ class _Result extends StatelessWidget {
     required this.result,
     required this.isArabic,
     required this.hasVideo,
+    required this.isBook,
     required this.onRetry,
   });
 
@@ -405,6 +411,7 @@ class _Result extends StatelessWidget {
   final QuizResult result;
   final bool isArabic;
   final bool hasVideo;
+  final bool isBook;
   final VoidCallback onRetry;
 
   @override
@@ -440,10 +447,12 @@ class _Result extends StatelessWidget {
                         l10n.quizScore(result.scorePercent),
                         textAlign: TextAlign.center,
                       ),
-                      if (result.isPassed && hasVideo)
+                      if (result.isPassed && (hasVideo || isBook))
                         Text(
                           result.isLessonCompleted
                               ? l10n.quizLessonComplete
+                              : isBook
+                              ? l10n.quizNowRead
                               : l10n.quizNowWatch,
                           textAlign: TextAlign.center,
                         ),

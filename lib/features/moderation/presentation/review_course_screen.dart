@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/certificates/certificate_view.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/files/course_file.dart';
 import '../../../core/links/links.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/video/lesson_player.dart';
@@ -22,9 +23,12 @@ import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../certificates/presentation/certificate_providers.dart';
+import '../../courses/presentation/course_hero.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../creator/domain/managed_course.dart';
 import '../../creator/presentation/creator_providers.dart';
+import '../../lessons/presentation/book_reader_screen.dart';
+import '../../lessons/presentation/recordings_section.dart';
 import '../../profile/presentation/creator_card_provider.dart';
 import '../data/moderation_repository.dart';
 import '../domain/moderation.dart';
@@ -221,11 +225,19 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
     return FormPage(
       title: l10n.reviewTitle,
       children: [
-        CourseText(
-          _course.details.title,
-          isArabic: isArabic,
-          style: theme.textTheme.headlineSmall,
-        ),
+        if (_course.intro case final intro?) ...[
+          CourseHero(
+            title: _course.details.title,
+            isArabic: isArabic,
+            intro: intro,
+          ),
+          CourseOutcomes(intro: intro, isArabic: isArabic),
+        ] else
+          CourseText(
+            _course.details.title,
+            isArabic: isArabic,
+            style: theme.textTheme.headlineSmall,
+          ),
         CreatorLine(
           nickname: _course.creatorNickname,
           picture: creator?.picture,
@@ -308,6 +320,7 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
                   ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
                   : l10n.creatorQuestionCount(lesson.quiz.length),
               videoId: lesson.details.videoId,
+              files: lesson.files,
               quiz: lesson.quiz,
               passPercent: lesson.details.passPercent,
               isArabic: isArabic,
@@ -365,6 +378,7 @@ class _ItemReview extends StatelessWidget {
     required this.isOpen,
     required this.onTap,
     this.subtitle,
+    this.files = const [],
     this.quiz = const [],
     this.passPercent = 0,
   });
@@ -372,8 +386,9 @@ class _ItemReview extends StatelessWidget {
   final Widget title;
   final String? subtitle;
 
-  /// Null for a separate quiz.
+  /// Null for a book and a separate quiz.
   final String? videoId;
+  final List<CourseFile> files;
   final List<QuestionDraft> quiz;
   final int passPercent;
   final bool isArabic;
@@ -391,9 +406,11 @@ class _ItemReview extends StatelessWidget {
             expanded: isOpen,
             child: ListTile(
               leading: Icon(
-                videoId == null
-                    ? Icons.quiz_outlined
-                    : Icons.play_circle_outline,
+                videoId != null
+                    ? Icons.play_circle_outline
+                    : files.isNotEmpty
+                    ? Icons.menu_book_outlined
+                    : Icons.quiz_outlined,
               ),
               title: title,
               subtitle: subtitle == null ? null : Text(subtitle!),
@@ -411,6 +428,15 @@ class _ItemReview extends StatelessWidget {
               ),
               YouTubeLogo(videoId: videoId),
             ],
+            for (final file in files)
+              if (file.isBook)
+                ListTile(
+                  leading: const Icon(Icons.menu_book_outlined),
+                  title: Text(l10n.bookOpen),
+                  onTap: () => openBookReader(context, file: file),
+                )
+              else
+                RecordingTile(file: file, isArabic: isArabic),
             if (quiz.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.all(Spacing.md),

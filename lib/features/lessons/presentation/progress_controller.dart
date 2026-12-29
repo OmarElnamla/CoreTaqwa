@@ -95,6 +95,20 @@ class ProgressController extends Notifier<ProgressState> {
     );
   }
 
+  /// Records what the server saved about a book.
+  void recordBook(String lessonId, LessonProgress progress) {
+    state = ProgressState(
+      saved: {
+        ...state.saved,
+        lessonId: progress.updated(
+          isCompleted: state.saved[lessonId]?.isCompleted ?? false,
+        ),
+      },
+      unsaved: state.unsaved,
+    );
+    ref.invalidate(startedCoursesProvider);
+  }
+
   /// Records a graded quiz, which may have completed the lesson.
   ///
   /// [shown] is used when nothing was saved in this session yet.

@@ -21,6 +21,14 @@ abstract interface class ProgressRepository {
     required List<PlayedRange> ranges,
     required int durationSeconds,
   });
+
+  /// Adds pages of a book that were read, and remembers where the reader is.
+  Future<LessonProgress> saveBook({
+    required String lessonId,
+    required Set<int> pages,
+    required int lastPage,
+    required int pageCount,
+  });
 }
 
 class SupabaseProgressRepository implements ProgressRepository {
@@ -50,6 +58,35 @@ class SupabaseProgressRepository implements ProgressRepository {
         isCompleted: row['completed'] as bool,
       ),
       accepted: row['accepted'] as bool,
+    );
+  });
+
+  @override
+  Future<LessonProgress> saveBook({
+    required String lessonId,
+    required Set<int> pages,
+    required int lastPage,
+    required int pageCount,
+  }) => guardSupabase(() async {
+    final row = await Supabase.instance.client
+        .rpc<dynamic>(
+          'save_book_progress',
+          params: {
+            'p_lesson_id': lessonId,
+            'p_pages': pages.toList(),
+            'p_last_page': lastPage,
+            'p_page_count': pageCount,
+          },
+        )
+        .single();
+    final read = row['pages_read'] as int;
+    return LessonProgress(
+      isStarted: true,
+      isWatched: read * 10 >= pageCount * 9,
+      isCompleted: row['completed'] as bool,
+      pagesRead: read,
+      pageCount: pageCount,
+      lastPage: lastPage,
     );
   });
 }

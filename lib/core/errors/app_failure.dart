@@ -77,6 +77,18 @@ enum ValidationReason {
   /// The creator still has to mark an earlier attempt.
   attemptWaiting,
 
+  /// The app cannot use the chosen file.
+  fileInvalid,
+
+  /// Larger than the server takes.
+  fileTooLarge,
+
+  /// The server took no more files of this creator, or the course is locked.
+  fileRefused,
+
+  /// Not a PDF, or a file on Google Drive that is not public.
+  bookUnreadable,
+
   /// The AI helper found no public video that the app can play.
   planNoVideos,
 
