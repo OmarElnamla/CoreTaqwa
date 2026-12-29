@@ -11,6 +11,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/learning_path.dart';
 import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -64,6 +65,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           children: [
             BrandTitle(
               l10n.navProfile,
+              decoration: const LearningPath(),
               child: _Identity(
                 email: status is Registered ? status.email : null,
                 userId: status.userId,
