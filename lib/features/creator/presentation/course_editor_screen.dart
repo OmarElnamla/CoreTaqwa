@@ -622,6 +622,7 @@ class _ProblemList extends StatelessWidget {
                     CourseProblem.emptySection => l10n.creatorEmptySection,
                     CourseProblem.emptyQuiz => l10n.creatorEmptyQuiz,
                     CourseProblem.emptyBook => l10n.creatorEmptyBook,
+                    CourseProblem.emptyLesson => l10n.creatorEmptyLesson,
                     CourseProblem.missingAnswer => l10n.creatorMissingAnswer,
                     CourseProblem.certificateWithoutQuiz =>
                       l10n.creatorCertificateWithoutQuiz,

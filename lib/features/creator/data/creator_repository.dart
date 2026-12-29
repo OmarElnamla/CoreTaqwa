@@ -66,6 +66,7 @@ abstract interface class CreatorRepository {
     String lessonId, {
     required bool isBook,
     required String title,
+    bool isAudio = false,
     String? driveId,
     String? path,
   });
@@ -171,8 +172,8 @@ class SupabaseCreatorRepository implements CreatorRepository {
           'intro:course_intros(color, tagline, audience, outcomes, cover_path), '
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
-          'is_book, due_at, '
-          'lesson_files(id, kind, title, drive_id, path, created_at), '
+          'is_book, is_media, due_at, '
+          'lesson_files(id, kind, title, drive_id, path, is_audio, created_at), '
           'questions(type, prompt, position, '
           'answer_choices(id, label, position), answer_keys(choice_id))))',
         )
@@ -279,6 +280,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
     String lessonId, {
     required bool isBook,
     required String title,
+    bool isAudio = false,
     String? driveId,
     String? path,
   }) => guardSupabase(
@@ -288,6 +290,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
       'title': title.trim(),
       'drive_id': driveId,
       'path': path,
+      'is_audio': isAudio,
     }),
   );
 
@@ -450,6 +453,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
   Map<String, dynamic> _lessonValues(LessonDetails details) => {
     'title': details.title.trim(),
     'youtube_video_id': details.videoId,
+    'is_media': details.isMedia,
     'pass_percent': details.passPercent,
     'due_at': _timeValue(details.dueAt),
   };
@@ -520,6 +524,7 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
                 videoId: lesson['youtube_video_id'] as String?,
                 passPercent: lesson['pass_percent'] as int,
                 isBook: lesson['is_book'] as bool? ?? false,
+                isMedia: lesson['is_media'] as bool? ?? false,
                 dueAt: _time(lesson['due_at']),
               ),
               files: filesFromRows(lesson['lesson_files']),

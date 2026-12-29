@@ -5,6 +5,7 @@ class CourseFile {
     required this.id,
     required this.title,
     required this.isBook,
+    this.isAudio = false,
     this.driveId,
     this.path,
   }) : assert((driveId == null) != (path == null), 'A file has one place');
@@ -13,6 +14,7 @@ class CourseFile {
     id: row['id'] as String,
     title: row['title'] as String,
     isBook: row['kind'] == 'book',
+    isAudio: row['is_audio'] as bool? ?? false,
     driveId: row['drive_id'] as String?,
     path: row['path'] as String?,
   );
@@ -24,17 +26,19 @@ class CourseFile {
   static const maxRecordings = 5;
 
   static const bookEndings = ['pdf'];
-  static const recordingEndings = ['mp3', 'm4a', 'mp4'];
+  static const videoEndings = ['mp4'];
+  static const audioEndings = ['mp3', 'm4a'];
 
   final String id;
   final String title;
   final bool isBook;
+
+  /// A sound without a picture.
+  final bool isAudio;
   final String? driveId;
 
   /// Where the uploaded file is on the server.
   final String? path;
-
-  bool get isVideo => path?.endsWith('.mp4') ?? false;
 
   /// The page of Google Drive that shows the file. Null for an upload.
   Uri? get drivePage => switch (driveId) {

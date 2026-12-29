@@ -1020,10 +1020,7 @@
   "fileOpenDrive": "Open in Google Drive",
   "recordingsTitle": "Files to download",
   "recordingsSource": "Shared by the creator of the course, not from YouTube.",
-  "recordingsHelp": "Your own MP3 or MP4 recordings of this lesson. Learners can download them.",
-  "recordingAdd": "Add a recording",
-  "recordingIntro": "Add an MP3, M4A or MP4 file of your own. Files downloaded from YouTube are not allowed.",
-  "recordingLater": "After saving, you can also add MP3 or MP4 files for learners to download.",
+  "recordingsHelp": "Your own MP4 or MP3 files of this lesson. Learners can play and download them.",
   "recordingCount": "{count, plural, =1{1 file to download} other{{count} files to download}}",
   "@recordingCount": {
     "placeholders": {
@@ -1136,5 +1133,42 @@
   "colorPickerCodeHelp": "6 letters and digits, such as 2F6F73",
   "colorPickerSample": "This is how your text looks",
   "colorPickerUse": "Use this color",
-  "profileIsAdmin": "You are an admin"
+  "profileIsAdmin": "You are an admin",
+  "creatorSources": "Video and sound",
+  "creatorSourcesHelp": "Add a YouTube link, a video file, a sound file, or more than one. Learners choose what to play. Sound needs much less internet.",
+  "creatorVideoFile": "Add a video file (MP4)",
+  "creatorAudioFile": "Add a sound file (MP3)",
+  "creatorFileRule": "Only your own files. Files downloaded from YouTube are not allowed.",
+  "creatorSourceMissing": "Add a YouTube link, a video file or a sound file.",
+  "creatorTooManyFiles": "{count, plural, other{A lesson can have {count} files.}}",
+  "@creatorTooManyFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorEmptyLesson": "A lesson has no video or sound. Add one or delete the lesson.",
+  "sourceYouTube": "YouTube",
+  "sourceVideo": "Video file",
+  "sourceAudio": "Sound only",
+  "sourceAudioHelp": "Slow internet? Sound needs much less data.",
+  "mediaRule": "Play 90% of the lesson to complete it. Skipped parts don't count.",
+  "mediaRuleQuiz": "Play 90% of the lesson and pass the quiz to complete it. Skipped parts don't count.",
+  "mediaPlayed": "Played {percent}%",
+  "@mediaPlayed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaDone": "You played the lesson",
+  "mediaNotLoaded": "The file couldn't be played. Check your connection and try again, or open it below.",
+  "mediaPlay": "Play",
+  "mediaPause": "Pause",
+  "mediaPosition": "Position",
+  "mediaSpeed": "Speed",
+  "mediaFullScreen": "Full screen",
+  "mediaCloseFullScreen": "Close full screen"
 }

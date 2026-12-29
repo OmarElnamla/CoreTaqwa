@@ -108,8 +108,8 @@ class SupabaseCourseRepository implements CourseRepository {
           'entrance_questions(id), entrance_passes(user_id), '
           'intro:course_intros(color, tagline, audience, outcomes, cover_path), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
-          'is_book, due_at, position, '
-          'lesson_files(id, kind, title, drive_id, path, created_at), '
+          'is_book, is_media, due_at, position, '
+          'lesson_files(id, kind, title, drive_id, path, is_audio, created_at), '
           'lesson_progress(watched_seconds, watched_at, completed_at, '
           'pages_read, page_count, last_page)))',
         )
@@ -192,6 +192,7 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
                 title: lesson['title'] as String,
                 videoId: lesson['youtube_video_id'] as String?,
                 isBook: lesson['is_book'] as bool? ?? false,
+                isMedia: lesson['is_media'] as bool? ?? false,
                 files: filesFromRows(lesson['lesson_files']),
                 dueAt: _time(lesson['due_at']),
                 progress: _progress(lesson['lesson_progress'] as List<dynamic>),

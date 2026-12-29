@@ -2,6 +2,7 @@ import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/files/course_file.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/theme/intro_colors.dart';
+import 'package:coretaqwa/core/widgets/youtube_logo.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/courses/domain/course.dart';
 import 'package:coretaqwa/features/courses/domain/course_intro.dart';
@@ -319,7 +320,7 @@ void main() {
     await app.back();
     await app.tap('My course');
     await app.tap('A video');
-    await app.tap(l10n.recordingAdd);
+    await app.tap(l10n.creatorAudioFile);
     app.chosenFile = const ChosenFile(name: 'talk.mp3', path: 'x', bytes: 9);
     await app.tap(l10n.fileChoose);
     await app.tap(l10n.fileRights);
@@ -328,6 +329,9 @@ void main() {
     ManagedLesson lesson() =>
         app.creator.courses.values.single.sections.single.lessons.single;
     expect(lesson().recordings.single.title, 'talk');
+    expect(lesson().recordings.single.isAudio, isTrue);
+    expect(lesson().details.isMedia, isFalse);
+    await app.tap('A video');
     final delete = find.byTooltip(l10n.recordingDelete('talk'));
     await tester.ensureVisible(delete);
     await tester.pumpAndSettle();
@@ -335,6 +339,99 @@ void main() {
     await tester.pumpAndSettle();
     await app.tap(l10n.commonDelete);
     expect(lesson().recordings, isEmpty);
+  });
+
+  testInBothLanguages('a lesson with a video and a sound, without YouTube', (
+    tester,
+    language,
+  ) async {
+    final app = await creator(tester, language);
+    final l10n = app.l10n;
+    await app.tap(l10n.creatorAddLesson);
+    await app.type(l10n.creatorTitle, 'Own files');
+    await app.tap(l10n.commonSave);
+    expect(find.text(l10n.creatorSourceMissing), findsOneWidget);
+
+    await app.tap(l10n.creatorVideoFile);
+    app.chosenFile = const ChosenFile(name: 'talk.mp4', path: 'x', bytes: 9);
+    await app.tap(l10n.fileChoose);
+    await app.tap(l10n.fileRights);
+    await app.tap(l10n.creatorAudioFile);
+    await app.tester.ensureVisible(find.text(l10n.fileFromDrive).last);
+    await app.tester.tap(find.text(l10n.fileFromDrive).last);
+    await app.tester.pumpAndSettle();
+    await app.type(l10n.fileDriveLink, driveLink);
+    await app.tester.ensureVisible(find.text(l10n.fileRights).last);
+    await app.tester.tap(find.text(l10n.fileRights).last);
+    await app.tester.pumpAndSettle();
+
+    // The lesson is saved, but its files are not. Trying again makes no copy.
+    app.files.nextFailure = const OfflineFailure();
+    await app.tap(l10n.commonSave);
+    expect(find.text(l10n.errorOffline), findsOneWidget);
+    await app.tap(l10n.commonSave);
+    final lesson =
+        app.creator.courses.values.single.sections.single.lessons.single;
+    expect(lesson.isQuiz, isFalse);
+    expect(lesson.details.isMedia, isTrue);
+    expect(
+      [for (final file in lesson.recordings) file.title],
+      ['talk', 'Own files'],
+    );
+    expect([for (final file in lesson.recordings) file.isAudio], [false, true]);
+  });
+
+  testInBothLanguages('a learner chooses between video and sound', (
+    tester,
+    language,
+  ) async {
+    final app = await learner(
+      tester,
+      language,
+      courseWith(const [
+        Lesson(
+          id: 'mixed',
+          title: 'Mixed lesson',
+          videoId: 'jNQXAC9IVRw',
+          files: [
+            CourseFile(
+              id: 'a',
+              title: 'Sound',
+              isBook: false,
+              isAudio: true,
+              path: 'c/a.mp3',
+            ),
+          ],
+        ),
+        Lesson(
+          id: 'own',
+          title: 'Own lesson',
+          videoId: null,
+          isMedia: true,
+          files: [
+            CourseFile(id: 'b', title: 'Film', isBook: false, path: 'c/b.mp4'),
+          ],
+        ),
+      ]),
+    );
+    final l10n = app.l10n;
+    await app.tap('Mixed lesson');
+    expect(app.player.isAudio, isNull);
+    expect(find.byType(YouTubeLogo), findsOneWidget);
+    await app.tap(l10n.sourceAudio);
+    expect(app.player.isAudio, isTrue);
+    expect(find.byType(YouTubeLogo), findsNothing);
+    expect(find.text(l10n.mediaRule), findsOneWidget);
+    await app.tap(l10n.sourceYouTube);
+    expect(app.player.isAudio, isNull);
+
+    await app.back();
+    await app.tap('Own lesson');
+    expect(app.player.isAudio, isFalse);
+    expect(find.text(l10n.sourceVideo), findsNothing);
+    app.player.play(0, 10);
+    await tester.pumpAndSettle();
+    expect(app.progress.saved.keys, contains('own'));
   });
 
   testInBothLanguages('a creator makes an intro page', (

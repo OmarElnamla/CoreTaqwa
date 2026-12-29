@@ -206,6 +206,7 @@ class Lesson {
     required this.title,
     required this.videoId,
     this.isBook = false,
+    this.isMedia = false,
     this.files = const [],
     this.dueAt,
     this.progress = const LessonProgress(),
@@ -214,9 +215,12 @@ class Lesson {
   final String id;
   final String title;
 
-  /// Null for a book and a separate quiz.
+  /// Null for a book, a separate quiz and a lesson with own files only.
   final String? videoId;
   final bool isBook;
+
+  /// The creator's own video or sound, without YouTube.
+  final bool isMedia;
 
   /// The book, or the recordings of a video.
   final List<CourseFile> files;
@@ -225,7 +229,7 @@ class Lesson {
   final DateTime? dueAt;
   final LessonProgress progress;
 
-  bool get isQuiz => videoId == null && !isBook;
+  bool get isQuiz => videoId == null && !isBook && !isMedia;
 
   CourseFile? get book => files.where((file) => file.isBook).firstOrNull;
   List<CourseFile> get recordings => [
@@ -241,6 +245,7 @@ class Lesson {
     title: title,
     videoId: videoId,
     isBook: isBook,
+    isMedia: isMedia,
     files: files,
     dueAt: dueAt,
     progress: progress,

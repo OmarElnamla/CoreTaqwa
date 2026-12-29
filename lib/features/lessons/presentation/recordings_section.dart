@@ -96,9 +96,9 @@ class _RecordingTileState extends ConsumerState<RecordingTile> {
       leading: Icon(
         isDrive
             ? Icons.add_to_drive
-            : file.isVideo
-            ? Icons.movie_outlined
-            : Icons.headphones_outlined,
+            : file.isAudio
+            ? Icons.headphones_outlined
+            : Icons.movie_outlined,
       ),
       title: CourseText(file.title, isArabic: widget.isArabic),
       subtitle: Text(isDrive ? l10n.fileOpenDrive : l10n.fileDownload),

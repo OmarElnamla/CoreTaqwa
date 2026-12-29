@@ -507,6 +507,10 @@ class FakeCourseFileRepository implements CourseFileRepository {
   }
 
   @override
+  Future<Uri> playAddress(CourseFile file) async =>
+      Uri.parse('https://files.example/${file.path}');
+
+  @override
   Future<String> openBook(
     CourseFile file, {
     void Function(double? share)? onProgress,
@@ -655,8 +659,23 @@ class FakePlayer {
     Key? key,
   }) {
     this.videoId = videoId;
+    isAudio = null;
     _onReading = onReading;
     _onProblem = onProblem;
+    return SizedBox(key: key);
+  }
+
+  /// Whether an own sound file is on screen. Null for YouTube.
+  bool? isAudio;
+
+  Widget buildMedia({
+    required Future<Uri> Function() address,
+    required bool isAudio,
+    required ValueChanged<PlayerReading> onReading,
+    Key? key,
+  }) {
+    this.isAudio = isAudio;
+    _onReading = onReading;
     return SizedBox(key: key);
   }
 
@@ -1095,6 +1114,7 @@ class FakeCreatorRepository implements CreatorRepository {
     String lessonId, {
     required bool isBook,
     required String title,
+    bool isAudio = false,
     String? driveId,
     String? path,
   }) async => _editLesson(
@@ -1110,6 +1130,7 @@ class FakeCreatorRepository implements CreatorRepository {
             id: _newId('file'),
             title: title,
             isBook: isBook,
+            isAudio: isAudio,
             driveId: driveId,
             path: path,
           ),

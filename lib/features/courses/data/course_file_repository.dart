@@ -33,6 +33,9 @@ abstract interface class CourseFileRepository {
   /// or the uploaded file itself for a few minutes.
   Future<Uri> downloadAddress(CourseFile file);
 
+  /// An address that the player inside the app can use for some hours.
+  Future<Uri> playAddress(CourseFile file);
+
   /// Downloads a book, unless it is still on the phone, and returns its path.
   /// [onProgress] gets a share from 0 to 1, or null when the size is unknown.
   Future<String> openBook(
@@ -99,9 +102,21 @@ class SupabaseCourseFileRepository implements CourseFileRepository {
     );
   });
 
-  Future<String> _signed(String path, {DownloadBehavior? download}) async {
+  @override
+  Future<Uri> playAddress(CourseFile file) => guardSupabase(
+    () async =>
+        file.driveDownload ??
+        // The player asks for parts of the file while it plays.
+        Uri.parse(await _signed(file.path!, seconds: 6 * 60 * 60)),
+  );
+
+  Future<String> _signed(
+    String path, {
+    DownloadBehavior? download,
+    int seconds = 600,
+  }) async {
     try {
-      return await _files.createSignedUrl(path, 600, download: download);
+      return await _files.createSignedUrl(path, seconds, download: download);
     } on StorageException {
       // The course was closed or changed in the meantime.
       throw const PermissionFailure();

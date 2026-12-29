@@ -408,8 +408,10 @@ class _ItemReview extends StatelessWidget {
               leading: Icon(
                 videoId != null
                     ? Icons.play_circle_outline
-                    : files.isNotEmpty
+                    : files.any((file) => file.isBook)
                     ? Icons.menu_book_outlined
+                    : files.isNotEmpty
+                    ? Icons.movie_outlined
                     : Icons.quiz_outlined,
               ),
               title: title,

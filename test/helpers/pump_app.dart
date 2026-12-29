@@ -11,6 +11,7 @@ import 'package:coretaqwa/core/pictures/picture_picker.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
+import 'package:coretaqwa/core/video/media_player.dart';
 import 'package:coretaqwa/features/auth/data/auth_repository.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/certificates/data/certificate_repository.dart';
@@ -96,6 +97,7 @@ class TestApp {
           reviewRepositoryProvider.overrideWithValue(reviews),
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
+          mediaPlayerBuilderProvider.overrideWithValue(player.buildMedia),
           courseFileRepositoryProvider.overrideWithValue(files),
           bookViewBuilderProvider.overrideWithValue(book.build),
           fileChooserProvider.overrideWithValue((_) async => chosenFile),

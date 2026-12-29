@@ -188,7 +188,8 @@ class ManagedLesson {
   /// The book, or the recordings of a video.
   final List<CourseFile> files;
 
-  bool get isQuiz => details.videoId == null && !details.isBook;
+  bool get isQuiz =>
+      details.videoId == null && !details.isBook && !details.isMedia;
 
   CourseFile? get book => files.where((file) => file.isBook).firstOrNull;
   List<CourseFile> get recordings => [
@@ -204,6 +205,7 @@ class LessonDetails {
     required this.videoId,
     this.passPercent = defaultPassPercent,
     this.isBook = false,
+    this.isMedia = false,
     this.dueAt,
   });
 
@@ -212,12 +214,15 @@ class LessonDetails {
 
   final String title;
 
-  /// Null for a book and a separate quiz.
+  /// Null for a book, a separate quiz and a lesson with own files only.
   final String? videoId;
   final int passPercent;
 
   /// Chosen once, when the lesson is made.
   final bool isBook;
+
+  /// The creator's own video or sound, without YouTube.
+  final bool isMedia;
 
   /// When learners should finish it. Null when they can take their time.
   final DateTime? dueAt;
@@ -316,6 +321,7 @@ enum CourseProblem {
   emptySection('empty_section'),
   emptyQuiz('empty_quiz'),
   emptyBook('empty_book'),
+  emptyLesson('empty_lesson'),
   missingAnswer('missing_answer'),
   certificateWithoutQuiz('certificate_without_quiz'),
   closingPassed('closing_passed');

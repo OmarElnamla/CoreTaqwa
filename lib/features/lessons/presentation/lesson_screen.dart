@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/files/course_file.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/video/lesson_player.dart';
+import '../../../core/video/media_player.dart';
 import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/due_tag.dart';
@@ -15,6 +17,7 @@ import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/youtube_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../courses/data/course_file_repository.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../quizzes/presentation/quiz_controller.dart';
@@ -63,28 +66,32 @@ class LessonScreen extends ConsumerWidget {
                   icon: Icons.visibility_off_outlined,
                   message: l10n.courseUnavailable,
                 )
-              : switch (lesson.videoId) {
-                  final videoId? => _LessonBody(
-                    // A new lesson starts with a new player and tracker.
-                    key: ValueKey(lessonId),
-                    course: course,
-                    lesson: lesson,
-                    videoId: videoId,
-                    courseLocation: courseLocation,
-                  ),
-                  null when lesson.isBook => _BookBody(
-                    key: ValueKey(lessonId),
-                    course: course,
-                    lesson: lesson,
-                    courseLocation: courseLocation,
-                  ),
-                  null => _QuizBody(
-                    key: ValueKey(lessonId),
-                    course: course,
-                    lesson: lesson,
-                    courseLocation: courseLocation,
-                  ),
-                },
+              : lesson.isBook
+              ? _BookBody(
+                  key: ValueKey(lessonId),
+                  course: course,
+                  lesson: lesson,
+                  courseLocation: courseLocation,
+                )
+              : lesson.isQuiz
+              ? _QuizBody(
+                  key: ValueKey(lessonId),
+                  course: course,
+                  lesson: lesson,
+                  courseLocation: courseLocation,
+                )
+              : lesson.videoId == null && lesson.recordings.isEmpty
+              ? MessageView(
+                  icon: Icons.videocam_off_outlined,
+                  message: l10n.courseUnavailable,
+                )
+              : _LessonBody(
+                  // A new lesson starts with a new player and tracker.
+                  key: ValueKey(lessonId),
+                  course: course,
+                  lesson: lesson,
+                  courseLocation: courseLocation,
+                ),
         AsyncValue(hasError: true, isLoading: false) => ErrorView(
           error: value.error!,
           onRetry: () => ref.invalidate(courseProvider(courseId)),
@@ -311,7 +318,6 @@ class _Completed extends StatelessWidget {
 class _LessonBody extends ConsumerStatefulWidget {
   const _LessonBody({
     required this.course,
-    required this.videoId,
     required this.lesson,
     required this.courseLocation,
     super.key,
@@ -319,7 +325,6 @@ class _LessonBody extends ConsumerStatefulWidget {
 
   final Course course;
   final Lesson lesson;
-  final String videoId;
   final String courseLocation;
 
   @override
@@ -329,7 +334,13 @@ class _LessonBody extends ConsumerStatefulWidget {
 class _LessonBodyState extends ConsumerState<_LessonBody> {
   static const _saveEvery = Duration(seconds: 10);
 
-  final _tracker = WatchTracker();
+  var _tracker = WatchTracker();
+
+  /// The own file that plays, or null for the video from YouTube.
+  late CourseFile? _file = widget.lesson.videoId != null
+      ? null
+      : widget.lesson.recordings.where((file) => !file.isAudio).firstOrNull ??
+            widget.lesson.recordings.first;
   // Read once, because `ref` cannot be used in dispose.
   late final _progress = ref.read(progressControllerProvider.notifier);
   late final Timer _timer;
@@ -349,6 +360,17 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
     _timer.cancel();
     _save();
     super.dispose();
+  }
+
+  void _play(CourseFile? file) {
+    if (file?.id == _file?.id) return;
+    _save();
+    setState(() {
+      _file = file;
+      _tracker = WatchTracker();
+      _durationSeconds = 0;
+      _wasPlaying = false;
+    });
   }
 
   void _onReading(PlayerReading reading) {
@@ -378,7 +400,7 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
 
   void _send(List<PlayedRange> ranges) => _progress.add(
     widget.lesson.id,
-    videoId: widget.videoId,
+    videoId: widget.lesson.videoId ?? widget.lesson.id,
     ranges: ranges,
     durationSeconds: _durationSeconds,
   );
@@ -392,46 +414,141 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
     final progress = state.saved[lesson.id] ?? lesson.progress;
     // Watched here, not only below, so scrolling never clears the answers.
     final quiz = ref.watch(quizControllerProvider(lesson.id)).value;
-    return VideoStage(
-      videoId: widget.videoId,
-      onReading: _onReading,
-      children: [
-        CourseText(
-          lesson.title,
-          isArabic: widget.course.isArabic,
-          style: theme.textTheme.headlineSmall,
-        ),
-        YouTubeLogo(videoId: widget.videoId),
-        _Due(lesson: lesson.withProgress(progress)),
-        _WatchProgress(
-          progress: progress,
-          durationSeconds: _durationSeconds,
-          hasQuiz: quiz != null,
-        ),
-        if (state.unsaved.contains(lesson.id)) ...[
-          const SizedBox(height: Spacing.sm),
-          Text(
-            l10n.lessonNotSaved,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.error,
-            ),
+    final file = _file;
+    final children = [
+      _SourceChoice(lesson: lesson, file: file, onChosen: _play),
+      CourseText(
+        lesson.title,
+        isArabic: widget.course.isArabic,
+        style: theme.textTheme.headlineSmall,
+      ),
+      if (file == null) YouTubeLogo(videoId: lesson.videoId!),
+      _Due(lesson: lesson.withProgress(progress)),
+      _WatchProgress(
+        progress: progress,
+        durationSeconds: _durationSeconds,
+        hasQuiz: quiz != null,
+        isOwnFile: file != null,
+      ),
+      if (state.unsaved.contains(lesson.id)) ...[
+        const SizedBox(height: Spacing.sm),
+        Text(
+          l10n.lessonNotSaved,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.error,
           ),
-        ],
-        RecordingsSection(
-          files: lesson.recordings,
-          isArabic: widget.course.isArabic,
-        ),
-        QuizSection(
-          lessonId: lesson.id,
-          isArabic: widget.course.isArabic,
-          progress: progress,
-          hasVideo: true,
-        ),
-        _NextButton(
-          next: widget.course.lessonAfter(lesson.id),
-          courseLocation: widget.courseLocation,
         ),
       ],
+      RecordingsSection(
+        files: lesson.recordings,
+        isArabic: widget.course.isArabic,
+      ),
+      QuizSection(
+        lessonId: lesson.id,
+        isArabic: widget.course.isArabic,
+        progress: progress,
+        hasVideo: true,
+      ),
+      _NextButton(
+        next: widget.course.lessonAfter(lesson.id),
+        courseLocation: widget.courseLocation,
+      ),
+    ];
+    if (file == null) {
+      return VideoStage(
+        videoId: lesson.videoId!,
+        onReading: _onReading,
+        children: children,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ref.watch(mediaPlayerBuilderProvider)(
+          key: ValueKey(file.id),
+          address: () =>
+              ref.read(courseFileRepositoryProvider).playAddress(file),
+          isAudio: file.isAudio,
+          onReading: _onReading,
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(Spacing.md),
+            children: children,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// YouTube, a video file or only sound. Shown when there is a choice.
+class _SourceChoice extends StatelessWidget {
+  const _SourceChoice({
+    required this.lesson,
+    required this.file,
+    required this.onChosen,
+  });
+
+  final Lesson lesson;
+
+  /// Null for YouTube.
+  final CourseFile? file;
+  final ValueChanged<CourseFile?> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final files = lesson.recordings;
+    if (files.length + (lesson.videoId == null ? 0 : 1) < 2) {
+      return const SizedBox.shrink();
+    }
+    // Two files of one kind need their own names.
+    String label(CourseFile file) =>
+        files.where((other) => other.isAudio == file.isAudio).length > 1
+        ? file.title
+        : file.isAudio
+        ? l10n.sourceAudio
+        : l10n.sourceVideo;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Spacing.xs,
+        children: [
+          Wrap(
+            spacing: Spacing.sm,
+            runSpacing: Spacing.xs,
+            children: [
+              if (lesson.videoId != null)
+                ChoiceChip(
+                  avatar: const Icon(Icons.play_circle_outline),
+                  showCheckmark: false,
+                  label: Text(l10n.sourceYouTube),
+                  selected: file == null,
+                  onSelected: (_) => onChosen(null),
+                ),
+              for (final other in files)
+                ChoiceChip(
+                  avatar: Icon(
+                    other.isAudio
+                        ? Icons.headphones_outlined
+                        : Icons.movie_outlined,
+                  ),
+                  showCheckmark: false,
+                  label: Text(label(other)),
+                  selected: file?.id == other.id,
+                  onSelected: (_) => onChosen(other),
+                ),
+            ],
+          ),
+          if (files.any((file) => file.isAudio))
+            Text(
+              l10n.sourceAudioHelp,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -441,11 +558,15 @@ class _WatchProgress extends StatelessWidget {
     required this.progress,
     required this.durationSeconds,
     required this.hasQuiz,
+    required this.isOwnFile,
   });
 
   final LessonProgress progress;
   final int durationSeconds;
   final bool hasQuiz;
+
+  /// Not a video from YouTube, so it can be only sound.
+  final bool isOwnFile;
 
   /// For example 2:05.
   static String _minutes(int seconds) =>
@@ -460,7 +581,10 @@ class _WatchProgress extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.lessonVideoWatched, style: theme.textTheme.titleMedium),
+          Text(
+            isOwnFile ? l10n.mediaDone : l10n.lessonVideoWatched,
+            style: theme.textTheme.titleMedium,
+          ),
           const SizedBox(height: Spacing.xs),
           Text(l10n.lessonPassQuiz),
         ],
@@ -474,7 +598,9 @@ class _WatchProgress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (percent != null) ...[
-          Text(l10n.lessonWatched(percent)),
+          Text(
+            isOwnFile ? l10n.mediaPlayed(percent) : l10n.lessonWatched(percent),
+          ),
           const SizedBox(height: Spacing.xs),
           LinearProgressIndicator(value: percent / 100),
           const SizedBox(height: Spacing.sm),
@@ -482,10 +608,12 @@ class _WatchProgress extends StatelessWidget {
           Text(l10n.lessonWatchedTime(_minutes(progress.watchedSeconds))),
           const SizedBox(height: Spacing.sm),
         ],
-        Text(
-          hasQuiz ? l10n.lessonRuleQuiz : l10n.lessonRule,
-          style: theme.textTheme.bodySmall,
-        ),
+        Text(switch ((isOwnFile, hasQuiz)) {
+          (true, true) => l10n.mediaRuleQuiz,
+          (true, false) => l10n.mediaRule,
+          (false, true) => l10n.lessonRuleQuiz,
+          (false, false) => l10n.lessonRule,
+        }, style: theme.textTheme.bodySmall),
       ],
     );
   }
