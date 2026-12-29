@@ -50,9 +50,9 @@ select throws_ok($$select public.save_entrance_exam('1a000000-0000-0000-0000-000
   '[{"type":"true_false","prompt":"Yes?","correct":0}]', 70)$$, '42501', null,
   'only the owner saves an exam');
 select pg_temp.login('a1');
-select throws_ok($$select public.save_entrance_exam('1a000000-0000-0000-0000-000000000001',
-  '[{"type":"typed","prompt":"Name?"}]', 70)$$, '22023', null,
-  'no typed questions, so it is graded at once');
+select lives_ok($$select public.save_entrance_exam('1a000000-0000-0000-0000-000000000001',
+  '[{"type":"typed","prompt":"Name?"}]', 70)$$,
+  'typed questions, which the creator marks');
 select throws_ok($$select public.save_entrance_exam('1a000000-0000-0000-0000-000000000001',
   '[{"type":"true_false","prompt":"Yes?","correct":0}]', 0)$$, '22023', null,
   'the pass mark is between 1 and 100');
