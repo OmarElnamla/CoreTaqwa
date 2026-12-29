@@ -46,7 +46,7 @@ Check current versions and official docs before adding or using a package. Do no
 
 ## Out of scope
 
-Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website.
+Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website (one download page for testers exists, see `progress/status.md`).
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 
