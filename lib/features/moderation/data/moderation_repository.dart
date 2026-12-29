@@ -49,6 +49,9 @@ abstract interface class ModerationRepository {
   /// Takes down a published course and closes its open reports.
   Future<void> remove(String courseId, String reason);
   Future<void> dismissReport(String id);
+
+  /// Removes a review and closes the reports about it.
+  Future<void> removeReview(String courseId, String userId);
   Future<String?> fetchCreatorEmail(String creatorId);
   Future<void> removePicture(String userId);
 
@@ -161,7 +164,8 @@ class SupabaseModerationRepository implements ModerationRepository {
     final rows = await _client
         .from('reports')
         .select(
-          'id, course_id, reason, details, course:courses(title, language)',
+          'id, course_id, reason, details, review_user_id, '
+          'course:courses(title, language)',
         )
         .eq('status', 'open')
         .order('course_id', ascending: true)
@@ -178,6 +182,7 @@ class SupabaseModerationRepository implements ModerationRepository {
               (row['course'] as Map<String, dynamic>?)?['language'] == 'ar',
           reason: ReportReason.fromCode(row['reason'] as String),
           details: row['details'] as String,
+          reviewUserId: row['review_user_id'] as String?,
         ),
     ];
   });
@@ -206,6 +211,14 @@ class SupabaseModerationRepository implements ModerationRepository {
   @override
   Future<void> remove(String courseId, String reason) =>
       _decide('remove_course', {'p_course_id': courseId, 'p_reason': reason});
+
+  @override
+  Future<void> removeReview(String courseId, String userId) => guardSupabase(
+    () => _client.rpc<void>(
+      'remove_review',
+      params: {'p_course_id': courseId, 'p_user_id': userId},
+    ),
+  );
 
   @override
   Future<void> dismissReport(String id) => guardSupabase(

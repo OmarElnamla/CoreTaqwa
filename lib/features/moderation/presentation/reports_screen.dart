@@ -6,6 +6,7 @@ import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
@@ -30,6 +31,31 @@ class ReportsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _removeReview(
+    BuildContext context,
+    WidgetRef ref,
+    Report report,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showConfirmation(
+      context,
+      title: l10n.reviewDeleteTitle,
+      body: l10n.reviewDeleteBody,
+      confirm: l10n.reviewDelete,
+      isDestructive: true,
+    );
+    if (!confirmed) return;
+    try {
+      await ref.read(openReportsProvider.notifier).removeReview(report);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.reviewDeleted)));
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(asFailure(error), l10n))),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -43,6 +69,7 @@ class ReportsScreen extends ConsumerWidget {
         itemBuilder: (report) => _ReportCard(
           report: report,
           onDismiss: () => _dismiss(context, ref, report.id),
+          onRemoveReview: () => _removeReview(context, ref, report),
         ),
       ),
     );
@@ -50,10 +77,15 @@ class ReportsScreen extends ConsumerWidget {
 }
 
 class _ReportCard extends StatelessWidget {
-  const _ReportCard({required this.report, required this.onDismiss});
+  const _ReportCard({
+    required this.report,
+    required this.onDismiss,
+    required this.onRemoveReview,
+  });
 
   final Report report;
   final VoidCallback onDismiss;
+  final VoidCallback onRemoveReview;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +121,11 @@ class _ReportCard extends StatelessWidget {
                     onPressed: () =>
                         context.go(Routes.review(Routes.reports, courseId)),
                     child: Text(l10n.reportOpenCourse),
+                  ),
+                if (report.reviewUserId != null && report.courseId != null)
+                  TextButton(
+                    onPressed: onRemoveReview,
+                    child: Text(l10n.reviewDelete),
                   ),
                 TextButton(
                   onPressed: onDismiss,

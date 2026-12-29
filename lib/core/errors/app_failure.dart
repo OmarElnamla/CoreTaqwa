@@ -97,4 +97,7 @@ enum ValidationReason {
 
   /// More quiz attempts than the server allows in an hour.
   tooManyAttempts,
+
+  /// A review with a link or an email address, or too long.
+  reviewInvalid,
 }

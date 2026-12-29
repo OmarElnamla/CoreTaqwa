@@ -28,6 +28,7 @@ import '../../lessons/presentation/quiz_section.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../profile/presentation/creator_card_provider.dart';
 import '../../quizzes/domain/quiz.dart';
+import '../../reviews/presentation/reviews_section.dart';
 import '../domain/course.dart';
 import '../domain/group_link.dart';
 import 'course_providers.dart';
@@ -188,6 +189,8 @@ class _CourseBody extends StatelessWidget {
             ],
           ),
         ],
+      if (course.opensAt == null) ReviewsSection(course: course),
+      const SizedBox(height: Spacing.lg),
     ];
     if (course.trailerVideoId case final trailer?) {
       return VideoStage(

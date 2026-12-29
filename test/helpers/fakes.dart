@@ -25,6 +25,8 @@ import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/profile/domain/creator_card.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
+import 'package:coretaqwa/features/reviews/data/review_repository.dart';
+import 'package:coretaqwa/features/reviews/domain/review.dart';
 import 'package:flutter/widgets.dart';
 
 class FakeSettingsStore implements SettingsStore {
@@ -1280,6 +1282,18 @@ class FakeModerationRepository implements ModerationRepository {
     reports.removeWhere((report) => report.courseId == courseId);
   }
 
+  /// Reviews removed by an admin, as 'courseId/userId'.
+  final removedReviews = <String>[];
+
+  @override
+  Future<void> removeReview(String courseId, String userId) async {
+    _maybeFail();
+    removedReviews.add('$courseId/$userId');
+    reports.removeWhere(
+      (report) => report.courseId == courseId && report.reviewUserId == userId,
+    );
+  }
+
   @override
   Future<void> dismissReport(String id) async {
     _maybeFail();
@@ -1386,5 +1400,75 @@ class FakeHelpRepository implements HelpRepository {
   }) async {
     _maybeFail();
     reports.add('$details|$question|$answer');
+  }
+}
+
+class FakeReviewRepository implements ReviewRepository {
+  FakeReviewRepository(this._auth, this._profiles);
+
+  final FakeAuthRepository _auth;
+  final FakeProfileRepository _profiles;
+
+  /// Reviews by course ID, the newest first.
+  final reviews = <String, List<CourseReview>>{};
+
+  /// The average and count the server would show, by course ID.
+  final ratings = <String, (double, int)>{};
+  final reported = <String>[];
+  AppFailure? nextFailure;
+
+  void _maybeFail() {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<CourseReviews> fetchReviews(String courseId) async {
+    _maybeFail();
+    final rating = ratings[courseId];
+    return CourseReviews(
+      reviews: [...?reviews[courseId]],
+      average: rating?.$1,
+      count: rating?.$2 ?? 0,
+    );
+  }
+
+  @override
+  Future<void> save(
+    String courseId, {
+    required int stars,
+    required String body,
+  }) async {
+    _maybeFail();
+    if (body.contains('http') || body.contains('@')) {
+      throw const ValidationFailure(ValidationReason.reviewInvalid);
+    }
+    final userId = _auth.currentStatus.userId!;
+    final list = reviews.putIfAbsent(courseId, () => [])
+      ..removeWhere((review) => review.authorId == userId);
+    list.insert(
+      0,
+      CourseReview(
+        authorId: userId,
+        nickname: _profiles.nicknames[userId] ?? '',
+        stars: stars,
+        body: body.trim(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteMine(String courseId) async {
+    _maybeFail();
+    final userId = _auth.currentStatus.userId;
+    reviews[courseId]?.removeWhere((review) => review.authorId == userId);
+  }
+
+  @override
+  Future<void> report(String courseId, String authorId) async {
+    _maybeFail();
+    reported.add('$courseId/$authorId');
   }
 }

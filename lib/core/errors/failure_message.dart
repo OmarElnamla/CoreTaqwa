@@ -37,5 +37,6 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) =>
         ValidationReason.helpLimit => l10n.helpLimit,
         ValidationReason.helpUnavailable => l10n.helpUnavailable,
         ValidationReason.tooManyAttempts => l10n.quizTooMany,
+        ValidationReason.reviewInvalid => l10n.reviewInvalid,
       },
     };

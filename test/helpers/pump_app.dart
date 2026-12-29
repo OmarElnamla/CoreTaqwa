@@ -19,6 +19,7 @@ import 'package:coretaqwa/features/lessons/data/progress_repository.dart';
 import 'package:coretaqwa/features/moderation/data/moderation_repository.dart';
 import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
+import 'package:coretaqwa/features/reviews/data/review_repository.dart';
 import 'package:coretaqwa/features/settings/presentation/legal_screen.dart';
 import 'package:coretaqwa/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,6 +47,7 @@ class TestApp {
   late final certificates = FakeCertificateRepository(creator);
   late final moderation = FakeModerationRepository(creator, courses, profiles);
   final help = FakeHelpRepository();
+  late final reviews = FakeReviewRepository(auth, profiles);
   final player = FakePlayer();
 
   /// The picture the user chooses, or null when they choose none.
@@ -82,6 +84,7 @@ class TestApp {
           creatorRepositoryProvider.overrideWithValue(creator),
           coursePlanRepositoryProvider.overrideWithValue(plans),
           helpRepositoryProvider.overrideWithValue(help),
+          reviewRepositoryProvider.overrideWithValue(reviews),
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
           appVersionProvider.overrideWith((ref) => '1.0.0 (1)'),
