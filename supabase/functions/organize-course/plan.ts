@@ -1,8 +1,10 @@
 import { withoutPrivateData } from "../_shared/private_data.ts";
+import { PlanError } from "../_shared/problem.ts";
+import { maxVideos, type Video } from "../_shared/youtube.ts";
+
 // What the helper accepts and returns. No network and no secrets here, so that
 // tests can run it alone.
 
-export const maxVideos = 50;
 export const maxPlaylists = 5;
 export const maxTitle = 100;
 export const maxDescription = 2000;
@@ -10,38 +12,12 @@ export const maxDescription = 2000;
 /** What the creator may ask of the AI, in characters. */
 export const maxInstructions = 300;
 
-/** Why there is no plan. The app has a text for each. */
-export type Problem =
-  | "invalid_request"
-  | "not_logged_in"
-  | "not_allowed"
-  | "limit_reached"
-  | "no_videos"
-  | "too_many_videos"
-  | "unavailable";
-
-export class PlanError extends Error {
-  readonly problem: Problem;
-
-  constructor(problem: Problem) {
-    super(problem);
-    this.problem = problem;
-  }
-}
-
 export interface PlanRequest {
   playlistIds: string[];
   videoIds: string[];
   language: "ar" | "en";
   /** Empty when the creator wrote none. */
   instructions: string;
-}
-
-/** A public video, as YouTube describes it. */
-export interface Video {
-  id: string;
-  title: string;
-  description: string;
 }
 
 export interface Plan {

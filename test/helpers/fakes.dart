@@ -1322,6 +1322,13 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   final asked = <PlanLinks>[];
   final askedInstructions = <String>[];
   final saved = <CoursePlan>[];
+
+  /// What the AI drafts, by video.
+  var quizzes = <String, List<QuestionDraft>>{};
+  var textQuiz = <QuestionDraft>[];
+  final quizGroups = <List<String>>[];
+  final texts = <String>[];
+  AppFailure? nextQuizFailure;
   final reports = <String>[];
 
   void _maybeFail() {
@@ -1349,6 +1356,34 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
       sections: answer!.sections,
       skipped: answer!.skipped,
     );
+  }
+
+  void _maybeFailQuiz() {
+    if (nextQuizFailure case final failure?) {
+      nextQuizFailure = null;
+      throw failure;
+    }
+  }
+
+  @override
+  Future<Map<String, List<QuestionDraft>>> draftQuizzes(
+    List<String> videoIds, {
+    required bool isArabic,
+  }) async {
+    quizGroups.add(videoIds);
+    _maybeFailQuiz();
+    return {for (final id in videoIds) id: quizzes[id] ?? const []};
+  }
+
+  @override
+  Future<List<QuestionDraft>> draftQuizFromText({
+    required String title,
+    required String text,
+    required bool isArabic,
+  }) async {
+    texts.add(text);
+    _maybeFailQuiz();
+    return textQuiz;
   }
 
   @override

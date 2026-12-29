@@ -1,7 +1,16 @@
 // Reads public playlists and videos with the YouTube Data API. Nothing that
 // YouTube returns is saved.
 
-import { maxVideos, PlanError, type PlanRequest, type Video } from "./plan.ts";
+import { PlanError } from "./problem.ts";
+
+export const maxVideos = 50;
+
+/** A public video, as YouTube describes it. */
+export interface Video {
+  id: string;
+  title: string;
+  description: string;
+}
 
 export interface YouTubeSettings {
   key: string;
@@ -20,7 +29,7 @@ interface Page {
 
 /** The videos that can be played in the app, in the order they were given. */
 export async function findVideos(
-  request: PlanRequest,
+  request: { playlistIds: string[]; videoIds: string[] },
   settings: YouTubeSettings,
 ): Promise<{ playlistTitles: string[]; videos: Video[]; skipped: number }> {
   const ids = new Set<string>();

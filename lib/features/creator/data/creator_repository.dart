@@ -236,7 +236,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
   Future<void> saveQuiz(String lessonId, List<QuestionDraft> questions) =>
       _call('save_quiz', {
         'p_lesson_id': lessonId,
-        'p_quiz': _questionsValue(questions),
+        'p_quiz': quizToJson(questions),
       });
 
   @override
@@ -245,22 +245,9 @@ class SupabaseCreatorRepository implements CreatorRepository {
     List<QuestionDraft> questions,
   ) => _call('save_entrance_exam', {
     'p_course_id': courseId,
-    'p_exam': _questionsValue(questions),
+    'p_exam': quizToJson(questions),
     'p_pass_percent': ManagedCourse.entrancePassPercent,
   });
-
-  static List<Map<String, Object?>> _questionsValue(
-    List<QuestionDraft> questions,
-  ) => [
-    for (final question in questions)
-      {
-        'type': question.type.code,
-        'prompt': question.prompt.trim(),
-        if (question.type == QuestionType.multipleChoice)
-          'choices': [for (final choice in question.choices) choice.trim()],
-        if (question.type != QuestionType.typed) 'correct': question.correct,
-      },
-  ];
 
   @override
   Future<List<CourseProblem>> submit(String courseId) =>
@@ -483,3 +470,15 @@ QuestionDraft _question(Map<String, dynamic> row) {
 List<Map<String, dynamic>> _ordered(Object? rows) =>
     (rows! as List<dynamic>).cast<Map<String, dynamic>>().toList()
       ..sort((a, b) => (a['position'] as int).compareTo(b['position'] as int));
+
+/// Questions as the server takes them.
+List<Map<String, Object?>> quizToJson(List<QuestionDraft> questions) => [
+  for (final question in questions)
+    {
+      'type': question.type.code,
+      'prompt': question.prompt.trim(),
+      if (question.type == QuestionType.multipleChoice)
+        'choices': [for (final choice in question.choices) choice.trim()],
+      if (question.type != QuestionType.typed) 'correct': question.correct,
+    },
+];

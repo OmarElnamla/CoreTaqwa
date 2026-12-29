@@ -33,6 +33,7 @@ String failureMessage(AppFailure failure, AppLocalizations l10n) =>
         ValidationReason.planNoVideos => l10n.planNoVideos,
         ValidationReason.planTooMany => l10n.planTooMany,
         ValidationReason.planLimit => l10n.planLimit,
+        ValidationReason.quizWriterLimit => l10n.quizWriterLimit,
         ValidationReason.planUnavailable => l10n.planUnavailable,
         ValidationReason.helpLimit => l10n.helpLimit,
         ValidationReason.helpUnavailable => l10n.helpUnavailable,

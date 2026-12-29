@@ -4,7 +4,6 @@ import { test } from "node:test";
 
 import {
   maxInstructions,
-  maxVideos,
   planFrom,
   promptFor,
   planSchema,
@@ -14,6 +13,7 @@ import {
   tokensPerMinute,
   type Video,
 } from "../organize-course/plan.ts";
+import { maxVideos } from "../_shared/youtube.ts";
 
 const video = (id: number, title = `Video ${id}`): Video => ({
   id: String(id).padStart(11, "x"),

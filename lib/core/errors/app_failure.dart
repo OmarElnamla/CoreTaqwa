@@ -86,6 +86,9 @@ enum ValidationReason {
   /// More uses of the AI helper than the server allows in a day.
   planLimit,
 
+  /// More drafted quizzes than the server allows in a day.
+  quizWriterLimit,
+
   /// The AI helper has a problem of its own, or is not set up.
   planUnavailable,
 

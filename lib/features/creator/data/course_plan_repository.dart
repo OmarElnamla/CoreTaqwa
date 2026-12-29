@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
 import '../domain/course_plan.dart';
+import '../domain/managed_course.dart';
+import 'creator_repository.dart';
 
 final coursePlanRepositoryProvider = Provider<CoursePlanRepository>(
   (ref) => SupabaseCoursePlanRepository(),
@@ -18,6 +20,20 @@ abstract interface class CoursePlanRepository {
     PlanLinks links, {
     required bool isArabic,
     String instructions = '',
+  });
+
+  /// Drafts a quiz for each of up to [CoursePlan.quizGroup] videos, from their
+  /// titles and descriptions. A video that says too little has no questions.
+  Future<Map<String, List<QuestionDraft>>> draftQuizzes(
+    List<String> videoIds, {
+    required bool isArabic,
+  });
+
+  /// Drafts questions from a transcript or notes.
+  Future<List<QuestionDraft>> draftQuizFromText({
+    required String title,
+    required String text,
+    required bool isArabic,
   });
 
   /// Saves [plan] as a draft, completely or not at all. Returns the ID of the
@@ -61,6 +77,46 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
   }, timeout: const Duration(seconds: 160));
 
   @override
+  Future<Map<String, List<QuestionDraft>>> draftQuizzes(
+    List<String> videoIds, {
+    required bool isArabic,
+  }) async => {
+    for (final (:videoId, :questions) in await _draft({
+      'video_ids': videoIds,
+      'language': isArabic ? 'ar' : 'en',
+    }))
+      ?videoId: questions,
+  };
+
+  @override
+  Future<List<QuestionDraft>> draftQuizFromText({
+    required String title,
+    required String text,
+    required bool isArabic,
+  }) async => (await _draft({
+    'title': title,
+    'text': text.trim(),
+    'language': isArabic ? 'ar' : 'en',
+  })).single.questions;
+
+  Future<List<DraftedQuiz>> _draft(Map<String, Object> body) =>
+      guardSupabase(() async {
+        try {
+          final response = await _client.functions.invoke(
+            'draft-quizzes',
+            body: body,
+          );
+          return draftedQuizzesFromJson(response.data as Map<String, dynamic>);
+        } on FunctionException catch (error) {
+          throw switch (planFailure(error)) {
+            ValidationFailure(reason: ValidationReason.planLimit) =>
+              const ValidationFailure(ValidationReason.quizWriterLimit),
+            final failure => failure,
+          };
+        }
+      }, timeout: const Duration(seconds: 160));
+
+  @override
   Future<String> save(CoursePlan plan) => guardSupabase(
     () => _client.rpc<String>(
       'create_planned_course',
@@ -75,7 +131,12 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
                 'title': section.title.trim(),
                 'lessons': [
                   for (final lesson in section.lessons)
-                    {'title': lesson.title.trim(), 'video_id': lesson.videoId},
+                    {
+                      'title': lesson.title.trim(),
+                      'video_id': lesson.videoId,
+                      if (lesson.quiz.isNotEmpty)
+                        'quiz': quizToJson(lesson.quiz),
+                    },
                 ],
               },
           ],
@@ -122,6 +183,29 @@ CoursePlan coursePlanFromJson(
       ),
   ],
 );
+
+/// The questions for one video. The ID is null for a pasted text.
+typedef DraftedQuiz = ({String? videoId, List<QuestionDraft> questions});
+
+@visibleForTesting
+List<DraftedQuiz> draftedQuizzesFromJson(Map<String, dynamic> json) => [
+  for (final quiz
+      in (json['quizzes'] as List<dynamic>).cast<Map<String, dynamic>>())
+    (
+      videoId: quiz['video_id'] as String?,
+      questions: [
+        for (final question
+            in (quiz['questions'] as List<dynamic>)
+                .cast<Map<String, dynamic>>())
+          QuestionDraft(
+            type: QuestionType.fromCode(question['type'] as String),
+            prompt: question['prompt'] as String,
+            choices: (question['choices'] as List<dynamic>).cast<String>(),
+            correct: question['correct'] as int,
+          ),
+      ],
+    ),
+];
 
 @visibleForTesting
 AppFailure planFailure(FunctionException error) {

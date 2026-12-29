@@ -13,6 +13,7 @@ import '../domain/managed_course.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
 import 'drag_to_order.dart';
+import 'quiz_text_screen.dart';
 
 /// The questions of one lesson, saved all together.
 class QuizEditorScreen extends StatelessWidget {
@@ -38,6 +39,7 @@ class QuizEditorScreen extends StatelessWidget {
             : l10n.creatorQuizEmpty,
         save: (repository, drafts) => repository.saveQuiz(lesson.id, drafts),
         doneLocation: Routes.editLesson(course.id, lesson.id),
+        aiTitle: lesson.details.title,
       ),
       null => null,
     },
@@ -117,6 +119,7 @@ class _QuizForm extends ConsumerStatefulWidget {
     required this.save,
     required this.doneLocation,
     this.isEntrance = false,
+    this.aiTitle,
   });
 
   final ManagedCourse course;
@@ -133,6 +136,9 @@ class _QuizForm extends ConsumerStatefulWidget {
 
   /// No typed answers, and an empty exam is allowed.
   final bool isEntrance;
+
+  /// The title for the AI helper, or null when it is not offered.
+  final String? aiTitle;
 
   @override
   ConsumerState<_QuizForm> createState() => _QuizFormState();
@@ -162,6 +168,22 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
 
   void _add(QuestionType type) =>
       _change(() => _questions.add(_QuestionFields(QuestionDraft(type: type))));
+
+  Future<void> _writeFromText(String title) async {
+    final drafts = await askForQuizText(
+      context,
+      title: title,
+      isArabic: widget.course.isArabic,
+    );
+    if (drafts == null || !mounted) return;
+    final room = QuestionDraft.maxQuestions - _questions.length;
+    _change(
+      () => _questions.addAll(drafts.take(room).map(_QuestionFields.new)),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).planQuizFromText)),
+    );
+  }
 
   void _remove(_QuestionFields question) {
     _change(() => _questions.remove(question));
@@ -236,6 +258,12 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
               onPressed: canAdd ? () => _add(QuestionType.typed) : null,
               icon: const Icon(Icons.add),
               label: Text(l10n.creatorAddTyped),
+            ),
+          if (widget.aiTitle case final title?)
+            OutlinedButton.icon(
+              onPressed: canAdd ? () => _writeFromText(title) : null,
+              icon: const Icon(Icons.auto_awesome_outlined),
+              label: Text(l10n.quizTextTitle),
             ),
           if (hasProblems)
             Semantics(

@@ -69,7 +69,10 @@ void main() {
 
     await app.type(l10n.planLinks, _playlist);
     await app.type(l10n.planInstructions, 'Two sections, please');
+    // The page is still scrolling to the field.
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(l10n.planStart));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.planStart));
     await tester.pump();
     expect(find.text(l10n.planWaiting), findsOneWidget);

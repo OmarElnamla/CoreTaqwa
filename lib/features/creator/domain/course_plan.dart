@@ -1,3 +1,4 @@
+import 'managed_course.dart';
 import 'youtube_link.dart';
 
 /// The YouTube links that a creator gives to the AI helper.
@@ -58,6 +59,12 @@ class CoursePlan {
     this.skipped = 0,
   });
 
+  /// The quiz writer takes this many videos at once. The server has the same
+  /// limits.
+  static const quizGroup = 4;
+  static const minQuizText = 200;
+  static const maxQuizText = 40000;
+
   final String title;
   final String description;
   final bool isArabic;
@@ -104,6 +111,26 @@ class CoursePlan {
     );
   });
 
+  /// The same plan with drafted questions, by video. A lesson that has a quiz
+  /// already keeps it.
+  CoursePlan withQuizzes(Map<String, List<QuestionDraft>> quizzes) =>
+      withLessons(
+        (lesson) => lesson.quiz.isEmpty && quizzes[lesson.videoId] != null
+            ? lesson.withQuiz(quizzes[lesson.videoId]!)
+            : lesson,
+      );
+
+  /// The same plan after [change] to every lesson.
+  CoursePlan withLessons(PlanLesson Function(PlanLesson lesson) change) =>
+      edited((sections) {
+        for (final (index, section) in sections.indexed) {
+          sections[index] = PlanSection(
+            title: section.title,
+            lessons: [for (final lesson in section.lessons) change(lesson)],
+          );
+        }
+      });
+
   /// Moves a lesson to the end of another section.
   CoursePlan moved({required int from, required int lesson, required int to}) =>
       edited((sections) {
@@ -145,7 +172,10 @@ class CoursePlan {
     description,
     for (final section in sections) ...[
       '# ${section.title}',
-      for (final lesson in section.lessons) '- ${lesson.title}',
+      for (final lesson in section.lessons) ...[
+        '- ${lesson.title}',
+        for (final question in lesson.quiz) '  ? ${question.prompt}',
+      ],
     ],
   ].join('\n');
 }
@@ -165,6 +195,8 @@ class PlanLesson {
     required this.title,
     required this.videoId,
     required this.youtubeTitle,
+    this.quiz = const [],
+    this.isQuizFromText = false,
   });
 
   final String title;
@@ -173,6 +205,27 @@ class PlanLesson {
   /// Only shown next to [title], to compare them. It is never saved.
   final String youtubeTitle;
 
-  PlanLesson renamed(String title) =>
-      PlanLesson(title: title, videoId: videoId, youtubeTitle: youtubeTitle);
+  /// Questions that the AI drafted. Empty when it knew too little.
+  final List<QuestionDraft> quiz;
+
+  /// The creator pasted a text for [quiz]. Otherwise the AI knew only the title
+  /// and the description of the video.
+  final bool isQuizFromText;
+
+  PlanLesson renamed(String title) => PlanLesson(
+    title: title,
+    videoId: videoId,
+    youtubeTitle: youtubeTitle,
+    quiz: quiz,
+    isQuizFromText: isQuizFromText,
+  );
+
+  PlanLesson withQuiz(List<QuestionDraft> quiz, {bool isFromText = false}) =>
+      PlanLesson(
+        title: title,
+        videoId: videoId,
+        youtubeTitle: youtubeTitle,
+        quiz: quiz,
+        isQuizFromText: isFromText,
+      );
 }

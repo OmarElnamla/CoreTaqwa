@@ -3,11 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/list_group.dart';
+import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/course_plan_repository.dart';
@@ -18,6 +20,7 @@ import 'creator_providers.dart';
 import 'drag_to_order.dart';
 import 'item_menu.dart';
 import 'lesson_drop_area.dart';
+import 'plan_quiz_screen.dart';
 
 /// The AI helper: YouTube links in, a course to check and save out.
 class PlanCourseScreen extends ConsumerStatefulWidget {
@@ -40,6 +43,13 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
 
   /// Null until the AI has answered.
   CoursePlan? _plan;
+
+  var _withQuizzes = true;
+
+  /// Videos that still need a quiz from the AI.
+  var _waiting = const <String>[];
+  var _isWriting = false;
+  AppFailure? _quizFailure;
 
   /// Kept when sending a report fails.
   var _reportText = '';
@@ -71,9 +81,72 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
       if (!mounted) return;
       _title.text = plan.title;
       _description.text = plan.description;
-      setState(() => _plan = plan);
+      setState(() {
+        _plan = plan;
+        _quizFailure = null;
+        _waiting = [
+          if (_withQuizzes)
+            for (final section in plan.sections)
+              for (final lesson in section.lessons) lesson.videoId,
+        ];
+      });
     });
+    if (mounted && _plan != null) await _writeQuizzes();
   }
+
+  /// Drafts the quizzes in small groups, while the creator checks the course.
+  Future<void> _writeQuizzes() async {
+    if (_isWriting) return;
+    setState(() {
+      _isWriting = true;
+      _quizFailure = null;
+    });
+    final repository = ref.read(coursePlanRepositoryProvider);
+    try {
+      while (_waiting.isNotEmpty) {
+        final group = _waiting.take(CoursePlan.quizGroup).toList();
+        final quizzes = await repository.draftQuizzes(
+          group,
+          isArabic: _plan!.isArabic,
+        );
+        // Stopped, or started again with other videos.
+        if (!mounted || _plan == null) return;
+        setState(() {
+          _plan = _plan!.withQuizzes(quizzes);
+          _waiting = [
+            for (final id in _waiting)
+              if (!group.contains(id)) id,
+          ];
+        });
+      }
+    } catch (error) {
+      if (mounted && _waiting.isNotEmpty) {
+        setState(() => _quizFailure = asFailure(error));
+      }
+    } finally {
+      if (mounted) setState(() => _isWriting = false);
+    }
+  }
+
+  void _openQuiz(PlanLesson lesson) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => PlanQuizScreen(
+        lesson: lesson,
+        isArabic: _plan!.isArabic,
+        onChanged: (changed) => _change(
+          (plan) => plan.withLessons(
+            (other) => other.videoId == changed.videoId
+                ? other.withQuiz(
+                    changed.quiz,
+                    isFromText: changed.isQuizFromText,
+                  )
+                : other,
+          ),
+        ),
+      ),
+    ),
+  );
 
   CoursePlan get _currentPlan =>
       _plan!.withText(title: _title.text, description: _description.text);
@@ -101,6 +174,7 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     if (confirmed && mounted) {
       setState(() {
         _plan = null;
+        _waiting = const [];
         failure = null;
       });
     }
@@ -256,6 +330,13 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         alignLabelWithHint: true,
       ),
     ),
+    SwitchListTile(
+      value: _withQuizzes,
+      onChanged: busy ? null : (value) => setState(() => _withQuizzes = value),
+      title: Text(l10n.planWithQuizzes),
+      subtitle: Text(l10n.planWithQuizzesHelp),
+      contentPadding: EdgeInsets.zero,
+    ),
     Text(l10n.planNotice, style: Theme.of(context).textTheme.bodySmall),
     if (failure case final failure?) FailureText(failure),
     BusyButton(label: l10n.planStart, busy: busy, onPressed: _organize),
@@ -265,6 +346,20 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   List<Widget> _review(AppLocalizations l10n, CoursePlan plan) => [
     Text(l10n.planReview),
     if (plan.skipped > 0) Text(l10n.planSkipped(plan.skipped)),
+    if (_waiting.isNotEmpty) ...[
+      if (_isWriting) const LinearProgressIndicator(),
+      Semantics(
+        liveRegion: true,
+        child: Text(l10n.planQuizzesLeft(_waiting.length)),
+      ),
+      if (_quizFailure case final failure?) FailureText(failure),
+      if (!_isWriting)
+        OutlinedButton(onPressed: _writeQuizzes, child: Text(l10n.commonRetry)),
+      TextButton(
+        onPressed: () => setState(() => _waiting = const []),
+        child: Text(l10n.planQuizzesStop),
+      ),
+    ],
     Text(l10n.creatorDragHelp),
     CourseTitleField(controller: _title, isArabic: plan.isArabic),
     CourseDescriptionField(controller: _description, isArabic: plan.isArabic),
@@ -274,6 +369,8 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         index: index,
         isArabic: plan.isArabic,
         canDrag: !busy,
+        waiting: _waiting,
+        onOpenQuiz: busy ? null : _openQuiz,
         onMoveSection: (from) =>
             _change((plan) => _moveSection(plan, from, index)),
         onMoveLesson: (from, to) =>
@@ -323,7 +420,8 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     BusyButton(
       label: l10n.planSave,
       busy: busy,
-      onPressed: plan.sections.isEmpty ? null : _save,
+      // Saving now would lose the quizzes that are still being written.
+      onPressed: plan.sections.isEmpty || _waiting.isNotEmpty ? null : _save,
     ),
     OutlinedButton(
       onPressed: busy ? null : _startAgain,
@@ -355,6 +453,8 @@ class _PlanSectionCard extends StatelessWidget {
     required this.index,
     required this.isArabic,
     required this.canDrag,
+    required this.waiting,
+    required this.onOpenQuiz,
     required this.onMoveSection,
     required this.onMoveLesson,
     required this.menu,
@@ -365,6 +465,10 @@ class _PlanSectionCard extends StatelessWidget {
   final int index;
   final bool isArabic;
   final bool canDrag;
+
+  /// Videos whose quiz is not written yet.
+  final List<String> waiting;
+  final ValueChanged<PlanLesson>? onOpenQuiz;
   final ValueChanged<int> onMoveSection;
   final MoveLesson onMoveLesson;
   final Widget menu;
@@ -407,7 +511,30 @@ class _PlanSectionCard extends StatelessWidget {
                   // Says which text is YouTube's and which is the AI's.
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: Spacing.xs),
-                    child: Text(l10n.planOnYouTube(lesson.youtubeTitle)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.planOnYouTube(lesson.youtubeTitle)),
+                        if (!waiting.contains(lesson.videoId))
+                          TextButton.icon(
+                            onPressed: onOpenQuiz == null
+                                ? null
+                                : () => onOpenQuiz!(lesson),
+                            icon: Icon(
+                              lesson.quiz.isEmpty
+                                  ? Icons.add
+                                  : Icons.quiz_outlined,
+                            ),
+                            label: Text(
+                              lesson.quiz.isEmpty
+                                  ? l10n.planQuizAdd
+                                  : lesson.isQuizFromText
+                                  ? l10n.planQuizCount(lesson.quiz.length)
+                                  : l10n.planQuizCheck(lesson.quiz.length),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                   trailing: lessonMenu(at),
                 ),

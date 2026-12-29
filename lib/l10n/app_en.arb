@@ -904,5 +904,53 @@
   "reviewDelete": "Remove review",
   "reviewDeleteTitle": "Remove this review?",
   "reviewDeleteBody": "The review is deleted for everyone, and its reports are closed.",
-  "reviewDeleted": "Review removed."
+  "reviewDeleted": "Review removed.",
+  "quizTextTitle": "Write questions from a text",
+  "quizTextIntro": "Paste the transcript of the video, or your own notes. The AI helper writes questions from this text only, so they fit the lesson much better.",
+  "quizTextHow": "To find a transcript, open the video on YouTube, open its description and choose “Show transcript”. Not every video has one.",
+  "quizTextLabel": "Transcript or notes",
+  "quizTextShort": "Paste at least {count} characters.",
+  "@quizTextShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizTextNotice": "This text is sent to an outside AI service and is not saved. Do not include private details.",
+  "quizTextNothing": "The AI found no clear questions in this text. Try a longer text.",
+  "quizTextStart": "Write questions",
+  "quizWriterLimit": "You used the quiz writer many times today. Try again tomorrow, or write the questions yourself.",
+  "planWithQuizzes": "Write a quiz after each video",
+  "planWithQuizzesHelp": "The AI writes a quiz when the title and description say enough. For better quizzes you can paste a transcript later.",
+  "planQuizzesLeft": "{count, plural, =1{Writing a quiz: 1 video left} other{Writing quizzes: {count} videos left}}",
+  "@planQuizzesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planQuizzesStop": "Continue without the rest",
+  "planQuizAdd": "No quiz yet. Write one from a text",
+  "planQuizCount": "{count, plural, =1{Quiz: 1 question} other{Quiz: {count} questions}}",
+  "@planQuizCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planQuizCheck": "{count, plural, =1{Quiz: 1 question. Check carefully} other{Quiz: {count} questions. Check carefully}}",
+  "@planQuizCheck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planQuizNone": "The title and description say too little for a good quiz. Paste a transcript or notes, or save without a quiz.",
+  "planQuizWeak": "Check carefully: the AI has not seen the video. It wrote this from the title and description, so questions or answers can be wrong. You can change them after saving.",
+  "planQuizFromText": "Written from your text. The AI can still make mistakes, so check every question and answer.",
+  "planQuizRight": "Correct answer"
 }
