@@ -273,6 +273,7 @@
   "commonPrevious": "السابق",
   "commonMinLength": "استخدم {count} أحرف على الأقل.",
   "homeHeadline": "ماذا تريد أن تتعلم؟",
+  "homeAllCourses": "كل الدورات",
   "searchHint": "ابحث عن دورة أو منشئ",
   "searchClear": "مسح البحث",
   "filterAll": "الكل",

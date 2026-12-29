@@ -257,6 +257,9 @@ class FakeCourseRepository implements CourseRepository {
   /// Limited courses whose time is over.
   final closed = <String>{};
 
+  /// Makes only My Learning fail, until it is set back to null.
+  AppFailure? startedFailure;
+
   /// Every search and language choice that was asked for.
   final filters = <CourseFilter>[];
 
@@ -320,6 +323,7 @@ class FakeCourseRepository implements CourseRepository {
   @override
   Future<List<StartedCourse>> fetchStarted() async {
     _maybeFail();
+    if (startedFailure case final failure?) throw failure;
     return [
       for (final course in courses.map((c) => c.withProgress(_progress.saved)))
         if (course.isStarted)

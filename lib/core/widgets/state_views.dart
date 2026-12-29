@@ -119,11 +119,15 @@ class RefreshableList<T> extends StatelessWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.header,
+    this.isDivided = false,
     super.key,
   });
 
   /// Scrolls with the list and stays in every state.
   final Widget? header;
+
+  /// Thin lines between full-width rows, instead of space between cards.
+  final bool isDivided;
   final AsyncValue<T> value;
   final Future<Object?> Function() onRefresh;
   final bool Function(T data) isEmpty;
@@ -157,10 +161,18 @@ class RefreshableList<T> extends StatelessWidget {
         if (value.hasValue && !isEmpty(value.requireValue))
           SliverSafeArea(
             top: false,
-            minimum: const EdgeInsets.all(Spacing.md),
+            minimum: isDivided
+                ? const EdgeInsets.only(bottom: Spacing.md)
+                : const EdgeInsets.all(Spacing.md),
             sliver: SliverList.separated(
               itemCount: itemCount(value.requireValue),
-              separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
+              separatorBuilder: (_, _) => isDivided
+                  ? const Divider(
+                      height: 1,
+                      indent: Spacing.md,
+                      endIndent: Spacing.md,
+                    )
+                  : const SizedBox(height: Spacing.md),
               itemBuilder: (context, index) =>
                   itemBuilder(context, value.requireValue, index),
             ),

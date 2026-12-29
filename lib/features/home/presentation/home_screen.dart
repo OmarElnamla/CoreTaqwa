@@ -9,12 +9,12 @@ import '../../../app/routes.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_title.dart';
 import '../../../core/widgets/closing_tag.dart';
+import '../../../core/widgets/course_row.dart';
 import '../../../core/widgets/course_text.dart';
 import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/paged_list.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
-import '../../../core/widgets/video_thumbnail.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
@@ -103,16 +103,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             BrandTitle(l10n.homeHeadline, child: _searchField(l10n)),
+            // While a search or filter is on, results come right after it.
+            if (!isFiltered) const _ContinueBar(),
             _Filters(filter),
             if (value.hasValue && value.isLoading && filter != _shownFilter)
-              LinearProgressIndicator(
-                minHeight: Spacing.xs,
-                semanticsLabel: l10n.commonLoading,
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.sm),
+                child: LinearProgressIndicator(
+                  minHeight: Spacing.xs,
+                  semanticsLabel: l10n.commonLoading,
+                ),
               ),
+            if (!isFiltered) _Heading(l10n.homeAllCourses),
           ],
         ),
+        isDivided: true,
         value: value,
-        onRefresh: () => ref.refresh(publishedCoursesProvider.future),
+        onRefresh: () {
+          ref.invalidate(startedCoursesProvider);
+          return ref.refresh(publishedCoursesProvider.future);
+        },
         onLoadMore: () =>
             ref.read(publishedCoursesProvider.notifier).loadMore(),
         empty: isFiltered
@@ -121,7 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 icon: Icons.video_library_outlined,
                 message: l10n.homeEmpty,
               ),
-        itemBuilder: (course) => _CourseCard(course: course),
+        itemBuilder: (course) => _CourseRow(course: course),
       ),
     );
   }
@@ -250,8 +260,8 @@ class _LengthSheet extends StatelessWidget {
   }
 }
 
-class _CourseCard extends StatelessWidget {
-  const _CourseCard({required this.course});
+class _CourseRow extends StatelessWidget {
+  const _CourseRow({required this.course});
 
   final CourseSummary course;
 
@@ -259,75 +269,149 @@ class _CourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        onTap: () => context.go(Routes.course(Routes.home, course.id)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CourseRow(
+      videoId: course.coverVideoId,
+      onTap: () => context.go(Routes.course(Routes.home, course.id)),
+      title: CourseText(
+        course.title,
+        isArabic: course.isArabic,
+        style: theme.textTheme.titleMedium,
+        maxLines: 2,
+      ),
+      details: [
+        Text(
+          l10n.courseBy(course.creatorNickname),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: Spacing.xs),
+        Wrap(
+          spacing: Spacing.xs,
+          runSpacing: Spacing.xs,
           children: [
-            VideoThumbnail(videoId: course.coverVideoId, isEdgeToEdge: true),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.md,
-                Spacing.sm,
-                Spacing.md,
-                Spacing.md,
+            Tag(
+              icon: Icons.translate,
+              label: course.isArabic
+                  ? l10n.languageArabic
+                  : l10n.languageEnglish,
+            ),
+            if (course.lessonCount > 0 || course.quizCount == 0)
+              Tag(
+                icon: Icons.play_circle_outline,
+                label: l10n.courseLessons(course.lessonCount),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            if (course.quizCount > 0)
+              Tag(
+                icon: Icons.quiz_outlined,
+                label: l10n.courseQuizzes(course.quizCount),
+              ),
+            if (course.minutes case final minutes?)
+              Tag(
+                icon: Icons.timer_outlined,
+                label: courseTimeText(minutes, l10n),
+              ),
+            if (course.opensAt case final opensAt?)
+              OpeningTag(opensAt: opensAt)
+            else if (course.closesAt case final closesAt?)
+              ClosingTag(closesAt: closesAt),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The course the learner was busy with last, one tap away. Hidden while it is
+/// unknown, so that it never delays or breaks Home.
+class _ContinueBar extends ConsumerWidget {
+  const _ContinueBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(startedCoursesProvider);
+    if (value.hasError) return const SizedBox.shrink();
+    final course = value.value
+        ?.where(
+          (course) =>
+              course.title != null &&
+              !course.isClosed &&
+              course.opensAt == null &&
+              course.completedCount < course.lessonCount,
+        )
+        .firstOrNull;
+    if (course == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.md, Spacing.md, Spacing.md, 0),
+      child: Material(
+        color: colors.primary,
+        borderRadius: Radii.md,
+        child: InkWell(
+          borderRadius: Radii.md,
+          onTap: () => context.go(Routes.course(Routes.home, course.id)),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: Sizes.button.height),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.md,
+                vertical: Spacing.sm,
+              ),
+              child: Row(
+                spacing: Spacing.md,
                 children: [
-                  CourseText(
-                    course.title,
-                    isArabic: course.isArabic,
-                    style: theme.textTheme.titleLarge,
-                    maxLines: 2,
-                  ),
-                  const SizedBox(height: Spacing.xs),
-                  Text(
-                    l10n.courseBy(course.creatorNickname),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  Icon(Icons.play_circle_fill, color: colors.onPrimary),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.commonContinue,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colors.onPrimary,
+                          ),
+                        ),
+                        CourseText(
+                          course.title!,
+                          isArabic: course.isArabic,
+                          maxLines: 1,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: Spacing.md),
-                  Wrap(
-                    spacing: Spacing.sm,
-                    runSpacing: Spacing.sm,
-                    children: [
-                      Tag(
-                        icon: Icons.translate,
-                        tone: TagTone.primary,
-                        label: course.isArabic
-                            ? l10n.languageArabic
-                            : l10n.languageEnglish,
-                      ),
-                      if (course.lessonCount > 0 || course.quizCount == 0)
-                        Tag(
-                          icon: Icons.play_circle_outline,
-                          label: l10n.courseLessons(course.lessonCount),
-                        ),
-                      if (course.quizCount > 0)
-                        Tag(
-                          icon: Icons.quiz_outlined,
-                          label: l10n.courseQuizzes(course.quizCount),
-                        ),
-                      if (course.minutes case final minutes?)
-                        Tag(
-                          icon: Icons.timer_outlined,
-                          label: courseTimeText(minutes, l10n),
-                        ),
-                      if (course.opensAt case final opensAt?)
-                        OpeningTag(opensAt: opensAt)
-                      else if (course.closesAt case final closesAt?)
-                        ClosingTag(closesAt: closesAt),
-                    ],
-                  ),
+                  Icon(Icons.chevron_right, color: colors.onPrimary),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// A small title above a part of Home.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      Spacing.md,
+      Spacing.lg,
+      Spacing.md,
+      Spacing.xs,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    ),
+  );
 }

@@ -412,6 +412,7 @@
     }
   },
   "homeHeadline": "What do you want to learn?",
+  "homeAllCourses": "All courses",
   "searchHint": "Search courses and creators",
   "searchClear": "Clear search",
   "filterAll": "All",

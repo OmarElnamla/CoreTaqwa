@@ -93,11 +93,13 @@ class PagedListView<T> extends StatelessWidget {
     required this.empty,
     required this.itemBuilder,
     this.header,
+    this.isDivided = false,
     super.key,
   });
 
   /// Scrolls with the list and stays in every state.
   final Widget? header;
+  final bool isDivided;
 
   final AsyncValue<PagedList<T>> value;
   final Future<Object?> Function() onRefresh;
@@ -108,6 +110,7 @@ class PagedListView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RefreshableList(
     header: header,
+    isDivided: isDivided,
     value: value,
     onRefresh: onRefresh,
     isEmpty: (list) => list.items.isEmpty && !list.hasMore,
