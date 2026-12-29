@@ -114,7 +114,6 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 - Neither the question nor the answer is saved or logged. A report is the only exception, and the user sends it.
 - A question could contain instructions for the AI. The worst result is a wrong answer for the person who wrote it: the assistant knows only the guide, which is public knowledge, and can do nothing.
 - Limits: 10 per user and 300 for everyone in 24 hours. Deleting a guest does not give new questions to everyone. Reports: one per question.
-- NVIDIA's free key is only for testing. The function ignores it unless the server is the local one.
 
 ## Keys and sessions
 

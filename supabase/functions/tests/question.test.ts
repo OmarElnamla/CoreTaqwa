@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  languageRule,
   maxAnswer,
   maxQuestion,
   readAnswer,
   readRequest,
-  serviceFrom,
   withoutPrivateData,
 } from "../answer-question/question.ts";
 
@@ -50,15 +50,7 @@ test("an unknown answer is null, and thoughts and stars are removed", () => {
   assert.equal([...readAnswer("ع".repeat(5000))!].length, maxAnswer);
 });
 
-test("the testing key of NVIDIA never works on the hosted server", () => {
-  const service = (values: Record<string, string>) =>
-    serviceFrom((name) => values[name])?.name;
-  const keys = { NVIDIA_API_KEY: "n", GROQ_API_KEY: "g" };
-  assert.equal(service({ ...keys, SUPABASE_URL: "http://kong:8000" }), "NVIDIA");
-  assert.equal(service({ ...keys, SUPABASE_URL: "https://x.supabase.co" }), "Groq");
-  assert.equal(service(keys), "Groq");
-  assert.equal(
-    service({ NVIDIA_API_KEY: "n", SUPABASE_URL: "https://x.supabase.co" }),
-    undefined,
-  );
+test("the answer is in the language of the question", () => {
+  assert.match(languageRule("Why is my lesson locked?"), /answer in English/);
+  assert.match(languageRule("ليش درس Flutter ما اكتمل؟"), /answer in Arabic/);
 });

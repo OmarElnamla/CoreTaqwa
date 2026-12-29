@@ -44,6 +44,7 @@ export const guide = `
 # Making courses
 - Needs an account and a nickname. Then Create, "Apply" / "تقديم طلب". An admin reads the application. A refused applicant sees the reason and can apply again.
 - After approval: Create, "New course" / "دورة جديدة". Add sections, then lessons with YouTube links, and quizzes. The AI helper there can turn a playlist of up to 50 videos into a draft, 10 times a day.
+- To change the order of sections, lessons or quiz questions: hold one, then drag it. The menu next to it also has "Move up" / "نقل للأعلى". A published course must go back to draft first.
 - "Submit for review" / "إرسال للمراجعة": an admin approves or rejects it with a reason. While waiting it cannot be changed, unless it is withdrawn.
 - A published course has to be taken back with "Take back to edit" / "استعادة للتعديل" before editing, and then needs approval again. Learners' progress is kept.
 - Ranks grow with the number of learners who have an account: Teacher from 10, Professor from 100, Scholar from 1000.

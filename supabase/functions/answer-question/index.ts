@@ -2,14 +2,23 @@
 //
 // It saves neither. The database only counts that someone asked.
 import {
+  languageRule,
   type Problem,
   QuestionError,
   readAnswer,
   readRequest,
-  type Service,
-  serviceFrom,
   systemPrompt,
 } from "./question.ts";
+
+/**
+ * Asked in this order, until one answers. The second says more often that it does
+ * not know. Each has its own free limit, and neither is the model of
+ * organize-course.
+ */
+const models = [
+  { model: "openai/gpt-oss-20b", reasoning_effort: "low" },
+  { model: "qwen/qwen3.8-27b", reasoning_effort: "none" },
+];
 
 const statusOf: Record<Problem, number> = {
   invalid_request: 400,
@@ -35,14 +44,23 @@ Deno.serve(async (request) => {
 });
 
 async function answer(request: Request): Promise<string | null> {
-  const service = serviceFrom((name) => Deno.env.get(name));
-  if (!service) {
+  const key = Deno.env.get("GROQ_API_KEY");
+  if (!key) {
     console.error("GROQ_API_KEY is not set");
     throw new QuestionError("unavailable");
   }
   const question = readRequest(await request.json().catch(() => null));
   await countUse(request);
-  return readAnswer(await ask(service, question));
+  let problem = new QuestionError("unavailable");
+  for (const model of models) {
+    try {
+      return readAnswer(await ask(key, model, question));
+    } catch (error) {
+      console.error(`${model.model}: ${(error as Error)?.name}`);
+      problem = error instanceof QuestionError ? error : problem;
+    }
+  }
+  throw problem;
 }
 
 /** The database checks the session and the limits, as the caller. */
@@ -74,30 +92,40 @@ async function countUse(request: Request) {
   throw new QuestionError("unavailable");
 }
 
-async function ask(service: Service, question: string): Promise<string> {
-  const response = await fetch(`${service.url}/chat/completions`, {
+async function ask(
+  key: string,
+  model: Record<string, string>,
+  question: string,
+): Promise<string> {
+  const url = Deno.env.get("GROQ_API_URL") ?? "https://api.groq.com/openai/v1";
+  const response = await fetch(`${url}/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${service.key}`,
+      Authorization: `Bearer ${key}`,
     },
     body: JSON.stringify({
-      ...service.settings,
+      ...model,
+      temperature: 0.2,
+      max_completion_tokens: 1500,
       messages: [
-        { role: "system", content: systemPrompt },
+        {
+          role: "system",
+          content: `${systemPrompt}\n\n${languageRule(question)}`,
+        },
         { role: "user", content: question },
       ],
     }),
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) {
     await response.body?.cancel();
-    console.error(`${service.name}: ${response.status}`);
+    console.error(`Groq: ${response.status}`);
     throw new QuestionError(response.status === 429 ? "busy" : "unavailable");
   }
   const { choices: [choice] } = await response.json();
   if (choice.finish_reason !== "stop" || !choice.message.content) {
-    console.error(`${service.name} stopped: ${choice.finish_reason}`);
+    console.error(`Groq stopped: ${choice.finish_reason}`);
     throw new QuestionError("unavailable");
   }
   return choice.message.content;

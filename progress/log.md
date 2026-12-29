@@ -3,6 +3,9 @@
 Newest first.
 
 ## 2026-12-29
+- The owner reported that the help assistant did not work. NVIDIA timed out on every request, even a short one. It now uses only Groq, with a second model as a backup, and the server tells the model which language to answer in.
+- The app and the privacy policy no longer name the AI company, at the owner's request. The policy still says that an outside company in the United States gets the texts.
+- Sections, lessons and quiz questions are held and dragged to change their order. The buttons stay for screen readers. In the editor a lesson stays in its section, in a suggestion of the AI helper it can go to another one.
 - Help page built at the owner's request: ready answers, and an AI assistant that answers from a written guide. The owner gave a key from NVIDIA. Its terms allow only internal testing, so it works only on the local server, and the hosted one uses Groq with a small model that has its own free limit.
 - Phase 8 built at the owner's request: an AI helper that turns a playlist into a draft course, and a WhatsApp or Telegram link for a course.
 - Decided with the owner: the helper only organizes and writes no quizzes, it uses Claude Opus 5.6 with 10 uses per creator in a day, and only registered users see a group link. Group links were out of scope before.

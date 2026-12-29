@@ -4,20 +4,17 @@ Profile has a **Help** page. It shows ready answers first, then lets people ask 
 
 ## Which AI answers
 
-| Server | AI | Why |
-|---|---|---|
-| This PC, if `NVIDIA_API_KEY` is set | NVIDIA, `qwen/qwen4-35b-a3b` | The key of the owner, for testing |
-| Hosted, or without that key | Groq, `openai/gpt-oss-20b` | Its terms allow a published app |
+Groq, with the same key as the [AI helper](ai-helper.md). It asks `openai/gpt-oss-20b` first, and `qwen/qwen3.8-27b` when that one fails or its limit is reached. Each has its own free limit, 100 requests a day when tested on 2026-12-29, so the assistant takes nothing away from creators. When both fail, the page says that the assistant does not work right now, and the ready answers still do.
 
-**NVIDIA's free key cannot be used for the published app.** Its [trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) (version of 19 September 2025) allow only "internal testing and evaluation purposes, not in production", forbid personal data, and let NVIDIA use the texts to improve its products and AI models. The function therefore ignores this key on the hosted server. Do not give the test version of the app to other people while the key is set.
+Qwen writes better Arabic, but it said "I don't know" to real questions about the app, so it is only the backup.
 
-**Groq** needs no new key: it is the one of the [AI helper](ai-helper.md). The assistant uses a smaller model with its own free limit, 100 requests a day when tested on 2026-12-29, so it takes nothing away from creators. After that the page says that the assistant does not work right now, and the ready answers still do.
+NVIDIA was used on this PC for a few hours. It stopped answering in time on 2026-12-29, and its [trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) allow only testing, so it was removed.
 
 ## Installing it on the hosted project
 ```bash
 npx supabase functions deploy answer-question
 ```
-Set only `GROQ_API_KEY` there, never `NVIDIA_API_KEY`.
+It uses the secret `GROQ_API_KEY`.
 
 ## Changing what it knows
 It is not trained. It reads the guide in `supabase/functions/answer-question/guide.ts` with every question. To teach it something, add a line there, in English, with the names of buttons in both languages. Then install the function again. On this PC restart it:
