@@ -12,7 +12,7 @@ This policy explains what CoreTaqwa knows about you, why, and how you can delete
 For everyone, including guests:
 - a random user ID
 - the parts of each lesson you watched, and which lessons you completed
-- your quiz scores and when you took each quiz. The answers you choose are checked and not kept. The answers you type are kept, because the creator of the course has to mark them
+- your quiz and entrance exam scores, when you took each one, and whether you passed a course's entrance exam. The answers you choose are checked and not kept. The answers you type are kept, because the creator of the course has to mark them
 - the reports you send and the creators you block
 - technical sign-in data: IP address, type of device and app, and the times you signed in
 
@@ -23,6 +23,7 @@ If you create an account, also:
 - your profile picture, if you add one. We make it smaller and remove hidden data such as where a photo was taken
 - the name you type for a certificate, the course and the date
 - the courses, lessons, quizzes and certificate designs you make, and the link to a WhatsApp or Telegram group if you add one
+- the reviews you write: the stars and the text
 - for one day, the times when you used the AI helper
 
 If you apply to make courses, also:
@@ -37,6 +38,8 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 - to save your progress and show it on every phone where you log in
 - to check quizzes, show results and make certificates
 - to show how many learners a creator has, as a number and a rank
+- to show reviews of each course and, from 3 reviews, the average number of stars
+- to show creators how their courses are used
 - to show which courses many learners started in the last 14 days, without showing who they are or how many
 - to send codes when you create an account or reset your password
 - to decide who can make courses
@@ -44,12 +47,13 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 - to protect the app against misuse
 
 # Who can see it
-- Other users see only your nickname and, if you make courses, your published courses, your profile picture, your rank and your number of learners.
+- Other users see only your nickname, the reviews you write with your nickname, and, if you make courses, your published courses, your profile picture, your rank and your number of learners.
 - The creator of a course can read the answers you type in its quizzes, without your name or nickname. So do not write private information in them.
 - Only you can see the name on your certificates in the app. If you share a certificate, everyone who gets it can read the name.
-- Only you can see your progress, your quiz results and your blocked creators in the app.
+- If you have an account, the creator of a course you started, and the admins, see your nickname, how many of its lessons you completed, when you last learned in it and whether you got its certificate. Guests are only counted, without a nickname.
+- Only you can see your quiz results and your blocked creators in the app.
 - Only you and the admins can read your application to make courses. Learners never see your real name.
-- Admins see the courses you submit and the reports. A report does not show them who sent it. When they review your course, they can also see your email and your profile picture.
+- Admins see the courses you submit and the reports. A report does not show them who sent it. If someone reports your review, the admins see its stars and text, and can delete it. When they review your course, they can also see your email and your profile picture.
 - Supabase stores the data for us, and an email service delivers our codes. They may use servers in other countries, and may use the data only to provide their service to us.
 - We share data with others only if the law requires it.
 
@@ -73,7 +77,8 @@ The words you search for are sent to our server to find courses. We do not save 
 # How long we keep it
 - Account data: until you delete the account.
 - Guest data: until you leave the guest session, or until the guest was not used for 180 days.
-- Reports you sent stay after you delete your account, without a link to you.
+- Reports you sent stay after you delete your account, without a link to you. A report about a review keeps a copy of its stars and text until an admin handles it.
+- Reviews: until you delete them or your account.
 - Copies in our backups and technical logs disappear within 30 days.
 
 # Delete your data
