@@ -301,3 +301,44 @@ enum CourseProblem {
 
   final String code;
 }
+
+/// Numbers about one course, for its creator. Guests are only counted.
+class CourseStats {
+  const CourseStats({
+    required this.learners,
+    required this.guests,
+    required this.startedThisWeek,
+    required this.finished,
+    required this.certificates,
+    required this.entered,
+  });
+
+  /// People with an account who started it, without the creator.
+  final int learners;
+  final int guests;
+  final int startedThisWeek;
+
+  /// Completed every lesson.
+  final int finished;
+  final int certificates;
+
+  /// Passed the entrance exam.
+  final int entered;
+}
+
+/// A learner with an account, as the creator of the course sees them.
+class CourseLearner {
+  const CourseLearner({
+    required this.nickname,
+    required this.completedCount,
+    required this.lessonCount,
+    required this.lastActiveAt,
+    required this.hasCertificate,
+  });
+
+  final String nickname;
+  final int completedCount;
+  final int lessonCount;
+  final DateTime lastActiveAt;
+  final bool hasCertificate;
+}

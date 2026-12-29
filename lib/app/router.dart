@@ -18,6 +18,7 @@ import '../features/courses/presentation/course_screen.dart';
 import '../features/creator/presentation/apply_screen.dart';
 import '../features/creator/presentation/course_editor_screen.dart';
 import '../features/creator/presentation/course_form_screen.dart';
+import '../features/creator/presentation/course_stats_screen.dart';
 import '../features/creator/presentation/create_screen.dart';
 import '../features/creator/presentation/lesson_editor_screen.dart';
 import '../features/creator/presentation/marking_screen.dart';
@@ -157,6 +158,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
         'certificate',
         (ids) => CertificateEditorScreen(courseId: ids['courseId']!),
       ),
+      idPage('stats', (ids) => CourseStatsScreen(courseId: ids['courseId']!)),
       idPage(
         'entrance',
         (ids) => EntranceExamEditorScreen(courseId: ids['courseId']!),

@@ -55,6 +55,39 @@ class OwnCourses extends PagedNotifier<OwnCourse> {
   }
 }
 
+/// The numbers of a course, by course ID.
+final courseStatsProvider = FutureProvider.autoDispose
+    .family<CourseStats, String>(
+      (ref, courseId) =>
+          ref.watch(creatorRepositoryProvider).fetchStats(courseId),
+    );
+
+/// The learners of a course, by course ID.
+final courseLearnersProvider = AsyncNotifierProvider.autoDispose
+    .family<CourseLearners, PagedList<CourseLearner>, String>(
+      CourseLearners.new,
+    );
+
+class CourseLearners extends PagedNotifier<CourseLearner> {
+  CourseLearners(this.courseId);
+
+  final String courseId;
+
+  @override
+  bool watchDependencies() => ref.watch(currentUserIdProvider) != null;
+
+  @override
+  Future<List<CourseLearner>> fetchPage({
+    required int offset,
+    required int limit,
+  }) => ref
+      .read(creatorRepositoryProvider)
+      .fetchLearners(courseId, offset: offset, limit: limit);
+
+  @override
+  String idOf(CourseLearner item) => item.nickname;
+}
+
 final attemptsToMarkProvider =
     AsyncNotifierProvider.autoDispose<AttemptsToMark, PagedList<AttemptToMark>>(
       AttemptsToMark.new,

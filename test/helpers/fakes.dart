@@ -673,6 +673,37 @@ class FakeCreatorRepository implements CreatorRepository {
     required int limit,
   }) async => toMark.skip(offset).take(limit).toList();
 
+  /// Numbers and learners by course ID.
+  final stats = <String, CourseStats>{};
+  final learners = <String, List<CourseLearner>>{};
+
+  /// Makes the numbers and learners fail, until it is set back to null.
+  AppFailure? statsFailure;
+
+  @override
+  Future<CourseStats> fetchStats(String courseId) async {
+    if (statsFailure case final failure?) throw failure;
+    return stats[courseId] ??
+        const CourseStats(
+          learners: 0,
+          guests: 0,
+          startedThisWeek: 0,
+          finished: 0,
+          certificates: 0,
+          entered: 0,
+        );
+  }
+
+  @override
+  Future<List<CourseLearner>> fetchLearners(
+    String courseId, {
+    required int offset,
+    required int limit,
+  }) async {
+    if (statsFailure case final failure?) throw failure;
+    return (learners[courseId] ?? const []).skip(offset).take(limit).toList();
+  }
+
   @override
   Future<void> mark(String attemptId, Map<int, bool> values) async {
     _maybeFail();

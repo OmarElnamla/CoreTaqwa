@@ -74,6 +74,16 @@ abstract interface class CreatorRepository {
 
   /// Marks every typed answer of an attempt, by position. It is final.
   Future<void> mark(String attemptId, Map<int, bool> marks);
+
+  /// Only for the creator of the course and admins.
+  Future<CourseStats> fetchStats(String courseId);
+
+  /// Learners with an account, the most recently active first.
+  Future<List<CourseLearner>> fetchLearners(
+    String courseId, {
+    required int offset,
+    required int limit,
+  });
 }
 
 class SupabaseCreatorRepository implements CreatorRepository {
@@ -275,6 +285,43 @@ class SupabaseCreatorRepository implements CreatorRepository {
         'p_days': days,
         'p_closes_at': _timeValue(closesAt),
       });
+
+  @override
+  Future<CourseStats> fetchStats(String courseId) => guardSupabase(() async {
+    final row = await _client
+        .rpc<dynamic>('get_course_stats', params: {'p_course_id': courseId})
+        .single();
+    return CourseStats(
+      learners: row['learners'] as int,
+      guests: row['guests'] as int,
+      startedThisWeek: row['started_this_week'] as int,
+      finished: row['finished'] as int,
+      certificates: row['certificates'] as int,
+      entered: row['entered'] as int,
+    );
+  });
+
+  @override
+  Future<List<CourseLearner>> fetchLearners(
+    String courseId, {
+    required int offset,
+    required int limit,
+  }) => guardSupabase(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_course_learners',
+      params: {'p_course_id': courseId, 'p_offset': offset, 'p_limit': limit},
+    );
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        CourseLearner(
+          nickname: row['nickname'] as String,
+          completedCount: row['completed_count'] as int,
+          lessonCount: row['lesson_count'] as int,
+          lastActiveAt: DateTime.parse(row['last_active_at'] as String),
+          hasCertificate: row['has_certificate'] as bool,
+        ),
+    ];
+  });
 
   @override
   Future<List<AttemptToMark>> fetchToMark({
