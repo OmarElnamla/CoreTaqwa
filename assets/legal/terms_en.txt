@@ -1,4 +1,4 @@
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 These terms apply when you use CoreTaqwa. If you do not agree with them, please do not use the app. "We" means the developer of CoreTaqwa, named on its Google Play page.
 
@@ -11,11 +11,11 @@ CoreTaqwa plays videos with YouTube API Services. By using CoreTaqwa, you also a
 
 # Your account
 - Keep your password secret. You are responsible for what happens in your account.
-- Your nickname and profile picture must not insult anyone or pretend to be someone else.
+- Your nickname, profile picture, text about you and link must not insult anyone, advertise or pretend to be someone else. We can clear a profile that breaks these terms.
 - You can delete your account in the app at any time.
 
 # What is not allowed
-In courses, quizzes, books, recordings, certificates, answers, reviews, pictures, nicknames and reports you must not:
+In courses, quizzes, books, recordings, certificates, answers, reviews, pictures, profiles, feedback and reports you must not:
 - insult, threaten, bully or harass anyone
 - spread hate against people because of their religion, origin, colour, sex, disability or age
 - show sexual content, or anything that harms or exploits children
@@ -33,7 +33,7 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - Your texts, quizzes and certificate designs stay yours. You allow us to store them and show them to the users of the app, for as long as they are in the app.
 - Videos stay on YouTube and belong to their owners. Use only videos that YouTube allows other apps to show.
 - Upload or link to a book or recording only if it is your own work, you have permission, or the law lets everyone share it. Finding it on the internet is not permission. Never upload a video or sound taken from YouTube.
-- Learners can open and download these files, and keep what they downloaded.
+- Learners can open, play and download these files, and keep what they downloaded.
 - An admin reviews every course before it is published. A review does not mean that we agree with the course or guarantee that it is correct.
 - You can choose when a course opens and closes. Before it opens, learners see the course but not its lessons. After it closes, learners can no longer open it until you open it again.
 - You can choose a day by which a lesson, quiz or book should be finished. After it, learners can still open it, marked "Late".
@@ -57,7 +57,7 @@ You must also not attack the app, avoid its limits, or create many accounts or g
 - Creators cannot review their own courses. We can delete reviews that break these terms.
 
 # Reports and blocking
-- You can report a course or its creator from the menu of the course page, and a review from its own menu.
+- You can report a course or its creator from the menu of the course page, and a review or a profile from its own menu.
 - You can block a creator, so you no longer see their courses.
 - We look at reports and remove what breaks these terms. We can close the account of someone who breaks them seriously or repeatedly.
 - If a course uses your work, such as a book or recording, without permission, report it or write to us with a link to your work.

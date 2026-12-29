@@ -63,7 +63,7 @@ docker logs --tail 20 supabase_edge_runtime_coretaqwa
 4. It sends the titles and up to 300 characters of each description to Groq, without anything about the user. The answer must have a fixed form, every video is used exactly once, and a number that is not in the YouTube title is refused.
 5. The app shows the suggestion next to the titles on YouTube. Nothing is saved until the creator has checked it and chooses **Save as draft**. Then it is a normal draft that an admin has to approve.
 
-6. If the creator wants quizzes, the app then asks the function `draft-quizzes` for a few videos at a time. A quiz comes only when the title and description say enough. From a pasted transcript or notes it writes a better one. Each creator has 20 of these requests in 24 hours.
+6. Unless the instructions ask for no quizzes, the app then asks the function `draft-quizzes` for a few videos at a time. A quiz comes only when the title and description say enough. The number of questions (3, or 1 to 5 from the instructions) comes from the plan. The app tells the creator for how many videos no quiz could be written. From a pasted transcript or notes it writes a better one. Each creator has 20 of these requests in 24 hours.
 
 **Quizzes use up the free plan quickly.** A long playlist needs several of the 100 requests a day that all creators share.
 

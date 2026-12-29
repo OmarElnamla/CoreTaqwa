@@ -26,7 +26,7 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 
 | Table | Read | Create | Update | Delete |
 |---|---|---|---|---|
-| `profiles` | Everyone signed in: rows with a nickname. Self: own row. Admin: all | Trigger only | Registered: own `nickname` only | - (removed with the account) |
+| `profiles` | Everyone signed in: rows with a nickname. Self: own row. Admin: all | Trigger only | Registered: own `nickname`, `bio`, `link` and `shows_email` only | - (removed with the account) |
 | `private.admins` | - | - (project owner, SQL editor) | - (project owner) | - (project owner) |
 | `profile_pictures` | Own row. Others only through `get_creator_card`, for a creator with an open course | Registered: own | Registered: own | Own. Admin: fn |
 | `certificate_designs` | Course owner, admin, and holders of a certificate with it | Course owner, while editable: fn | - (a change makes a new row) | Course owner: fn, only if no certificate uses it |
@@ -83,6 +83,8 @@ A Supabase anonymous user has the same `authenticated` role as a registered user
 
 - Emails exist only in `auth.users`, which the API does not expose.
 - `profiles` has no email column, and the nickname is never generated from the email.
+- One exception, chosen by the person (FR-67): `get_profile` returns the confirmed email while `shows_email` is on. It is off by default, and an admin can turn it off with `clear_profile`.
+- `app_feedback` is readable by admins only. The app does not show them who wrote it.
 - No view may select from `auth.users`.
 - `get_creator_email` checks for an admin and returns one address at a time.
 - Login and password reset messages do not reveal whether an email is registered. The sign-up form does ("this email already has an account"), because the user must be sent to login. Supabase rate limits slow down guessing.
@@ -160,7 +162,7 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 
 Phase 1, run against a local Supabase database:
 - A user cannot edit another user's profile.
-- A user cannot read another user's email.
+- A user cannot read another user's email, unless that user turned on `shows_email`.
 - A user cannot read or join `private.admins`, and `am_i_admin()` returns false for them.
 - A guest cannot set a nickname.
 - A request without a session reads nothing.

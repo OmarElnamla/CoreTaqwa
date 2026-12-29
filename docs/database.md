@@ -141,13 +141,16 @@ Enums:
 
 ### `public.profiles` (Phase 1)
 
-Everything in this table can be read by other users. **Never add an email or any private data here.**
+Everything in this table can be read by other users. **Never add an email or any private data here.** `shows_email` is only the choice of the user. The email stays in `auth.users`.
 
 | Column | Type | Constraints |
 |---|---|---|
 | id | uuid | PK, FK to `auth.users(id)` on delete cascade |
 | nickname | text | nullable (guests have none), check format, check not reserved |
 | nickname_key | text | generated from `nickname`, unique |
+| bio | text | Phase 12, default `''`, up to 300 characters |
+| link | text | Phase 12, nullable, an `https` address without a user name, up to 200 characters |
+| shows_email | boolean | Phase 12, default `false` |
 | created_at, updated_at | timestamptz | |
 
 A trigger on `auth.users` creates the row, with an empty nickname. It never copies the email.
@@ -441,6 +444,14 @@ Check `user_id <> creator_id`. Index: `(creator_id)`.
 - `private.quiz_writer_uses`: for the limit of 20 AI quiz requests in 24 hours.
 - Private bucket `course-files`: PDF, MP3, M4A, MP4 and PNG (covers), up to 50 MB each, 200 MB per creator, named `<course id>/<random id>.<type>`. Files that no lesson and no intro page uses are listed by `unused_course_files()` after one day, and the function `clean-files` deletes them once a day.
 
+### Phase 12 tables
+
+- `lessons.is_media`: a lesson with own files and without YouTube. `lesson_files.is_audio`: sound or video. For uploads the database sets it from the ending.
+- `entrance_questions` can be typed. `entrance_attempts` gains `mark_id`, `is_waiting`, `score` and `passed`. `entrance_attempt_answers` holds typed answers only until they are marked.
+- `course_intros.color`: one of six names or `#RRGGBB`.
+- `reports` gains `profile_user_id` and the reason `profile`, with one open report per reporter and person.
+- `app_feedback (id, user_id, kind, body, created_at, done_at)`: only admins can read it. `user_id` becomes empty when the account is deleted.
+
 ## View for Home
 
 `course_cards` has one row per published course that is open: title, language, creator nickname, number of lessons and of separate quizzes, closing time, opening time (null once the course is open), and the video ID for the picture (the trailer, or else the first lesson). Before the opening it has no picture without a trailer. `private.course_contents()` counts the lessons, because learners cannot read them yet. It uses `security_invoker`, so it obeys the same permissions as the tables behind it. `upcoming_at` is a computed column of `courses` with the same opening time, for the course page. The app uses these instead of comparing `opens_at` with the clock of the phone.
@@ -488,6 +499,10 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `save_review(course_id, stars, body)`, `delete_my_review(course_id)` | 10 | Registered starter, not the owner | Writes or deletes the caller's own review. Links and emails are refused with `22023` |
 | `get_course_rating(course_id)` | 10 | Learner | Average and count, only from 3 reviews |
 | `report_review(course_id, user_id)`, `remove_review(course_id, user_id)` | 10 | Anyone signed in / admin | Reports a review of someone else with a copy of its text / deletes it and closes its reports |
+| `get_profile(user_id)` | 12 | Anyone signed in | What a profile page shows. The email only if the person turned it on and confirmed it |
+| `report_profile(user_id)`, `clear_profile(user_id)` | 12 | Anyone signed in / admin | Reports someone else with a copy of the text / deletes picture, text and link, hides the email and closes the reports |
+| `send_feedback(kind, body)`, `finish_feedback(id)` | 12 | Anyone signed in / admin | Sends a message, at most 5 a day per person and 200 in total (`CT006`) / marks it as done |
+| `get_my_entrance(course_id)` | 12 | Learner | Whether the last attempt still waits, its score and result |
 | `save_book_progress(lesson_id, pages, last_page, page_count)` | 11 | Learner | Adds the pages that were open. 90% finish the book |
 | `use_quiz_writer()` | 11 | Approved creator | Counts one request for an AI quiz, at most 20 in 24 hours |
 | `unused_course_files()` | 11 | Server only | Names files that can be deleted |

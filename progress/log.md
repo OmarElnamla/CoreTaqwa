@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-30
+- Phase 12 at the owner's request: lessons with own MP4 or MP3 files (FR-66), typed questions in entrance exams, any color for intro pages, a filter button, public profiles with an optional email (FR-67) and feedback (FR-68).
+- The AI helper had a switch for quizzes. Now it always drafts them and follows the instructions of the creator, tried with the real AI: "no quizzes", "five easy questions" and nothing gave 0, 5 and 3. Questions about "the video" or "the first text" are dropped on the server.
+- Security check: the versions 1.0.0 and 1.1.0 for testers were profile builds, which Android marks as debuggable. 1.1.1 is a locked release build. A password change now needs a recent login. The hourly limit of entrance exams could be passed with requests at the same time, fixed in the migration of this phase.
+
 ## 2026-12-29
 - Phase 11 at the owner's request: the AI drafts quizzes (FR-61), books with pages read (FR-62), recordings to download (FR-63), finish days (FR-64) and intro pages (FR-65). Downloading YouTube videos was refused because YouTube forbids it. Uploads, permissions and the clean-up were run end to end on the local server with temporary users. `pdfx` replaced `pdfrx`, which needs a C compiler.
 - Put the app online on the free Supabase plan, at the owner's request: migrations pushed with `db push --remote`, sign-in settings set through the Management API (the free plan refuses custom email texts without an own email service), AI functions deployed, and a daily GitHub Action that keeps the project awake. Checked with a temporary guest: sign-in, course list, Trending and the help assistant work, and the guest was deleted.

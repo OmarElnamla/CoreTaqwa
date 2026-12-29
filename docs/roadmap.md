@@ -144,3 +144,14 @@ An AI helper that turns a playlist into a draft course, and a link from a course
 - A late item stays open, and the creator sees who is late
 - No AI quiz is saved before the creator saw its questions and answers
 - The privacy policy, the terms and the data safety table cover files, pages and pasted texts
+
+## Phase 12: Own files, profiles, feedback and easier filters
+
+**Decided by the owner (2026-12-29):** creators mark typed answers of an entrance exam. Only the email is hidden or shown, and it is hidden at first. Everyone can open the page of a person. Feedback goes to the admins, without answers in the app.
+
+**Done when**
+- A lesson works with any mix of YouTube, MP4 and MP3
+- Nobody sees an email that its owner did not choose to show
+- A bad profile can be reported and cleared
+- The AI drafts quizzes without being asked, and says where it could not
+- The privacy policy, the terms and the data safety table cover profiles and feedback

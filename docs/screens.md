@@ -210,6 +210,23 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 | **Intro page editor** | Preview, cover, six colors, texts | As other forms | Creator |
 | **AI helper** | A switch "Write a quiz after each video", then the progress. Under each video its quiz, to read with the answers, remove, or write again from a pasted text | Too little text, daily limit, busy: the course can be saved without the rest | Creator |
 
+## Phase 12: Own files, profiles and feedback
+
+| Screen | Content | Special states | Who |
+|---|---|---|---|
+| **S04 Home** | A filter button next to the search field opens a sheet with language and time. Chips below show what is on, and each can be removed | The button shows how many are on | All |
+| **S15 Lesson** | With more than one source: "YouTube", "Video file", "Sound only". Own files play in a simple player with speed and full screen | One source: no choice. A file that fails: Try again | All |
+| **Lesson form** | An optional YouTube link, a video file and a sound file, each as upload or Google Drive link | At least one is needed, at most 5 files | Creator |
+| **Entrance exam** | Typed questions, then "Waiting for the creator" until they are marked | As the quiz | All |
+| **Intro page editor** | Six colors and "Any color" with hue, strength, brightness and a code | A wrong code shows an error | Creator |
+| **S12 Profile** | "Edit account", "See my page", "Send feedback". Admins see "You are an admin" and "Feedback" | Without a nickname: choose one first | All |
+| **Edit account** | Picture, nickname, text, link, "Show my email" | Loading, error, unsaved changes | Registered |
+| **Profile page** | Picture, nickname, rank and learners of a creator, text, link, email if shown, open courses. Menu "Report profile" for others | Loading, error, "not available" | All |
+| **Send feedback** | Kind and message | Daily limit, offline keeps the text | All |
+| **Feedback** | Messages, the oldest first, each with "Done" | Loading, empty, offline, error | Admin |
+| **S23 Reports** | A report about a profile: open it, or "Clear profile" | As before | Admin |
+| **AI helper** | No switch: a quiz is always drafted. The instructions can change it | A message says for how many videos no quiz could be written, and why | Creator |
+
 ## Right-to-left rules
 
 - Lists, back arrows, progress bars and page swipes follow the app language.

@@ -1,0 +1,39 @@
+# Phase 12: manual test checklist
+
+Do this on a real phone, in Arabic and English, with an admin or approved creator and a learner.
+
+## Lessons with own files (FR-66)
+- [ ] A lesson can be saved with only a YouTube link, only an MP4, only an MP3, or several of them
+- [ ] A learner switches between "YouTube", "Video file" and "Sound only", and each one plays
+- [ ] An upload and a Google Drive link both play, also in full screen
+- [ ] 90% of the sound completes the lesson, and skipped parts do not count
+- [ ] The sound stops when the lesson or the app is left
+
+## Typed questions in an entrance exam (FR-58)
+- [ ] The answers appear in "Answers to mark", and the course opens after they are accepted
+- [ ] Meanwhile the learner sees that the creator still has to mark them
+
+## Quizzes by the AI (FR-61)
+- [ ] There is no switch. A quiz with 3 questions comes after each video that says enough
+- [ ] "No quizzes" and "5 easy questions" in the instructions work
+- [ ] A message says for how many videos no quiz could be written, and why
+
+## Profiles (FR-67) and feedback (FR-68)
+- [ ] "Edit account" changes picture, nickname, text, link and "Show my email"
+- [ ] The email is on the page only while the switch is on
+- [ ] Tapping a name on a course or a review opens the page of that person
+- [ ] A profile can be reported, and an admin can clear it in Reports
+- [ ] A message from "Send feedback" arrives in Profile > Feedback of an admin
+
+## Home and intro page
+- [ ] The filter button next to the search field opens the filters, and chips show what is on
+- [ ] "Any color" in the intro page editor works, and the texts on it stay readable
+- [ ] An admin sees "You are an admin" in Profile
+
+## Known limits
+- The AI cannot watch videos. It reads titles and descriptions, or a pasted text.
+- If typed answers of an entrance exam are not marked, the learner cannot open the course. Creators must look at "Answers to mark" often.
+- Google Drive limits how often a public file can be opened in a day, and shows a warning page for large files. Such a file does not play in the app.
+- The free plan of Supabase allows 5 GB of downloads a month. One learner who watches a 50 MB video uses 1% of that.
+- Files play only while the lesson is open, not in the background.
+- An email that was shown can have been copied before it was hidden again.
