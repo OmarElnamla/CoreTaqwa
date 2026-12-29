@@ -41,6 +41,7 @@ void main() {
         title: 'Stories',
         description: '',
         isArabic: false,
+        quizQuestions: withQuizzes ? 4 : 0,
         sections: [
           PlanSection(
             title: 'First',
@@ -64,7 +65,8 @@ void main() {
     await app.tap(app.l10n.creatorNewCourse);
     await app.tap(app.l10n.planEntry);
     await app.type(app.l10n.planLinks, 'https://youtu.be/jNQXAC9IVRw');
-    if (!withQuizzes) await app.tap(app.l10n.planWithQuizzes);
+    expect(find.byType(Switch), findsNothing);
+    await app.type(app.l10n.planInstructions, 'My wishes');
     await app.tap(app.l10n.planStart);
     return app;
   }
@@ -78,6 +80,8 @@ void main() {
     expect(app.plans.quizGroups.map((group) => group.length), [4, 1]);
     expect(find.text(l10n.planQuizCheck(2)), findsOneWidget);
     expect(find.text(l10n.planQuizAdd), findsNWidgets(4));
+    expect(app.plans.askedQuizzes, everyElement((4, 'My wishes')));
+    expect(find.text(l10n.planQuizzesMissing(4)), findsOneWidget);
 
     await app.tap(l10n.planQuizCheck(2));
     expect(find.text(l10n.planQuizWeak), findsOneWidget);
@@ -129,6 +133,7 @@ void main() {
     expect(find.text(l10n.planQuizFromText), findsOneWidget);
     await app.back();
     expect(find.text(l10n.planQuizCount(1)), findsOneWidget);
+    expect(find.text(l10n.planQuizzesMissing(3)), findsOneWidget);
   });
 
   testInBothLanguages('a failure can be tried again or skipped', (
@@ -161,6 +166,8 @@ void main() {
   ) async {
     final app = await openPlan(tester, language, withQuizzes: false);
     expect(app.plans.quizGroups, isEmpty);
+    expect(find.text(app.l10n.planQuizzesOff), findsOneWidget);
+    expect(find.text(app.l10n.planQuizzesMissing(5)), findsNothing);
     await app.tap(app.l10n.planSave);
     expect(app.plans.saved, hasLength(1));
   });

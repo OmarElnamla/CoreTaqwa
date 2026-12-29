@@ -1,9 +1,9 @@
 // Run with: node --test supabase/functions/tests/plan.test.ts
 import assert from "node:assert/strict";
+import { maxInstructions } from "../_shared/wishes.ts";
 import { test } from "node:test";
 
 import {
-  maxInstructions,
   planFrom,
   promptFor,
   planSchema,
@@ -193,4 +193,25 @@ test("the creator's wishes go to the AI without private data", () => {
   );
   assert.equal(prompt.teacher_wishes, "Three sections. Ask me at [email]");
   assert.equal(JSON.parse(promptFor("en", [], videos).text).teacher_wishes, undefined);
+});
+
+test("the teacher decides about the quizzes", () => {
+  const plan = (quiz_questions: unknown, instructions?: string) =>
+    planFrom(
+      JSON.stringify({
+        title: "Course",
+        description: "",
+        quiz_questions,
+        sections: [],
+      }),
+      videos,
+      "en",
+      instructions,
+    ).quiz_questions;
+  // Without wishes, the answer of the model does not count.
+  assert.equal(plan(0), 3);
+  assert.equal(plan(0, "no quizzes"), 0);
+  assert.equal(plan(5, "5 questions"), 5);
+  assert.equal(plan(20, "20 questions"), 5);
+  assert.equal(plan(undefined, "three sections"), 3);
 });

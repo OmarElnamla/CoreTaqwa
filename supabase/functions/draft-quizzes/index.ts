@@ -45,7 +45,7 @@ async function draft(request: Request) {
     }));
   }
   const answer = await askGroq(groqKey, {
-    ...promptFor(input.language, sources, isText),
+    ...promptFor(input.language, sources, isText, input),
     effort: "medium",
     name: "quizzes",
     schema: quizSchema,

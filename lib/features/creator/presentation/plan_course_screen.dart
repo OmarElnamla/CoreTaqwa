@@ -44,7 +44,8 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   /// Null until the AI has answered.
   CoursePlan? _plan;
 
-  var _withQuizzes = true;
+  /// Videos that told the AI too little for a quiz.
+  var _tooLittle = const <String>{};
 
   /// Videos that still need a quiz from the AI.
   var _waiting = const <String>[];
@@ -84,8 +85,9 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
       setState(() {
         _plan = plan;
         _quizFailure = null;
+        _tooLittle = const {};
         _waiting = [
-          if (_withQuizzes)
+          if (plan.quizQuestions > 0)
             for (final section in plan.sections)
               for (final lesson in section.lessons) lesson.videoId,
         ];
@@ -108,11 +110,18 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         final quizzes = await repository.draftQuizzes(
           group,
           isArabic: _plan!.isArabic,
+          questions: _plan!.quizQuestions,
+          instructions: _instructions.text,
         );
         // Stopped, or started again with other videos.
         if (!mounted || _plan == null) return;
         setState(() {
           _plan = _plan!.withQuizzes(quizzes);
+          _tooLittle = {
+            ..._tooLittle,
+            for (final id in group)
+              if (quizzes[id]?.isEmpty ?? true) id,
+          };
           _waiting = [
             for (final id in _waiting)
               if (!group.contains(id)) id,
@@ -330,13 +339,7 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         alignLabelWithHint: true,
       ),
     ),
-    SwitchListTile(
-      value: _withQuizzes,
-      onChanged: busy ? null : (value) => setState(() => _withQuizzes = value),
-      title: Text(l10n.planWithQuizzes),
-      subtitle: Text(l10n.planWithQuizzesHelp),
-      contentPadding: EdgeInsets.zero,
-    ),
+    Text(l10n.planQuizzesInfo),
     Text(l10n.planNotice, style: Theme.of(context).textTheme.bodySmall),
     if (failure case final failure?) FailureText(failure),
     BusyButton(label: l10n.planStart, busy: busy, onPressed: _organize),
@@ -360,6 +363,9 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         child: Text(l10n.planQuizzesStop),
       ),
     ],
+    if (plan.quizQuestions == 0) Text(l10n.planQuizzesOff),
+    if (_missingQuizzes(plan) case final count when count > 0)
+      _Notice(l10n.planQuizzesMissing(count)),
     Text(l10n.creatorDragHelp),
     CourseTitleField(controller: _title, isArabic: plan.isArabic),
     CourseDescriptionField(controller: _description, isArabic: plan.isArabic),
@@ -434,6 +440,16 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     ),
   ];
 
+  /// Lessons that the AI wrote no quiz for, and the creator neither.
+  int _missingQuizzes(CoursePlan plan) => _isWriting
+      ? 0
+      : [
+          for (final section in plan.sections)
+            for (final lesson in section.lessons)
+              if (lesson.quiz.isEmpty && _tooLittle.contains(lesson.videoId))
+                lesson,
+        ].length;
+
   static CoursePlan _moveSection(CoursePlan plan, int from, int to) =>
       plan.edited(
         (sections) => sections.setAll(0, reordered(plan.sections, from, to)),
@@ -445,6 +461,42 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
       to: (section: section, lesson: to),
     ),
   );
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.tertiaryContainer,
+          borderRadius: Radii.md,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Spacing.sm,
+            children: [
+              Icon(Icons.info_outline, color: colors.onTertiaryContainer),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: colors.onTertiaryContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PlanSectionCard extends StatelessWidget {

@@ -41,5 +41,8 @@ async function organize(request: Request) {
     name: "course_plan",
     schema: planSchema,
   });
-  return { ...planFrom(answer, videos, input.language), skipped };
+  return {
+    ...planFrom(answer, videos, input.language, input.instructions),
+    skipped,
+  };
 }

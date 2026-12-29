@@ -92,3 +92,38 @@ test("a source without questions has an empty quiz", () => {
   assert.deepEqual(quizzesFrom(answer([choice()], 7), 2), [[], []]);
   assert.throws(() => quizzesFrom("{", 1), { problem: "unavailable" });
 });
+
+test("the number of questions and the wishes reach the prompt", () => {
+  const request = readRequest({
+    language: "en",
+    video_ids: [video],
+    questions: 5,
+    instructions: " Easy ones. Mail me@example.com ",
+  });
+  assert.equal(request.instructions, "Easy ones. Mail [email]");
+  const source = { title: "درس", text: "كلمة عربية طويلة ".repeat(100) };
+  const prompt = promptFor("ar", Array(4).fill(source), false, request);
+  assert.match(prompt.system, /Write 5 questions for each/);
+  assert.match(prompt.text, /"teacher_wishes":"Easy ones/);
+  assert.ok(prompt.text.length > 1000);
+  const usual = readRequest({ language: "en", video_ids: [video] });
+  assert.equal(usual.questions, 3);
+  assert.doesNotMatch(promptFor("en", [source], false, usual).text, /wishes/);
+  for (const questions of [0, 6, 2.5, "3"]) {
+    assert.throws(
+      () => readRequest({ language: "en", video_ids: [video], questions }),
+      { problem: "invalid_request" },
+    );
+  }
+});
+
+test("questions about the source itself are left out", () => {
+  const prompts = [
+    "What does the video explain?",
+    "النص الأول يبدأ بعبارة مشهورة",
+    "ما موضوع هذا الفيديو؟",
+    "ما أركان الإسلام؟",
+  ];
+  const [kept] = quizzesFrom(answer(prompts.map((prompt) => choice({ prompt }))), 1);
+  assert.deepEqual(kept.map((question) => question.prompt), [prompts[3]]);
+});

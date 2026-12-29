@@ -57,7 +57,11 @@ class CoursePlan {
     required this.isArabic,
     required this.sections,
     this.skipped = 0,
+    this.quizQuestions = usualQuestions,
   });
+
+  /// In the quiz after each video, unless the creator asks for another number.
+  static const usualQuestions = 3;
 
   /// The quiz writer takes this many videos at once. The server has the same
   /// limits.
@@ -73,6 +77,9 @@ class CoursePlan {
   /// Videos that were left out, because the app cannot play them.
   final int skipped;
 
+  /// For the quiz after each video. 0 when the creator wants no quizzes.
+  final int quizQuestions;
+
   CoursePlan withText({required String title, required String description}) =>
       CoursePlan(
         title: title,
@@ -80,6 +87,7 @@ class CoursePlan {
         isArabic: isArabic,
         sections: sections,
         skipped: skipped,
+        quizQuestions: quizQuestions,
       );
 
   /// The same plan after [change] to a copy of the sections.
@@ -95,6 +103,7 @@ class CoursePlan {
           if (section.lessons.isNotEmpty) section,
       ],
       skipped: skipped,
+      quizQuestions: quizQuestions,
     );
   }
 

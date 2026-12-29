@@ -1593,6 +1593,7 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   var quizzes = <String, List<QuestionDraft>>{};
   var textQuiz = <QuestionDraft>[];
   final quizGroups = <List<String>>[];
+  final askedQuizzes = <(int, String)>[];
   final texts = <String>[];
   AppFailure? nextQuizFailure;
   final reports = <String>[];
@@ -1621,6 +1622,7 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
       isArabic: isArabic,
       sections: answer!.sections,
       skipped: answer!.skipped,
+      quizQuestions: answer!.quizQuestions,
     );
   }
 
@@ -1635,7 +1637,10 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   Future<Map<String, List<QuestionDraft>>> draftQuizzes(
     List<String> videoIds, {
     required bool isArabic,
+    int questions = CoursePlan.usualQuestions,
+    String instructions = '',
   }) async {
+    askedQuizzes.add((questions, instructions));
     quizGroups.add(videoIds);
     _maybeFailQuiz();
     return {for (final id in videoIds) id: quizzes[id] ?? const []};

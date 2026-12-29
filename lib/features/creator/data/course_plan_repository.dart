@@ -27,6 +27,8 @@ abstract interface class CoursePlanRepository {
   Future<Map<String, List<QuestionDraft>>> draftQuizzes(
     List<String> videoIds, {
     required bool isArabic,
+    int questions = CoursePlan.usualQuestions,
+    String instructions = '',
   });
 
   /// Drafts questions from a transcript or notes.
@@ -80,9 +82,13 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
   Future<Map<String, List<QuestionDraft>>> draftQuizzes(
     List<String> videoIds, {
     required bool isArabic,
+    int questions = CoursePlan.usualQuestions,
+    String instructions = '',
   }) async => {
     for (final (:videoId, :questions) in await _draft({
       'video_ids': videoIds,
+      'questions': questions,
+      if (instructions.trim().isNotEmpty) 'instructions': instructions.trim(),
       'language': isArabic ? 'ar' : 'en',
     }))
       ?videoId: questions,
@@ -165,6 +171,7 @@ CoursePlan coursePlanFromJson(
   description: json['description'] as String,
   isArabic: isArabic,
   skipped: json['skipped'] as int,
+  quizQuestions: json['quiz_questions'] as int? ?? CoursePlan.usualQuestions,
   sections: [
     for (final section
         in (json['sections'] as List<dynamic>).cast<Map<String, dynamic>>())

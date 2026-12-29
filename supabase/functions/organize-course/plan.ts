@@ -1,5 +1,5 @@
-import { withoutPrivateData } from "../_shared/private_data.ts";
 import { PlanError } from "../_shared/problem.ts";
+import { readInstructions } from "../_shared/wishes.ts";
 import { maxVideos, type Video } from "../_shared/youtube.ts";
 
 // What the helper accepts and returns. No network and no secrets here, so that
@@ -9,8 +9,11 @@ export const maxPlaylists = 5;
 export const maxTitle = 100;
 export const maxDescription = 2000;
 
-/** What the creator may ask of the AI, in characters. */
-export const maxInstructions = 300;
+/** Questions after each video, unless the creator wants another number. */
+const usualQuestions = 3;
+
+/** The quiz writer takes no more. */
+const mostQuestions = 5;
 
 export interface PlanRequest {
   playlistIds: string[];
@@ -23,6 +26,8 @@ export interface PlanRequest {
 export interface Plan {
   title: string;
   description: string;
+  /** For the quiz after each video. 0 when the creator wants no quizzes. */
+  quiz_questions: number;
   sections: {
     title: string;
     lessons: { video_id: string; title: string; youtube_title: string }[];
@@ -68,20 +73,6 @@ export function readRequest(body: unknown): PlanRequest {
   return request;
 }
 
-/**
- * The creator's own wishes, such as the number of sections. Optional. Emails,
- * links and long numbers are removed before they go to the AI.
- */
-function readInstructions(value: unknown): string {
-  if (value === undefined || value === null) return "";
-  if (typeof value !== "string") throw new PlanError("invalid_request");
-  const text = value.trim();
-  if ([...text].length > maxInstructions) {
-    throw new PlanError("invalid_request");
-  }
-  return withoutPrivateData(text);
-}
-
 export const systemPrompt =
   `You help a teacher turn YouTube videos into a course for a learning app. \
 You get the titles and the start of the descriptions of the videos. You have \
@@ -106,6 +97,10 @@ video yourself: its "key" is not the number of an episode. If nothing but the \
 number would be left, keep the name of the series too.
 - Write a description of the course in 2 to 4 plain sentences: what it covers \
 and who teaches it, if the titles or descriptions say so.
+- Another program writes a quiz after each video. "quiz_questions" is the \
+number of questions in each quiz: 3, unless "teacher_wishes" name another \
+number, or ask for shorter or longer quizzes. It is at most 5. It is 0 only if \
+the teacher clearly wants no quizzes.
 
 Write everything in the language of the course, which the request names. Do \
 not translate names of people or books in a way that changes them.
@@ -180,6 +175,7 @@ const object = (properties: Record<string, unknown>) => ({
 export const planSchema = object({
   title: { type: "string" },
   description: { type: "string" },
+  quiz_questions: { type: "integer" },
   sections: {
     type: "array",
     items: object({
@@ -203,12 +199,14 @@ export function planFrom(
   answer: string,
   videos: Video[],
   language: "ar" | "en",
+  instructions = "",
 ): Plan {
   let raw;
   try {
     raw = JSON.parse(answer) as {
       title: string;
       description: string;
+      quiz_questions: number;
       sections: { title: string; lessons: { video: number; title: string }[] }[];
     };
   } catch {
@@ -249,6 +247,10 @@ export function planFrom(
     // The database wants at least 3 characters.
     title: [...title].length >= 3 ? title : sections[0].lessons[0].title,
     description: cut(raw.description.trim(), maxDescription),
+    // Nobody but the creator changes the number.
+    quiz_questions: instructions === "" || !Number.isInteger(raw.quiz_questions)
+      ? usualQuestions
+      : Math.min(Math.max(raw.quiz_questions, 0), mostQuestions),
     sections,
   };
 }

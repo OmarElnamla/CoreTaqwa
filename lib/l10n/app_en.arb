@@ -812,7 +812,7 @@
   "planLinks": "YouTube links",
   "planLinksHelp": "A playlist, or one video on each line. Up to 50 videos.",
   "planInstructions": "Instructions for the AI (optional)",
-  "planInstructionsHelp": "For example: three sections, one for each part. Do not write private details.",
+  "planInstructionsHelp": "For example: three sections, 5 questions in each quiz. Do not write private details.",
   "planNotice": "The public titles and descriptions of the videos, and your instructions, are sent to an outside AI service. Your name and email are not sent.",
   "planStart": "Organize",
   "planWaiting": "This can take up to two minutes. Please stay on this page.",
@@ -921,8 +921,6 @@
   "quizTextNothing": "The AI found no clear questions in this text. Try a longer text.",
   "quizTextStart": "Write questions",
   "quizWriterLimit": "You used the quiz writer many times today. Try again tomorrow, or write the questions yourself.",
-  "planWithQuizzes": "Write a quiz after each video",
-  "planWithQuizzesHelp": "The AI writes a quiz when the title and description say enough. For better quizzes you can paste a transcript later.",
   "planQuizzesLeft": "{count, plural, =1{Writing a quiz: 1 video left} other{Writing quizzes: {count} videos left}}",
   "@planQuizzesLeft": {
     "placeholders": {
@@ -1223,5 +1221,15 @@
   "feedbackLimit": "Too many messages were sent today. Try again tomorrow.",
   "feedbackInbox": "Feedback",
   "feedbackEmpty": "No new feedback.",
-  "feedbackDone": "Done"
+  "feedbackDone": "Done",
+  "planQuizzesInfo": "The AI also writes a quiz with 3 questions after each video. You can change that in the instructions, for example: 5 easy questions, or no quizzes.",
+  "planQuizzesOff": "No quizzes, as you asked. You can still write them from a text.",
+  "planQuizzesMissing": "{count, plural, =1{The AI could not write a quiz for 1 video. It cannot watch videos, and the title and description say too little. Open \"No quiz yet\" below that lesson and paste a transcript or notes.} other{The AI could not write a quiz for {count} videos. It cannot watch videos, and their titles and descriptions say too little. Open \"No quiz yet\" below those lessons and paste a transcript or notes.}}",
+  "@planQuizzesMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
