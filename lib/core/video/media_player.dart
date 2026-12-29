@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'lesson_player.dart';
 
@@ -358,7 +359,10 @@ class _FullScreenState extends State<_FullScreen> {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: ThemeData.dark(),
+    data: AppTheme.build(
+      Brightness.dark,
+      isArabic: Localizations.localeOf(context).languageCode == 'ar',
+    ),
     child: Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
