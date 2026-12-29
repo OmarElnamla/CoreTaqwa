@@ -42,7 +42,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-16** Videos play inside the app in the official embedded YouTube player.
 - **FR-17** A lesson counts as watched when at least 90% of the video's seconds were actually played. Skipped parts do not count. Watching the same part twice counts once.
 - **FR-18** A lesson is complete when it is watched and its quiz, if any, is passed. Completion is permanent.
-- **FR-19** Lessons are never locked. The course page highlights the next lesson to watch. (Q1, option A)
+- **FR-19** Lessons are never locked. The course page highlights the next lesson to watch. (Q1, option A). One exception, chosen by the owner: an entrance exam (FR-58) hides the lessons of a course until it is passed.
 - **FR-20** My Learning lists the courses the user has started, with progress.
 - **FR-38** Home has a search field. It looks in course titles, creator nicknames, lesson titles and descriptions, and shows the best match first. It forgives small typos, words in another order, half typed words, and the different ways to write Arabic (vowel marks, alef, hamza, teh marbuta, "ال").
 - **FR-39** Home and the search can be limited to Arabic or English courses. FR-45 adds the only other filter.
@@ -75,6 +75,11 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ### Home
 - **FR-57** Home shows a "Trending" row: open courses that the most different registered learners started in the last 14 days. A start is someone's first progress in that course. Guests and the course's creator do not count. A course needs at least 3 such learners. At most 5 courses, newest first when they tie, and no row when fewer than 2 qualify. Courses that have not opened, are closed or come from a blocked creator never appear. The app never shows a number of learners for a course.
+
+### Courses with an entrance exam, statistics and reviews (Phase 10)
+- **FR-58** A creator can give a course an entrance exam: multiple-choice and true/false questions with a pass mark (default 70%). Until a learner passes it, the course page shows the exam instead of the lessons, and the server hides the lessons and refuses progress. The trailer stays playable. Learners who had already started keep their lessons. At most 10 attempts per user in an hour, for all exams together. The server grades it, and the result shows only the score. **Risk:** YouTube's policy III.F.3.b forbids requiring any action other than pressing play before a video plays. The owner chose this anyway (see `docs/phase-10-checklist.md`).
+- **FR-59** The creator of a course, and admins, see its statistics: learners, of them guests, starts in the last 7 days, learners who completed every lesson, certificates and entrance exam passes. Below that, registered learners with a nickname, most recently active first, with lessons completed, last activity and whether they have the certificate. Guests are only counted. The creator is never counted.
+- **FR-60** A registered user with a nickname who started a published course, and is not its creator, can review it: 1 to 5 stars and up to 300 characters, without links or email addresses. One review per person, which they can change or delete. Everyone sees the newest 20 reviews with nicknames, and the average from 3 reviews. Anyone signed in can report a review of someone else. Admins see the stars and text in the reports and can delete the review, which closes its reports.
 
 ### Creating courses
 - **FR-26** A registered user with a nickname and an approved application can create courses and edit only their own. Guests see a sign-up prompt.
@@ -188,9 +193,9 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs, chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52, nor is the help assistant, FR-55), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
+Comments, PDFs, chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52, nor is the help assistant, FR-55, nor a review, FR-60, which has no replies), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one), payments, notifications, website. Do not build these or add tables for them.
 
-Also not requested, so not planned: categories, ratings, course cover uploads, social login other than Google, transferring guest progress into an existing account.
+Also not requested, so not planned: categories, ratings other than reviews (FR-60), course cover uploads, social login other than Google, transferring guest progress into an existing account.
 
 ## 6. Assumptions
 

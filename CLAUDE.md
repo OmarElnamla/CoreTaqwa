@@ -7,7 +7,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 0 (design): approved.
 - Phase 1 (foundation): done.
 - Phase 2 (courses and video): done. Known limits are in `docs/phase-2-checklist.md`.
-- Lessons are never locked (Q1) and the player is `youtube_player` (Q3).
+- Lessons are never locked (Q1), except behind an entrance exam that the owner asked for (FR-58), and the player is `youtube_player` (Q3).
 - Phase 3 (quizzes): built. Open points are in `docs/phase-3-checklist.md`.
 - Phase 4 (creator tools and moderation): built. Open points are in `docs/phase-4-checklist.md`. Editing a published course sends it back to draft (Q2).
 - Phase 5 (launch): built. What the owner must do is in `docs/launch.md`, open points are in `docs/phase-5-checklist.md`.
@@ -16,6 +16,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 8 (AI helper for creators, group links): built. The helper needs two keys from the owner, see `docs/ai-helper.md`. Open points are in `docs/phase-8-checklist.md`.
 - After Phase 8: a Help page with ready answers and an AI assistant (FR-55, FR-56): built. See `docs/help-assistant.md`.
 - Phase 9 (calm redesign, Trending on Home, FR-57): built. Open points are in `docs/phase-9-checklist.md`.
+- Phase 10 (entrance exams, course statistics, reviews, FR-58 to FR-60): built. Open points, including the YouTube risk of entrance exams, are in `docs/phase-10-checklist.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -45,7 +46,7 @@ Check current versions and official docs before adding or using a package. Do no
 
 ## Out of scope
 
-Never build these or add tables for them: comments, PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website.
+Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs, chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51), payments, notifications, website.
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 
@@ -57,7 +58,7 @@ Security
 - Only approved applicants and admins create courses (`private.can_create_courses()`). The real name in `creator_applications` is for the applicant and admins only.
 - Admin status lives only in `private.admins`. Never read it from user metadata.
 - Never put an email or private data in `profiles`, a public view, a log or an error message.
-- Correct answers live only in `answer_keys`. Grade on the server.
+- Correct answers live only in `answer_keys`, and for entrance exams in `entrance_answer_keys`. Grade on the server.
 - `security definer` functions go in the `private` schema with `search_path = ''`.
 - Keys for Groq and YouTube exist only as secrets of the functions `organize-course` and `answer-question`. The only things from a user that may go to an AI are the text of a help question and a creator's instructions to the AI helper, without emails, links and long numbers (`supabase/functions/_shared/private_data.ts`). Never save what the YouTube Data API returns.
 - The app never shows the name of the AI company. It says "an outside AI service", and the privacy policy says "an outside company in the United States".

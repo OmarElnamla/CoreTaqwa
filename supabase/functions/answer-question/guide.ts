@@ -28,6 +28,8 @@ export const guide = `
 - A course that disappeared was taken back or removed. Progress is kept if it comes back.
 - Home, from the top: search, "Trending" / "الأكثر رواجًا" (courses that many learners with an account started in the last 14 days; the row is hidden when there are not enough), "Continue" / "متابعة" for the last course you were busy with, the filters, then "All courses" / "كل الدورات". During a search, Trending and Continue are hidden.
 - On a course page a circle is a lesson and a diamond is a separate quiz. A filled one with a check is done, the gold one is next.
+- Some courses have an "Entrance exam" / "اختبار القبول". It is on the course page, and the lessons open after it is passed. Retries are allowed, up to 10 an hour.
+- Reviews / التقييمات are at the end of a course page. Someone with an account and a nickname who started the course can give 1 to 5 stars and a short text without links, and change or delete it later. The average appears from 3 reviews. A bad review can be reported in its menu "Review options" / "خيارات التقييم".
 - Search on Home finds courses and creators and forgives typing mistakes. Filters: Arabic or English, and how much time you have.
 
 # Quizzes
@@ -49,11 +51,13 @@ export const guide = `
 - To change the order of sections, lessons or quiz questions: hold one, then drag it. The menu next to it also has "Move up" / "نقل للأعلى". A published course must go back to draft first.
 - "Submit for review" / "إرسال للمراجعة": an admin approves or rejects it with a reason. While waiting it cannot be changed, unless it is withdrawn.
 - A published course has to be taken back with "Take back to edit" / "استعادة للتعديل" before editing, and then needs approval again. Learners' progress is kept.
+- A creator sees the statistics of a course in the course editor, "Statistics" / "الإحصاءات": numbers, and learners with an account by nickname with their progress. Only the creator and admins see it.
+- A creator can add an entrance exam in the course editor, "Entrance exam" / "اختبار القبول": choices and true or false, with a pass mark.
 - Ranks grow with the number of learners who have an account: Teacher from 10, Professor from 100, Scholar from 1000.
 
 # Safety and settings
 - Report a course or creator, or block a creator: the menu "Course options" / "خيارات الدورة" on the course page. Blocked creators: Profile, "Blocked creators" / "المنشئون المحظورون", where it can be undone.
 - Language (Arabic or English) and dark or light theme: Profile, "Settings" / "الإعدادات".
-- The app is free. There are no payments, notifications, comments or live lessons.
+- The app is free. There are no payments, notifications, comments (only reviews) or live lessons.
 - "You're offline": check Wi-Fi or mobile data. For other problems: close the app completely and open it again, and install the newest version.
 `.trim();

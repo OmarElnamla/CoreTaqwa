@@ -35,11 +35,15 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `creator_applications` | Own row. Admin: all | Registered with a nickname: fn | Own, after a refusal: fn. Decision: admin, fn | - (removed with the account) |
 | `courses` | Learners: `published` and not closed, not by a creator they blocked. Owner: own. Admin: all | Approved creator or admin, with a nickname: `title`, `description`, `language`, `trailer_video_id`, `open_days`, `estimated_minutes` | Owner: the same 6 columns, while `draft` or `rejected`. Status: fn | Owner: while `draft` or `rejected` |
 | `sections` | Same as the course | Owner, while editable | Owner: `title`, while editable. Order: fn | Owner, while editable |
-| `lessons` | Same as the course, once it has opened | Owner, while editable | Owner: content columns, while editable. Order: fn | Owner, while editable |
+| `lessons` | Same as the course, once it has opened and, with an entrance exam, after the learner passed it or had already started | Owner, while editable | Owner: content columns, while editable. Order: fn | Owner, while editable |
 | `questions` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
 | `answer_choices` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
 | `answer_keys` | **Owner and admin only** | Owner: fn | Owner: fn | Owner: fn |
-| `lesson_progress` | Own rows | Learner: fn | Learner: fn | - |
+| `entrance_questions`, `entrance_choices` | Same as the course | Owner: fn | Owner: fn | Owner: fn |
+| `entrance_answer_keys` | **Owner and admin only** | Owner: fn | Owner: fn | Owner: fn |
+| `entrance_passes`, `entrance_attempts` | Own rows | Learner: fn | - | - |
+| `course_reviews` | Same as the course | Registered with a nickname who started it, not the owner: fn | Author: fn | Author: fn. Admin: fn |
+| `lesson_progress` | Own rows. Course owner and admin: counts and, for registered learners, nickname and progress, through `get_course_stats` and `get_course_learners` | Learner: fn | Learner: fn | - |
 | `quiz_attempts` | Own rows | Learner: fn | - | - |
 | `attempt_answers` | Own rows. Course owner: typed answers that wait, without a name, fn | Learner: fn | Course owner: marks, fn | - |
 | `reports` | Admin: all. Learner: own | Guest or registered: for a published course. Creators: about the AI helper | Admin: fn | - |
@@ -196,6 +200,11 @@ Phase 7, run against a local Supabase database:
 Google sign-in, run on 2026-12-27 with the app's own code against a local Supabase login server that trusted a pretend Google: a guest keeps the user ID, a taken account and a taken email are refused without changing the guest, the wrong Google account deletes nothing, and a deleted email is gone from the sign-in log. This was one run by hand and is not part of the test suite.
 
 Checked by hand with two connections, because one test cannot do it: adding a lesson and submitting the same course wait for each other.
+
+Phase 10, run against a local Supabase database:
+- An entrance exam hides lessons, progress and quizzes until it is passed, and nobody reads its keys or writes a pass directly. Learners who had started keep their lessons.
+- Statistics are refused to everyone but the course owner and admins. Guests are counted without a row, and the creator is not counted.
+- Only a registered starter with a nickname, not the creator, writes a review. Links, emails and long texts are refused. An average needs 3 reviews. Only admins remove a review.
 
 Each later phase adds tests for its own rows in the table above.
 

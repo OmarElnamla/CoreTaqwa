@@ -424,6 +424,13 @@ Unique `(course_id, reporter_id) where status = 'open'`: one open report per use
 
 Check `user_id <> creator_id`. Index: `(creator_id)`.
 
+### Phase 10 tables
+
+- `entrance_questions`, `entrance_choices`, `entrance_answer_keys`: as `questions`, `answer_choices` and `answer_keys`, but for one course (`course_id`) and only multiple choice and true/false. `courses.entrance_pass_percent` holds the pass mark, default 70.
+- `entrance_passes (user_id, course_id, passed_at)`: one row per learner who passed. `entrance_attempts (user_id, course_id, score, created_at)`: for the limit of 10 an hour.
+- `course_reviews (user_id, course_id, stars 1 to 5, body up to 300 characters, created_at, updated_at)`, primary key `(user_id, course_id)`, FK to `profiles` and `courses` on delete cascade.
+- `reports` gains `review_user_id` and the reason `review`. A review report always names the review. One open report per reporter and review, and the old one open report per reporter and course for the other reasons.
+
 ## View for Home
 
 `course_cards` has one row per published course that is open: title, language, creator nickname, number of lessons and of separate quizzes, closing time, opening time (null once the course is open), and the video ID for the picture (the trailer, or else the first lesson). Before the opening it has no picture without a trailer. `private.course_contents()` counts the lessons, because learners cannot read them yet. It uses `security_invoker`, so it obeys the same permissions as the tables behind it. `upcoming_at` is a computed column of `courses` with the same opening time, for the course page. The app uses these instead of comparing `opens_at` with the clock of the phone.
@@ -463,6 +470,14 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `apply_as_creator(full_name, subject, motivation, link)` | 6 | Registered, with a nickname | Sends an application, or a new one after a refusal |
 | `review_application(user_id, approve, reason, submitted_at)` | 6 | Admin | Approves or refuses. An outdated `submitted_at` is refused with `CT001`, as in `review_course` |
 | `get_trending_courses()` | 9 | Learner | The Trending row (FR-57): up to 5 course cards, or none. Runs as the caller over `course_cards`, so blocked, closed and unopened courses are gone. The counting is in `private.trending_course_ids()`, which returns only an order, never a number of learners |
+| `save_entrance_exam(course_id, exam, pass_percent)` | 10 | Course owner | Replaces the entrance exam while the course can be edited. An empty exam removes it |
+| `submit_entrance_exam(course_id, answers)` | 10 | Learner | Grades every question and returns only the score and whether it passed. `CT002` after 10 attempts in an hour |
+| `has_entered_course(course_id)` | 10 | Learner | Whether the caller passed the exam or had already started |
+| `get_course_stats(course_id)` | 10 | Course owner, admin | Learners, guests, starts in 7 days, finished, certificates, entrance passes |
+| `get_course_learners(course_id, offset, limit)` | 10 | Course owner, admin | Registered learners with a nickname: lessons completed, last activity, certificate. Never an email |
+| `save_review(course_id, stars, body)`, `delete_my_review(course_id)` | 10 | Registered starter, not the owner | Writes or deletes the caller's own review. Links and emails are refused with `22023` |
+| `get_course_rating(course_id)` | 10 | Learner | Average and count, only from 3 reviews |
+| `report_review(course_id, user_id)`, `remove_review(course_id, user_id)` | 10 | Anyone signed in / admin | Reports a review of someone else with a copy of its text / deletes it and closes its reports |
 | `search_courses(query, language, offset, limit, min_minutes, max_minutes)` | 6 | Learner | Open courses that fit, best first. See "Search" |
 | `return_course_to_draft(id)` | 4 | Course owner | Withdraws a submission, or reopens a published course |
 | `review_course(id, approve, reason, submitted_at)` | 4 | Admin | Publishes or rejects the submission made at `submitted_at`. If the course was resubmitted or handled since then, it refuses with `CT001`, so an admin never approves a version they did not see. An approval after the chosen closing time is refused with `CT005` |

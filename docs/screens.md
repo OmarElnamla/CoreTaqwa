@@ -186,6 +186,17 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 | **S15 Lesson** | The quiz question on a panel with its progress bar, answers as outlined cards | As before | All |
 | **S12 Profile** | A quiet line with circles and a diamond next to the title, for decoration only | Hidden when there is no room, such as very large text | All |
 
+## Phase 10: Entrance exams, statistics and reviews
+
+| Screen | Content | Special states | Who |
+|---|---|---|---|
+| **S14 Course details** | With an entrance exam that the learner has not passed: the sections without lessons, then the exam, one question at a time. After passing, the lessons appear. At the end of every open course: "Reviews", the average from 3 reviews, "Write a review" or "Edit your review", and the newest 20 reviews with nickname, stars and text. Each review of someone else has a menu with "Report review" | Reviews: loading, error with Try again, empty. Guests see "Create an account to review". People who have not started see no button | All |
+| **Review dialog** | 5 star buttons, an optional text of up to 300 characters, Save, Cancel, and Delete for one's own review | Save is off without stars. A link or email shows an error and keeps the text | Registered, started, not the creator |
+| **S20 Course editor** | New rows: "Entrance exam" with the number of questions, and "Statistics" | As before | Creator |
+| **Entrance exam editor** | The quiz editor without typed questions, with the pass mark | As the quiz editor | Creator |
+| **Statistics** | A note that only the creator and admins see it, numbers in cards (learners, guests, last 7 days, finished, certificates, entrance passes), then learners by nickname with progress, last activity and certificate | Loading, empty, offline, error. The list loads more when scrolled | Creator, admin |
+| **S23 Reports** | A report about a review shows its stars and text, and "Remove review" | As before | Admin |
+
 ## Right-to-left rules
 
 - Lists, back arrows, progress bars and page swipes follow the app language.

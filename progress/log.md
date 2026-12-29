@@ -3,6 +3,9 @@
 Newest first.
 
 ## 2026-12-29
+- Phase 10 at the owner's request: entrance exams that hide the lessons until passed (FR-58), course statistics with nicknames and progress for the creator and admins (FR-59), and reviews with stars and a short text that can be reported and removed (FR-60). The owner chose entrance exams after a warning about YouTube's policy III.F.3.b. It is written down as a risk in the checklist.
+- Added the line about Trending to the privacy policy, as the owner agreed. The policy and terms now also describe reviews, statistics and entrance exams.
+- New tables link `courses` and `profiles` in more ways, so the app names the foreign key when it reads a course's creator.
 - Phase 9 built from the owner's prompt: the calm blue-green theme, compact rows and a Continue bar on Home, markers on the course page, a calmer quiz, a quiet path in the Profile header, and a Trending row (FR-57) with its own database function that never gives counts away.
 - The privacy policy does not yet say that starts are counted per course for Trending. Proposed wording to the owner instead of changing it.
 - Creators can give the AI helper instructions (300 characters, without emails, links and long numbers).
