@@ -420,14 +420,16 @@ class _RankCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAdmin = ref.watch(isAdminProvider).value ?? false;
     final isCreator =
+        isAdmin ||
         ref.watch(myApplicationProvider).value?.status ==
-            ApplicationStatus.approved ||
-        (ref.watch(isAdminProvider).value ?? false);
+            ApplicationStatus.approved;
     final count = ref.watch(creatorCardProvider(userId)).value?.learnerCount;
     if (!isCreator || count == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final rank = Rank.of(count);
     final next = Rank.after(count);
     return Card(
       child: Padding(
@@ -440,17 +442,24 @@ class _RankCard extends ConsumerWidget {
               spacing: Spacing.sm,
               children: [
                 Icon(
-                  Icons.workspace_premium_outlined,
+                  isAdmin
+                      ? Icons.admin_panel_settings_outlined
+                      : Icons.workspace_premium_outlined,
                   color: theme.colorScheme.tertiary,
                 ),
                 Expanded(
                   child: Text(
-                    l10n.rankTitle(rankText(Rank.of(count), l10n)),
+                    isAdmin
+                        ? l10n.profileIsAdmin
+                        : l10n.rankTitle(rankText(rank, l10n)),
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
               ],
             ),
+            // An admin is more than a new creator.
+            if (isAdmin && rank.title != RankTitle.newCreator)
+              Text(l10n.rankTitle(rankText(rank, l10n))),
             Text(l10n.learnerCount(count)),
             if (next != null) ...[
               // The texts around it say the same.

@@ -45,11 +45,20 @@ class SupabaseQuizRepository implements QuizRepository {
           .eq('id', courseId)
           .maybeSingle();
       if (row == null) return null;
+      final hasTyped = (row['questions'] as List<dynamic>).any(
+        (question) => (question as Map<String, dynamic>)['type'] == 'typed',
+      );
+      final attempts = hasTyped
+          ? await _client.rpc<List<dynamic>>(
+              'get_my_entrance',
+              params: {'p_course_id': courseId},
+            )
+          : const <dynamic>[];
       return quizFromRow({
         ...row,
         'pass_percent': row['entrance_pass_percent'],
         'latest': const <dynamic>[],
-      });
+      })?.withAttempt(entranceAttempt(attempts));
     }
     // RLS limits attempts to the user's own. One passed attempt is enough.
     final row = await _client
@@ -101,8 +110,9 @@ class SupabaseQuizRepository implements QuizRepository {
     if (courseId != null) {
       // An entrance exam gives only the score.
       return QuizResult(
-        scorePercent: row['score'] as int,
-        isPassed: row['passed'] as bool,
+        isWaiting: row['passed'] == null,
+        scorePercent: row['score'] as int? ?? 0,
+        isPassed: row['passed'] as bool? ?? false,
         isLessonCompleted: false,
         isRight: const {},
       );
@@ -144,6 +154,19 @@ Quiz? quizFromRow(Map<String, dynamic> row) {
           ],
         ),
     ],
+  );
+}
+
+/// The newest attempt at an entrance exam. The server does not say which
+/// answers were right.
+@visibleForTesting
+TypedAttempt? entranceAttempt(List<dynamic> rows) {
+  if (rows.isEmpty) return null;
+  final row = rows.first as Map<String, dynamic>;
+  return TypedAttempt(
+    scorePercent: row['score'] as int?,
+    isPassed: row['passed'] as bool? ?? false,
+    answers: const [],
   );
 }
 

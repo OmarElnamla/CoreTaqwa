@@ -134,7 +134,7 @@ class _QuizForm extends ConsumerStatefulWidget {
   save;
   final String doneLocation;
 
-  /// No typed answers, and an empty exam is allowed.
+  /// An empty exam is allowed.
   final bool isEntrance;
 
   /// The title for the AI helper, or null when it is not offered.
@@ -253,12 +253,11 @@ class _QuizFormState extends ConsumerState<_QuizForm> with SubmitState {
             icon: const Icon(Icons.add),
             label: Text(l10n.creatorAddTrueFalse),
           ),
-          if (!widget.isEntrance)
-            OutlinedButton.icon(
-              onPressed: canAdd ? () => _add(QuestionType.typed) : null,
-              icon: const Icon(Icons.add),
-              label: Text(l10n.creatorAddTyped),
-            ),
+          OutlinedButton.icon(
+            onPressed: canAdd ? () => _add(QuestionType.typed) : null,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.creatorAddTyped),
+          ),
           if (widget.aiTitle case final title?)
             OutlinedButton.icon(
               onPressed: canAdd ? () => _writeFromText(title) : null,

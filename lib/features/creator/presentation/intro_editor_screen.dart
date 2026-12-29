@@ -14,6 +14,7 @@ import '../../courses/data/course_file_repository.dart';
 import '../../courses/domain/course_intro.dart';
 import '../../courses/presentation/course_hero.dart';
 import '../domain/managed_course.dart';
+import 'color_picker.dart';
 import 'course_status_view.dart';
 import 'creator_providers.dart';
 
@@ -77,6 +78,12 @@ class _IntroFormState extends ConsumerState<_IntroForm> with SubmitState {
       _audience.text != _initial.audience ||
       _outcomes.text != _initial.outcomes.join('\n');
 
+  Future<void> _chooseColor() async {
+    final color = await showColorPicker(context, _color.background(context));
+    if (color == null || !mounted) return;
+    setState(() => _color = IntroColor.custom(color));
+  }
+
   Future<void> _chooseCover() async {
     await submit(() async {
       final png = await ref.read(coverPickerProvider)();
@@ -136,7 +143,14 @@ class _IntroFormState extends ConsumerState<_IntroForm> with SubmitState {
               spacing: Spacing.sm,
               runSpacing: Spacing.xs,
               children: [
-                for (final color in IntroColor.values)
+                for (final (color, label) in [
+                  (IntroColor.teal, l10n.introColorTeal),
+                  (IntroColor.blue, l10n.introColorBlue),
+                  (IntroColor.plum, l10n.introColorPlum),
+                  (IntroColor.clay, l10n.introColorClay),
+                  (IntroColor.olive, l10n.introColorOlive),
+                  (IntroColor.slate, l10n.introColorSlate),
+                ])
                   ChoiceChip(
                     selected: color == _color,
                     onSelected: (_) => setState(() => _color = color),
@@ -145,15 +159,17 @@ class _IntroFormState extends ConsumerState<_IntroForm> with SubmitState {
                       color: color.foreground(context),
                     ),
                     showCheckmark: false,
-                    label: Text(switch (color) {
-                      IntroColor.teal => l10n.introColorTeal,
-                      IntroColor.blue => l10n.introColorBlue,
-                      IntroColor.plum => l10n.introColorPlum,
-                      IntroColor.clay => l10n.introColorClay,
-                      IntroColor.olive => l10n.introColorOlive,
-                      IntroColor.slate => l10n.introColorSlate,
-                    }),
+                    label: Text(label),
                   ),
+                ChoiceChip(
+                  selected: !_color.isPreset,
+                  onSelected: (_) => _chooseColor(),
+                  avatar: _color.isPreset
+                      ? const Icon(Icons.palette_outlined)
+                      : Icon(Icons.circle, color: _color.background(context)),
+                  showCheckmark: false,
+                  label: Text(l10n.introColorOwn),
+                ),
               ],
             ),
             OutlinedButton.icon(

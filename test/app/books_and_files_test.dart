@@ -345,6 +345,9 @@ void main() {
     final l10n = app.l10n;
     await app.tap(l10n.introTitle);
     await app.tap(l10n.introColorOlive);
+    await app.tap(l10n.introColorOwn);
+    await app.type(l10n.colorPickerCode, '12ab9f');
+    await app.tap(l10n.colorPickerUse);
     await app.tap(l10n.introCoverAdd);
     await app.type(l10n.introTagline, 'Short and clear');
     await app.type(l10n.introOutcomes, List.filled(7, 'a').join('\n'));
@@ -353,7 +356,7 @@ void main() {
     await app.type(l10n.introOutcomes, 'One\n\n Two ');
     await app.tap(l10n.commonSave);
     final intro = app.creator.courses.values.single.intro!;
-    expect(intro.color, IntroColor.olive);
+    expect(intro.color.code, '#12AB9F');
     expect(intro.tagline, 'Short and clear');
     expect(intro.outcomes, ['One', 'Two']);
     expect(intro.coverPath, isNotNull);

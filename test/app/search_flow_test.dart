@@ -28,8 +28,11 @@ void main() {
   }
 
   Future<void> choose(TestApp app, String label) async {
+    await app.tester.tap(find.byIcon(Icons.tune));
+    await app.tester.pumpAndSettle();
     await app.tester.tap(find.widgetWithText(ChoiceChip, label));
     await app.tester.pumpAndSettle();
+    await app.tap(app.l10n.filterShow);
   }
 
   testInBothLanguages('searching asks once and can be cleared', (
@@ -91,15 +94,7 @@ void main() {
       ),
     );
     final l10n = app.l10n;
-    Future<void> chooseTime(String from, String to) async {
-      await tester.tap(find.widgetWithText(FilterChip, from));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.filterTimeTitle), findsOneWidget);
-      await tester.tap(find.widgetWithText(ListTile, to));
-      await tester.pumpAndSettle();
-    }
-
-    await chooseTime(l10n.filterAnyTime, l10n.filterOneToThreeHours);
+    await choose(app, l10n.filterOneToThreeHours);
     expect(app.courses.filters.last.length, CourseLength.oneToThreeHours);
     expect(find.text('A long course'), findsOneWidget);
     expect(
@@ -110,10 +105,35 @@ void main() {
     );
     // The samples do not say how long they take.
     expect(find.text(english), findsNothing);
-    await chooseTime(l10n.filterOneToThreeHours, l10n.filterOverTenHours);
+    await choose(app, l10n.filterOverTenHours);
     expect(find.text(l10n.searchEmpty), findsOneWidget);
-    await chooseTime(l10n.filterOverTenHours, l10n.filterAnyTime);
+    await choose(app, l10n.filterAnyTime);
     expect(find.text(arabic), findsOneWidget);
+  });
+
+  testInBothLanguages('filters that are on show and can be removed', (
+    tester,
+    language,
+  ) async {
+    final app = await open(tester, language);
+    final l10n = app.l10n;
+    expect(find.byType(InputChip), findsNothing);
+    await choose(app, l10n.languageArabic);
+    expect(find.byTooltip(l10n.filterCount(1)), findsOneWidget);
+    expect(find.widgetWithText(InputChip, l10n.languageArabic), findsOneWidget);
+    expect(find.text(english), findsNothing);
+    await tester.tap(find.byTooltip(l10n.filterRemove(l10n.languageArabic)));
+    await tester.pumpAndSettle();
+    expect(find.byType(InputChip), findsNothing);
+    expect(find.text(english), findsOneWidget);
+
+    await choose(app, l10n.languageArabic);
+    await tester.tap(find.byTooltip(l10n.filterCount(1)));
+    await tester.pumpAndSettle();
+    await app.tap(l10n.filterClear);
+    await app.tap(l10n.filterShow);
+    expect(app.courses.filters.last, (query: '', isArabic: null, length: null));
+    expect(find.byTooltip(l10n.filterTitle), findsOneWidget);
   });
 
   test('every time belongs to exactly one length', () {

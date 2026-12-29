@@ -1,6 +1,7 @@
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/courses/domain/course.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
+import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +71,7 @@ void main() {
     expect(find.text('First video'), findsOneWidget);
   });
 
-  testInBothLanguages('a creator adds an entrance exam without typed answers', (
+  testInBothLanguages('a creator adds an entrance exam with a typed answer', (
     tester,
     language,
   ) async {
@@ -95,17 +96,84 @@ void main() {
       find.text(l10n.creatorEntranceIntro(ManagedCourse.entrancePassPercent)),
       findsOneWidget,
     );
-    expect(find.text(l10n.creatorAddTyped), findsNothing);
     await app.tap(l10n.creatorAddTrueFalse);
     final field = find.widgetWithText(TextField, l10n.creatorQuestion);
     await tester.enterText(field, 'Do you know the basics?');
     await tester.pumpAndSettle();
     await app.tap('True');
+    await app.tap(l10n.creatorAddTyped);
+    await tester.enterText(field.last, 'Why do you want to join?');
+    await tester.pumpAndSettle();
     await app.tap(l10n.commonSave);
 
     final exam = app.creator.courses[id]!.entranceExam;
-    expect(exam.single.prompt, 'Do you know the basics?');
-    expect(exam.single.correct, 0);
-    expect(find.text(l10n.creatorEntranceCount(1)), findsOneWidget);
+    expect(exam.first.prompt, 'Do you know the basics?');
+    expect(exam.first.correct, 0);
+    expect(exam.last.type, QuestionType.typed);
+    expect(exam.last.prompt, 'Why do you want to join?');
+    expect(find.text(l10n.creatorEntranceCount(2)), findsOneWidget);
+  });
+
+  testInBothLanguages('a typed entrance answer waits for the creator', (
+    tester,
+    language,
+  ) async {
+    final app = TestApp(tester, language, status: const Guest('guest-id'));
+    app.courses.courses.add(course);
+    const quiz = Quiz(
+      passPercent: 70,
+      isPassed: false,
+      questions: [
+        Question(id: 'why', prompt: 'Why?', isTyped: true, choices: []),
+      ],
+    );
+    final key = entranceExamKey(course.id);
+    app.quizzes.add(key, quiz, const {});
+    await app.start();
+    await app.tap('Gated course');
+    final l10n = app.l10n;
+    final field = find.byType(TextField);
+    await tester.ensureVisible(field);
+    await tester.enterText(field, 'To learn');
+    await tester.pumpAndSettle();
+    await app.tap(l10n.quizSubmit);
+    expect(find.text(l10n.quizWaitingTitle), findsOneWidget);
+    expect(find.text('First video'), findsNothing);
+
+    // Refused: the learner sees the score and may try again.
+    app.quizzes.replace(
+      key,
+      quiz.withAttempt(
+        const TypedAttempt(scorePercent: 0, isPassed: false, answers: []),
+      ),
+    );
+    await app.tap(l10n.applyCheck);
+    expect(find.text(l10n.quizNotPassed), findsOneWidget);
+    expect(find.text(l10n.quizYourAnswers), findsNothing);
+    await app.tap(l10n.quizRetry);
+    await tester.ensureVisible(field);
+    await tester.enterText(field, 'To teach');
+    await tester.pumpAndSettle();
+    await app.tap(l10n.quizSubmit);
+
+    // Accepted: the lessons open.
+    app.quizzes.onEntrancePassed!(course.id);
+    await app.tap(l10n.applyCheck);
+    expect(find.text(l10n.entranceTitle), findsNothing);
+    await tester.scrollUntilVisible(find.text('First video'), 100);
+    expect(find.text('First video'), findsOneWidget);
+  });
+
+  test('the answer of the server about an entrance attempt', () {
+    expect(entranceAttempt([]), isNull);
+    final waiting = entranceAttempt([
+      {'is_waiting': true, 'score': null, 'passed': null},
+    ])!;
+    expect(waiting.isWaiting, isTrue);
+    final marked = entranceAttempt([
+      {'is_waiting': false, 'score': 50, 'passed': false},
+    ])!;
+    expect(marked.scorePercent, 50);
+    expect(marked.isWaiting, isFalse);
   });
 }

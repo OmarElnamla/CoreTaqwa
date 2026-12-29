@@ -417,7 +417,7 @@
   "creatorEntranceNone": "No entrance exam. Everyone can open the lessons",
   "creatorEntranceCount": "{count, plural, =1{1 question} other{{count} questions}}",
   "@creatorEntranceCount": {"placeholders": {"count": {"type": "int"}}},
-  "creatorEntranceIntro": "Learners must pass this exam with at least {percent}% before they can open the lessons. Multiple choice and true/false only. Remove every question to let everyone in.",
+  "creatorEntranceIntro": "Learners must pass this exam with at least {percent}% before they can open the lessons. You mark typed answers yourself, and the course stays closed for the learner until then. Remove every question to let everyone in.",
   "@creatorEntranceIntro": {"placeholders": {"percent": {"type": "int"}}},
   "statsTitle": "Statistics",
   "statsPrivacy": "Only you and admins see this. Guests are counted, but have no nickname.",
@@ -1106,5 +1106,35 @@
       }
     }
   },
-  "introAudience": "Who this course is for"
+  "introAudience": "Who this course is for",
+  "filterTitle": "Filters",
+  "filterCount": "{count, plural, =1{Filters, 1 on} other{Filters, {count} on}}",
+  "@filterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterLanguage": "Language of the course",
+  "filterClear": "Clear filters",
+  "filterShow": "Show courses",
+  "filterRemove": "Remove filter: {name}",
+  "@filterRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "introColorOwn": "Any color",
+  "colorPickerTitle": "Choose a color",
+  "colorPickerHue": "Color",
+  "colorPickerStrength": "Strength",
+  "colorPickerBrightness": "Brightness",
+  "colorPickerCode": "Color code",
+  "colorPickerCodeHelp": "6 letters and digits, such as 2F6F73",
+  "colorPickerSample": "This is how your text looks",
+  "colorPickerUse": "Use this color",
+  "profileIsAdmin": "You are an admin"
 }

@@ -10,6 +10,7 @@ import '../../../core/widgets/tag.dart';
 import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
+import '../../courses/presentation/course_providers.dart';
 import '../../quizzes/domain/quiz.dart';
 import '../../quizzes/presentation/quiz_controller.dart';
 
@@ -114,7 +115,13 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
           _TypedAttemptView(
             attempt: attempt,
             isArabic: widget.isArabic,
-            onCheck: () => ref.invalidate(provider),
+            onCheck: () {
+              ref.invalidate(provider);
+              // The lessons open after the creator accepted the answers.
+              if (entranceCourseId(widget.lessonId) case final courseId?) {
+                ref.invalidate(courseProvider(courseId));
+              }
+            },
             onRetry: () {
               controller.restart();
               _showTop();
@@ -551,8 +558,10 @@ class _TypedAttemptView extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: Spacing.lg),
-        _Answers(answers: attempt.answers, isArabic: isArabic),
+        if (attempt.answers.isNotEmpty) ...[
+          const SizedBox(height: Spacing.lg),
+          _Answers(answers: attempt.answers, isArabic: isArabic),
+        ],
       ],
     );
   }

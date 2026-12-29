@@ -103,11 +103,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BrandTitle(l10n.homeHeadline, child: _searchField(l10n)),
+            BrandTitle(
+              l10n.homeHeadline,
+              child: Row(
+                spacing: Spacing.sm,
+                children: [
+                  Expanded(child: _searchField(l10n)),
+                  _FilterButton(filter),
+                ],
+              ),
+            ),
             // While a search or filter is on, results come right after it.
             if (!isFiltered) const _TrendingRow(),
             if (!isFiltered) const _ContinueBar(),
-            _Filters(filter),
+            _ActiveFilters(filter),
             if (value.hasValue && value.isLoading && filter != _shownFilter)
               Padding(
                 padding: const EdgeInsets.only(top: Spacing.sm),
@@ -162,53 +171,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   );
 }
 
-/// All, Arabic or English, and the time the learner has. The names of the
-/// languages are never translated.
-class _Filters extends ConsumerWidget {
-  const _Filters(this.filter);
+/// Opens the filters, and shows how many are on.
+class _FilterButton extends StatelessWidget {
+  const _FilterButton(this.filter);
 
   final CourseFilter filter;
 
-  Future<void> _chooseLength(BuildContext context, WidgetRef ref) async {
-    final chosen = await showModalBottomSheet<({CourseLength? length})>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => _LengthSheet(selected: filter.length),
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final count = [filter.isArabic, filter.length].nonNulls.length;
+    return IconButton.filled(
+      style: IconButton.styleFrom(
+        fixedSize: const Size.square(56),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.md),
+      ),
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => const _FilterSheet(),
+      ),
+      tooltip: count == 0 ? l10n.filterTitle : l10n.filterCount(count),
+      icon: ExcludeSemantics(
+        child: Badge.count(
+          count: count,
+          isLabelVisible: count > 0,
+          child: const Icon(Icons.tune),
+        ),
+      ),
     );
-    if (chosen == null) return;
-    ref.read(courseFilterProvider.notifier).showLength(chosen.length);
   }
+}
+
+/// The filters that are on. Each can be removed here.
+class _ActiveFilters extends ConsumerWidget {
+  const _ActiveFilters(this.filter);
+
+  final CourseFilter filter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (filter.isArabic == null && filter.length == null) {
+      return const SizedBox.shrink();
+    }
     final l10n = AppLocalizations.of(context);
+    final controller = ref.read(courseFilterProvider.notifier);
+    Widget chip(String label, VoidCallback onRemove) => InputChip(
+      label: Text(label),
+      onDeleted: onRemove,
+      deleteButtonTooltipMessage: l10n.filterRemove(label),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.md, Spacing.md, Spacing.md, 0),
       child: Wrap(
         spacing: Spacing.sm,
         runSpacing: Spacing.sm,
         children: [
-          for (final (value, label) in [
-            (null, l10n.filterAll),
-            (true, l10n.languageArabic),
-            (false, l10n.languageEnglish),
-          ])
-            ChoiceChip(
-              label: Text(label),
-              selected: value == filter.isArabic,
-              onSelected: (_) => ref
-                  .read(courseFilterProvider.notifier)
-                  .showLanguage(isArabic: value),
+          if (filter.isArabic case final isArabic?)
+            chip(
+              isArabic ? l10n.languageArabic : l10n.languageEnglish,
+              () => controller.showLanguage(isArabic: null),
             ),
-          FilterChip(
-            avatar: const Icon(Icons.timer_outlined),
-            showCheckmark: false,
-            label: Text(_lengthText(filter.length, l10n)),
-            tooltip: l10n.filterTimeTitle,
-            selected: filter.length != null,
-            onSelected: (_) => _chooseLength(context, ref),
-          ),
+          if (filter.length case final length?)
+            chip(_lengthText(length, l10n), () => controller.showLength(null)),
         ],
       ),
     );
@@ -224,39 +251,82 @@ String _lengthText(CourseLength? length, AppLocalizations l10n) =>
       CourseLength.overTenHours => l10n.filterOverTenHours,
     };
 
-/// "How much time do you have?"
-class _LengthSheet extends StatelessWidget {
-  const _LengthSheet({required this.selected});
-
-  final CourseLength? selected;
+/// The language of the course and the time the learner has. A choice works at
+/// once. The names of the languages are never translated.
+class _FilterSheet extends ConsumerWidget {
+  const _FilterSheet();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final filter = ref.watch(courseFilterProvider);
+    final controller = ref.read(courseFilterProvider.notifier);
+    Widget heading(String text) => Semantics(
+      header: true,
+      child: Text(text, style: theme.textTheme.titleMedium),
+    );
     return SafeArea(
       child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.md,
+          0,
+          Spacing.md,
+          Spacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Spacing.sm,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.filterTimeTitle,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
+            Semantics(
+              header: true,
+              child: Text(l10n.filterTitle, style: theme.textTheme.titleLarge),
+            ),
+            const SizedBox(height: Spacing.xs),
+            heading(l10n.filterLanguage),
+            Wrap(
+              spacing: Spacing.sm,
+              runSpacing: Spacing.sm,
+              children: [
+                for (final (value, label) in [
+                  (null, l10n.filterAll),
+                  (true, l10n.languageArabic),
+                  (false, l10n.languageEnglish),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: value == filter.isArabic,
+                    onSelected: (_) => controller.showLanguage(isArabic: value),
+                  ),
+              ],
             ),
             const SizedBox(height: Spacing.sm),
-            for (final length in [null, ...CourseLength.values])
-              ListTile(
-                leading: const Icon(Icons.timer_outlined),
-                title: Text(_lengthText(length, l10n)),
-                selected: length == selected,
-                trailing: length == selected ? const Icon(Icons.check) : null,
-                onTap: () => Navigator.pop(context, (length: length)),
-              ),
+            heading(l10n.filterTimeTitle),
+            Wrap(
+              spacing: Spacing.sm,
+              runSpacing: Spacing.sm,
+              children: [
+                for (final length in [null, ...CourseLength.values])
+                  ChoiceChip(
+                    label: Text(_lengthText(length, l10n)),
+                    selected: length == filter.length,
+                    onSelected: (_) => controller.showLength(length),
+                  ),
+              ],
+            ),
+            const SizedBox(height: Spacing.md),
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.filterShow),
+            ),
+            TextButton(
+              onPressed: filter.isArabic == null && filter.length == null
+                  ? null
+                  : () => controller
+                      ..showLanguage(isArabic: null)
+                      ..showLength(null),
+              child: Text(l10n.filterClear),
+            ),
           ],
         ),
       ),

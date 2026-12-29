@@ -73,11 +73,14 @@ class _AttemptCardState extends ConsumerState<_AttemptCard> with SubmitState {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CourseText(
-                  attempt.lessonTitle,
-                  isArabic: attempt.isArabic,
-                  style: theme.textTheme.titleLarge,
-                ),
+                if (attempt.lessonTitle.isEmpty)
+                  Text(l10n.entranceTitle, style: theme.textTheme.titleLarge)
+                else
+                  CourseText(
+                    attempt.lessonTitle,
+                    isArabic: attempt.isArabic,
+                    style: theme.textTheme.titleLarge,
+                  ),
                 CourseText(
                   attempt.courseTitle,
                   isArabic: attempt.isArabic,

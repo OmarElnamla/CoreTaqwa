@@ -310,7 +310,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
       guardSupabase(() async {
         final intros = _client.from('course_intros');
         final values = {
-          'color': intro.color.name,
+          'color': intro.color.code,
           'tagline': intro.tagline.trim(),
           'audience': intro.audience.trim(),
           'outcomes': intro.outcomes,

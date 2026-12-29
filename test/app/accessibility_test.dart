@@ -247,7 +247,7 @@ void main() {
       await app.tester.pumpAndSettle();
       await app.tester.drag(
         find.byType(SingleChildScrollView).last,
-        const Offset(0, 30),
+        const Offset(0, 60),
       );
       await app.tester.pumpAndSettle();
       expect(find.byType(DayAndTimeField), findsNWidgets(2));

@@ -26,6 +26,13 @@ class Quiz {
   /// The latest attempt, if it has typed answers.
   final TypedAttempt? attempt;
 
+  Quiz withAttempt(TypedAttempt? attempt) => Quiz(
+    passPercent: passPercent,
+    isPassed: isPassed,
+    questions: questions,
+    attempt: attempt,
+  );
+
   Quiz passed() =>
       Quiz(passPercent: passPercent, isPassed: true, questions: questions);
 }
