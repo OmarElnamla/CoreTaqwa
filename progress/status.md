@@ -23,6 +23,7 @@ Last updated: 2026-12-30
 | After 12: the AI helper as a chat | Built and online in 1.4.0, tests pass. Tried with the real AI in Arabic and English through the local server. Not tried on a phone or emulator |
 | After 12: wide screens and a quieter look | Built and online in 1.4.1, tests pass. Pictures checked at phone and tablet size with sample courses. Not tried on a real phone or tablet |
 | After 12: cropping pictures, reading times for books, course time from the AI helper | Built and online in 1.4.2 (`v1.4.2-test10`), tests pass. Migration 20261231120000 is applied online, never edit it. Course time tried with three real playlists and the real AI. Not tried on a phone or emulator |
+| After 12: quizzes that open the rest of a course (FR-76) | Built and online in 1.4.3 (`v1.4.3-test11`), tests pass. Migration 20261231130000 is applied online, never edit it. YouTube risk as for entrance exams. Not tried on a phone or emulator |
 | After 8: Help page with an AI assistant | Built. Uses Groq. Tried through the server. On the phone it failed on 2026-12-29 because NVIDIA did not answer, which was then removed |
 
 ## Waiting for the owner
