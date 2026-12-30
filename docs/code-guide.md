@@ -1,4 +1,4 @@
-# CoreTaqwa code guide
+# TaqwaCore code guide
 
 This guide explains every part of the code in simple words, so that you can explain it to someone else. It assumes that you know some C#, Java, TypeScript or SQL, and nothing about Flutter. It describes version 1.5.0.
 
@@ -18,7 +18,7 @@ This guide explains every part of the code in simple words, so that you can expl
 
 ## 1. Explain it in 30 seconds
 
-> CoreTaqwa is a learning app in Arabic and English. Creators turn YouTube videos, books and their own files into courses with quizzes. Learners watch, take the quizzes and can get a certificate. The app on the phone is written in Flutter. The accounts, courses and grades are in a Postgres database at Supabase. The database itself checks who may do what, and it grades the quizzes, so a changed app can't cheat.
+> TaqwaCore is a learning app in Arabic and English. Creators turn YouTube videos, books and their own files into courses with quizzes. Learners watch, take the quizzes and can get a certificate. The app on the phone is written in Flutter. The accounts, courses and grades are in a Postgres database at Supabase. The database itself checks who may do what, and it grades the quizzes, so a changed app can't cheat.
 
 **If they want numbers:** about 27,000 lines of Dart in the app, 39 database scripts, 5 small server functions, and more than 500 app tests and 800 database tests.
 
@@ -404,7 +404,7 @@ This is the part that impresses people who know programming.
 - **Answers stay secret.** They are in a table that learners can't read.
 - **Admin rights are hidden.** The list of admins is in the `private` schema. Nobody can make themselves an admin, not even with a changed app.
 - **Emails are private.** Other users see one only if its owner turned that on.
-- **The key inside the app is public on purpose.** It only says "this is the CoreTaqwa app". The rules in the database protect the data, not that key. The secret keys are only on the server.
+- **The key inside the app is public on purpose.** It only says "this is the TaqwaCore app". The rules in the database protect the data, not that key. The secret keys are only on the server.
 - **Limits stop abuse:** 30 quiz attempts an hour, 30 AI chat messages a day, 10 help questions a day.
 - **A certificate depends on quizzes, not on watching.** YouTube forbids rewards for watching.
 

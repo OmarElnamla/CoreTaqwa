@@ -91,7 +91,7 @@ class _Code extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         child: Text(
-          'CoreTaqwa  $code',
+          'TaqwaCore  $code',
           textDirection: TextDirection.ltr,
           style: const TextStyle(
             fontFamily: 'IBMPlexSansArabic',

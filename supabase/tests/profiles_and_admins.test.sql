@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(35);
+select plan(37);
 
 -- Users: Amal and Badr are registered, one guest, one admin.
 insert into auth.users (id, email, is_anonymous) values
@@ -106,6 +106,10 @@ select throws_ok(pg_temp.set_nickname(repeat('a', 21)), '23514', null, 'too long
 select throws_ok(pg_temp.set_nickname('amal@example.com'), '23514', null,
   'an email is not a valid nickname');
 select throws_ok(pg_temp.set_nickname('two words'), '23514', null, 'no spaces');
+select throws_ok(pg_temp.set_nickname('TaqwaCore'), '23514', null,
+  'the name of the app');
+select throws_ok(pg_temp.set_nickname('CoreTaqwa'), '23514', null,
+  'the old name of the app');
 select throws_ok(pg_temp.set_nickname('ADMIN'), '23514', null, 'reserved word');
 select throws_ok(pg_temp.set_nickname('الإدارة'), '23514', null,
   'reserved Arabic word');

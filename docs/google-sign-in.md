@@ -5,8 +5,8 @@ The app is ready. The button "Continue with Google" appears once you have a **cl
 The client ID is public and may be in the app. The **client secret** is not: never put it in the app, the repository or a chat. This app does not need it on the phone.
 
 ## 1. Create the Google project
-1. Open [Google Cloud Console](https://console.cloud.google.com/), and create a project named `CoreTaqwa`.
-2. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and choose **Get started**. App name: `CoreTaqwa`. Support email: your support address. Audience: **External**.
+1. Open [Google Cloud Console](https://console.cloud.google.com/), and create a project named `TaqwaCore`.
+2. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and choose **Get started**. App name: `TaqwaCore`. Support email: your support address. Audience: **External**.
 3. Under **Branding**, add the `privacy.html` and `terms.html` addresses from [launch.md](launch.md), step 4. You can do this later.
 4. Under **Data access**, add only `openid`, `userinfo.email` and `userinfo.profile`. With more than these, Google wants to review the app.
 5. Under **Audience**, the app starts in **Testing**, and only the test users you list can sign in. Add your own Google address there. Choose **Publish app** before you invite testers.

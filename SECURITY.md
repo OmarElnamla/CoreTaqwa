@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/images/security.png" alt="CoreTaqwa security: the app asks, the database decides" width="100%">
+<img src="docs/images/security.png" alt="TaqwaCore security: the app asks, the database decides" width="100%">
 
 <br><br>
 
 **Anyone can change an app on their own phone.**<br>
-So CoreTaqwa never trusts the app. Every rule is checked on the server.
+So TaqwaCore never trusts the app. Every rule is checked on the server.
 
 ![RLS](https://img.shields.io/badge/Row_Level_Security-every_table-2F6F73)
 ![Tests](https://img.shields.io/badge/database_tests-850+-2F6F73)

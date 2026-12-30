@@ -1,12 +1,12 @@
 Last updated: 30 December 2026
 
-These terms apply when you use CoreTaqwa. If you do not agree with them, please do not use the app. "We" means the developer of CoreTaqwa, named on its Google Play page.
+These terms apply when you use TaqwaCore. If you do not agree with them, please do not use the app. "We" means the developer of TaqwaCore, named on its Google Play page.
 
 # The app
-CoreTaqwa is a free learning app. Creators build courses from YouTube videos and books. Learners watch, read and take quizzes. You must be at least 13 years old.
+TaqwaCore is a free learning app. Creators build courses from YouTube videos and books. Learners watch, read and take quizzes. You must be at least 13 years old.
 
 # YouTube
-CoreTaqwa plays videos with YouTube API Services. By using CoreTaqwa, you also agree to be bound by the YouTube Terms of Service.
+TaqwaCore plays videos with YouTube API Services. By using TaqwaCore, you also agree to be bound by the YouTube Terms of Service.
 [YouTube Terms of Service](https://www.youtube.com/t/terms)
 
 # Your account

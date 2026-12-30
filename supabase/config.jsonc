@@ -65,11 +65,11 @@
       "otp_expiry": 600,
       "template": {
         "email_change": {
-          "subject": "{{ .Token }} رمز التحقق | Your CoreTaqwa code",
+          "subject": "{{ .Token }} رمز التحقق | Your TaqwaCore code",
           "content_path": "./supabase/templates/verify_email.html"
         },
         "recovery": {
-          "subject": "{{ .Token }} إعادة تعيين كلمة المرور | Reset your CoreTaqwa password",
+          "subject": "{{ .Token }} إعادة تعيين كلمة المرور | Reset your TaqwaCore password",
           "content_path": "./supabase/templates/reset_password.html"
         }
       }

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="CoreTaqwa: watch, learn, test yourself. Three phones show the app in Arabic, in English and in dark mode." width="100%">
+<img src="docs/images/banner.png" alt="TaqwaCore: watch, learn, test yourself. Three phones show the app in Arabic, in English and in dark mode." width="100%">
 
 <br><br>
 
@@ -126,7 +126,7 @@ node --test supabase/functions/tests/*.test.ts
 
 ## Status
 
-CoreTaqwa is in testing on Android and is not on Google Play yet. The code is written to work on iOS too, but it has not been tested there.
+TaqwaCore is in testing on Android and is not on Google Play yet. The code is written to work on iOS too, but it has not been tested there.
 
 <div align="center">
 <br>

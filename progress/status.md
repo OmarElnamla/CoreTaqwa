@@ -25,6 +25,7 @@ Last updated: 2026-12-30
 | After 12: cropping pictures, reading times for books, course time from the AI helper | Built and online in 1.4.2 (`v1.4.2-test10`), tests pass. Migration 20261231120000 is applied online, never edit it. Course time tried with three real playlists and the real AI. Not tried on a phone or emulator |
 | After 12: quizzes that open the rest of a course (FR-76) | Built and online in 1.4.3 (`v1.4.3-test11`), tests pass. Migration 20261231130000 is applied online, never edit it. YouTube risk as for entrance exams. Not tried on a phone or emulator |
 | 13 Practice, streak, notes, undo, hardest questions, copies, links, certificate codes, reminders (FR-77 to FR-85) | Built and online in 1.5.0 (`v1.5.0-test12`), tests pass. Migration 20261231140000 is applied online, never edit it. On an Android 36 emulator: a course link with the app closed, before the first start, and open, and a real reminder. Not tried on a phone. See the [Phase 13 checklist](../docs/phase-13-checklist.md) |
+| New name TaqwaCore (was CoreTaqwa) and an ad on the download page | Online in 1.5.1 (`v1.5.1-test13`), tests pass. Migration 20261231150000 is applied online, never edit it. The package ID, the link scheme `coretaqwa://`, the web address and both repositories keep the old name on purpose. The owner must change the name on Google's consent screen |
 | After 8: Help page with an AI assistant | Built. Uses Groq. Tried through the server. On the phone it failed on 2026-12-29 because NVIDIA did not answer, which was then removed |
 
 ## Waiting for the owner

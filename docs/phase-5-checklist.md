@@ -3,7 +3,7 @@
 Do this on a real phone with the release version, connected to your hosted Supabase project. [launch.md](launch.md) shows how to build it (steps 1 to 6). Do it once in Arabic and once in English.
 
 ## The whole app
-- [ ] The app icon is an open book, and the app is called CoreTaqwa
+- [ ] The app icon is an open book, and the app is called TaqwaCore
 - [ ] The [Phase 1](phase-1-checklist.md), [Phase 2](phase-2-checklist.md), [Phase 3](phase-3-checklist.md) and [Phase 4](phase-4-checklist.md) checklists pass
 - [ ] The codes for a new account and a new password arrive by email, in your own inbox
 

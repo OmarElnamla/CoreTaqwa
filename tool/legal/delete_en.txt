@@ -1,7 +1,7 @@
-This page is for users of the CoreTaqwa app, made by the developer named on its Google Play page. You can delete your account in the app, or ask us to do it.
+This page is for users of the TaqwaCore app, made by the developer named on its Google Play page. You can delete your account in the app, or ask us to do it.
 
 # In the app
-- Open CoreTaqwa and tap Profile.
+- Open TaqwaCore and tap Profile.
 - Tap "Delete account".
 - Enter your password, or choose your Google account if you use Google, and confirm. Your account is deleted at once.
 

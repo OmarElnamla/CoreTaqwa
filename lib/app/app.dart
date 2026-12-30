@@ -8,8 +8,8 @@ import '../features/study/presentation/reminder_controller.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'router.dart';
 
-class CoreTaqwaApp extends ConsumerWidget {
-  const CoreTaqwaApp({super.key});
+class TaqwaCoreApp extends ConsumerWidget {
+  const TaqwaCoreApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

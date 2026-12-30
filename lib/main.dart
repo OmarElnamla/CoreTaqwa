@@ -25,7 +25,7 @@ Future<void> main() async {
       overrides: [settingsStoreProvider.overrideWithValue(settings)],
       // Errors are shown with a retry button instead of retried silently.
       retry: (_, _) => null,
-      child: const CoreTaqwaApp(),
+      child: const TaqwaCoreApp(),
     ),
   );
 }

@@ -6,18 +6,18 @@ import 'package:coretaqwa/features/settings/domain/legal_document.dart';
 const _pages = {
   'privacy': (
     folder: 'assets/legal',
-    en: 'CoreTaqwa privacy policy',
-    ar: 'سياسة خصوصية CoreTaqwa',
+    en: 'TaqwaCore privacy policy',
+    ar: 'سياسة خصوصية TaqwaCore',
   ),
   'terms': (
     folder: 'assets/legal',
-    en: 'CoreTaqwa terms of use',
-    ar: 'شروط استخدام CoreTaqwa',
+    en: 'TaqwaCore terms of use',
+    ar: 'شروط استخدام TaqwaCore',
   ),
   'delete': (
     folder: 'tool/legal',
-    en: 'Delete your CoreTaqwa account',
-    ar: 'حذف حسابك في CoreTaqwa',
+    en: 'Delete your TaqwaCore account',
+    ar: 'حذف حسابك في TaqwaCore',
   ),
 };
 

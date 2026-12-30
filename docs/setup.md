@@ -79,8 +79,8 @@ Open [Email Templates](https://supabase.com/dashboard/project/_/auth/templates).
 
 | Template | Subject | Body: copy all of |
 |---|---|---|
-| Change email address | `{{ .Token }} رمز التحقق \| Your CoreTaqwa code` | `supabase/templates/verify_email.html` |
-| Reset password | `{{ .Token }} إعادة تعيين كلمة المرور \| Reset your CoreTaqwa password` | `supabase/templates/reset_password.html` |
+| Change email address | `{{ .Token }} رمز التحقق \| Your TaqwaCore code` | `supabase/templates/verify_email.html` |
+| Reset password | `{{ .Token }} إعادة تعيين كلمة المرور \| Reset your TaqwaCore password` | `supabase/templates/reset_password.html` |
 
 Type a plain `|` in the subject. New accounts use the **Change email address** template, not "Confirm sign up", because a guest account gains an email.
 

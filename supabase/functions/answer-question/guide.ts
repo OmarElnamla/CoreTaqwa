@@ -78,7 +78,7 @@ The tabs are at the bottom. On a tablet or a phone held sideways they are at the
 # Safety and settings
 - Report a course or creator, or block a creator: the menu "Course options" / "خيارات الدورة" on the course page. Blocked creators: Profile, "Blocked creators" / "المنشئون المحظورون", where it can be undone.
 - Language (Arabic or English) and dark or light theme: Profile, "Settings" / "الإعدادات".
-- The app is free. Reminders: the switch "Reminders" / "التذكيرات" in Profile, Settings. The phone then reminds the day before something should be finished. If they do not come, allow notifications for CoreTaqwa in the settings of the phone.
+- The app is free. Reminders: the switch "Reminders" / "التذكيرات" in Profile, Settings. The phone then reminds the day before something should be finished. If they do not come, allow notifications for TaqwaCore in the settings of the phone.
 - There are no payments, other notifications, comments (only reviews) or live video lessons.
 - Problems and ideas about the app: Profile, "Send feedback" / "إرسال ملاحظات". The admins read it but cannot answer in the app.
 - "You're offline": check Wi-Fi or mobile data. For other problems: close the app completely and open it again, and install the newest version.

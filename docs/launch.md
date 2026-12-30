@@ -1,6 +1,6 @@
 # Launch guide
 
-What the owner does to publish CoreTaqwa on Google Play, in order. Never paste a password, key or keystore into chat or commit it.
+What the owner does to publish TaqwaCore on Google Play, in order. Never paste a password, key or keystore into chat or commit it.
 
 The slowest part is step 8. A personal Play account created after 13 November 2023 needs **12 testers for 14 days in a row** before the app can go public, so find the testers early.
 
@@ -85,7 +85,7 @@ flutter run --release --dart-define-from-file=config/release.json
 Go through [phase-5-checklist.md](phase-5-checklist.md) on that phone.
 
 ## 7. Google Play Console
-Create the app in [Play Console](https://play.google.com/console): name **CoreTaqwa**, app, free. Turn on Play App Signing when asked. Then fill in **App content**:
+Create the app in [Play Console](https://play.google.com/console): name **TaqwaCore**, app, free. Turn on Play App Signing when asked. Then fill in **App content**:
 
 | Form | Answer |
 |---|---|

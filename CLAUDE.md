@@ -24,6 +24,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - After Phase 12: a reading time for books (FR-73), a course time suggested by the AI helper (FR-74), and cropping of pictures (FR-75): built. See `docs/ai-helper.md` for the time.
 - After Phase 12: quizzes that must be passed before the rest of the course appears (FR-76): built. The YouTube risk is under "Q1 in detail" in `docs/requirements.md`.
 - Phase 13 (practice of mistakes, streak, notes, undo in the AI chat, hardest questions, course copies, course links, certificate codes, reminders, FR-77 to FR-85): built. Open points are in `docs/phase-13-checklist.md`.
+- The app was renamed from CoreTaqwa to TaqwaCore on 2026-12-30. The package ID, Dart package, link scheme, download address and repositories keep the old name, so that updates and shared links go on working. Do not rename those.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first

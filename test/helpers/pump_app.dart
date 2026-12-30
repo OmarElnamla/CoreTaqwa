@@ -138,7 +138,7 @@ class TestApp {
           }),
         ],
         retry: (_, _) => null,
-        child: const CoreTaqwaApp(),
+        child: const TaqwaCoreApp(),
       ),
     );
     await tester.pumpAndSettle();
