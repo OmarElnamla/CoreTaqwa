@@ -15,7 +15,7 @@ Create a separate email address for the app, for example a new Gmail. Everyone c
 
 If you ever keep backups or logs longer than 30 days, change the privacy policy first.
 
-For the AI helper, do [ai-helper.md](ai-helper.md) as well: two keys in the dashboard, and `npx supabase functions deploy organize-course`.
+For the AI helper, do [ai-helper.md](ai-helper.md) as well: two keys in the dashboard, and `npx supabase functions deploy course-chat`.
 
 ## 3. Release settings
 Create `config/release.json`. Git ignores it.
@@ -110,7 +110,7 @@ Create the app in [Play Console](https://play.google.com/console): name **CoreTa
 | Device or other IDs | Yes, by the YouTube player | Yes, with YouTube | Required | App functionality |
 
 - Search words are used only to answer the search and are not saved, which Google calls ephemeral processing.
-- The AI helper sends public titles and descriptions from YouTube to Groq, and the creator's optional instructions without emails, links and long numbers. Nothing else about the user. For a quiz it also sends a text that the creator pastes, cleaned in the same way. The instructions and the text are not saved. In the content rating or AI questions, say that the app creates text with AI, and that users can report it in the app.
+- The AI helper sends public titles and descriptions from YouTube to Groq, and the creator's messages in the chat and the course so far, without emails, links and phone numbers. Nothing else about the user. For a quiz it also sends a text that the creator pastes, cleaned in the same way. The chat and the text are not saved. In the content rating or AI questions, say that the app creates text with AI, and that users can report it in the app.
 - A question to the help assistant is "Other user-generated content". It goes to Groq, which works on your behalf, and neither the app nor the server saves it. A report about an answer is saved.
 - Encrypted in transit: yes.
 - Users can ask for deletion: yes.

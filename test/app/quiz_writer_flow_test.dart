@@ -42,6 +42,7 @@ void main() {
         description: '',
         isArabic: false,
         quizQuestions: withQuizzes ? 4 : 0,
+        quizWishes: 'My wishes',
         sections: [
           PlanSection(
             title: 'First',
@@ -64,10 +65,9 @@ void main() {
     await app.tap(app.l10n.navCreate);
     await app.tap(app.l10n.creatorNewCourse);
     await app.tap(app.l10n.planEntry);
-    await app.type(app.l10n.planLinks, 'https://youtu.be/jNQXAC9IVRw');
-    expect(find.byType(Switch), findsNothing);
-    await app.type(app.l10n.planInstructions, 'My wishes');
-    await app.tap(app.l10n.planStart);
+    await app.say('https://youtu.be/jNQXAC9IVRw');
+    expect(app.plans.quizGroups, isEmpty);
+    await app.tap(app.l10n.chatReview);
     return app;
   }
 
@@ -96,6 +96,36 @@ void main() {
     final lessons = app.plans.saved.single.sections.single.lessons;
     expect(lessons.first.quiz, [_question]);
     expect(lessons.last.quiz, isEmpty);
+  });
+
+  testInBothLanguages('the chat can have one quiz written again', (
+    tester,
+    language,
+  ) async {
+    final app = await openPlan(tester, language);
+    final l10n = app.l10n;
+    await app.back();
+    // Opening the course again asks for nothing.
+    await app.tap(l10n.chatReview);
+    expect(app.plans.quizGroups, hasLength(2));
+    await app.tap(l10n.chatBack);
+
+    app.plans
+      ..quizzes = {
+        'video1': [_trueFalse],
+      }
+      ..answers.add(
+        ChatAnswer(
+          reply: 'Done',
+          plan: app.plans.answer,
+          rewriteQuizIds: const ['video1'],
+        ),
+      );
+    await app.say('Make the first quiz easier');
+    expect(app.plans.askedPlans.last!.lessons.first.quiz, hasLength(2));
+    await app.tap(l10n.chatReview);
+    expect(app.plans.quizGroups.last, ['video1']);
+    expect(find.text(l10n.planQuizCheck(1)), findsOneWidget);
   });
 
   testInBothLanguages('a pasted text gives a quiz without the warning', (

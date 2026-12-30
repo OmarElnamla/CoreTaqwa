@@ -3,7 +3,9 @@
 Do this on a real phone, once in Arabic and once in English. You need a creator, an admin ([setup.md](setup.md), step 7), a learner with an account and a guest. For the AI helper, first do [ai-helper.md](ai-helper.md).
 
 ## AI helper
-- [ ] Create, "New course", "Use the AI helper": paste a playlist of your own and choose "Organize"
+- [ ] Create, "New course", "Use the AI helper": write what you want, then paste a playlist of your own
+- [ ] Ask for changes in your own words, in Arabic and English: other sections, a video less, easier quizzes, "why?"
+- [ ] "Check and save", change something by hand, go back to the chat and ask for something else: your change stays
 - [ ] The suggestion comes within two minutes, in the language you chose
 - [ ] No video is missing. Names, numbers and verses are right, and nothing was made up
 - [ ] A lesson can be renamed, moved up and down, moved to another section and deleted

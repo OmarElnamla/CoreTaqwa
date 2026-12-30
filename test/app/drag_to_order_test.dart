@@ -160,8 +160,8 @@ void main() {
     await app.tap(l10n.navCreate);
     await app.tap(l10n.creatorNewCourse);
     await app.tap(l10n.planEntry);
-    await app.type(l10n.planLinks, 'https://youtu.be/jNQXAC9IVRw');
-    await app.tap(l10n.planStart);
+    await app.say('https://youtu.be/jNQXAC9IVRw');
+    await app.tap(l10n.chatReview);
 
     // Held at the edge, the page scrolls until the other section appears.
     await tester.ensureVisible(find.text('L1'));

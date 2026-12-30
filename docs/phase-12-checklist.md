@@ -15,7 +15,7 @@ Do this on a real phone, in Arabic and English, with an admin or approved creato
 
 ## Quizzes by the AI (FR-61)
 - [ ] There is no switch. A quiz with 3 questions comes after each video that says enough
-- [ ] "No quizzes" and "5 easy questions" in the instructions work
+- [ ] "No quizzes" and "5 easy questions" in the chat work
 - [ ] A message says for how many videos no quiz could be written, and why
 
 ## Profiles (FR-67) and feedback (FR-68)

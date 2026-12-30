@@ -88,9 +88,9 @@ reset role;
 -- ------------------------------------------------------------- the AI limit
 select pg_temp.login('a1');
 set local role authenticated;
-select lives_ok('select public.use_ai_helper(false) from generate_series(1, 20)', 'asking does not count');
-select lives_ok('select public.use_ai_helper(true) from generate_series(1, 10)', 'ten uses a day');
-select throws_ok('select public.use_ai_helper(true)', 'CT006', null, 'not eleven');
+select lives_ok('select public.use_ai_helper(false) from generate_series(1, 40)', 'asking does not count');
+select lives_ok('select public.use_ai_helper(true) from generate_series(1, 30)', 'thirty messages a day');
+select throws_ok('select public.use_ai_helper(true)', 'CT006', null, 'not one more');
 select throws_ok('select public.use_ai_helper(false)', 'CT006', null, 'which is known before YouTube is read');
 select throws_ok('select * from private.ai_uses', '42501', null, 'nobody reads the count');
 select pg_temp.login('a5');

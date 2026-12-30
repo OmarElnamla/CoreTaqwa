@@ -33,13 +33,13 @@ npx supabase start
 **Hosted project:** open [Edge Function Secrets](https://supabase.com/dashboard/project/_/functions/secrets) and add `GROQ_API_KEY` and `YOUTUBE_API_KEY`. Then install the function:
 
 ```bash
-npx supabase functions deploy organize-course
+npx supabase functions deploy course-chat
 npx supabase functions deploy draft-quizzes
 npx supabase functions deploy answer-question
 ```
 
 ## 4. Try it
-1. In the app: **Create**, **New course**, **Use the AI helper**. Paste a playlist and choose **Organize**.
+1. In the app: **Create**, **New course**, **Use the AI helper**. Write what you want and paste a playlist.
 2. Check that no video is missing, that names and numbers are right, and that nothing was made up.
 3. If the app says that the helper does not work, look at the log. It never contains keys or texts:
 
@@ -57,17 +57,26 @@ docker logs --tail 20 supabase_edge_runtime_coretaqwa
 | `Groq stopped: length` | The answer was too long. Try fewer videos |
 
 ## How it works
-1. The app finds playlist and video IDs in the links and sends only those, with the language.
-2. The function `organize-course` asks the database, as the user, whether they may use the helper: only approved creators and admins with a nickname, 10 times in 24 hours.
+1. The app sends each message to the function `course-chat`, with the last messages, the course so far and the IDs of the videos. The server remembers nothing.
+2. The function asks the database, as the user, whether they may use the helper: only approved creators, trusted accounts and admins with a nickname, 30 messages in 24 hours.
 3. It reads the titles and descriptions from YouTube, and leaves out videos that are private, deleted or not allowed in other apps. At most 50 videos.
-4. It sends the titles and up to 300 characters of each description to Groq, without anything about the user. The answer must have a fixed form, every video is used exactly once, and a number that is not in the YouTube title is refused.
-5. The app shows the suggestion next to the titles on YouTube. Nothing is saved until the creator has checked it and chooses **Save as draft**. Then it is a normal draft that an admin has to approve.
+4. It sends them to Groq with the messages, without anything about the user. The answer has a fixed form: a reply, and only what changes in the course.
+5. The server applies the changes. Rules that the AI cannot break: a video goes only when the creator asks, a number that is not in the YouTube title is refused unless the creator wants numbers, and everything that was not mentioned stays.
+6. The app shows the reply and the course. "Check and save" opens it, and only then the app asks `draft-quizzes` for the quizzes, a few videos at a time. A quiz comes only when the title and description say enough. Each creator has 20 of these requests in 24 hours.
+7. Nothing is saved until the creator chooses **Save as draft**.
 
-6. Unless the instructions ask for no quizzes, the app then asks the function `draft-quizzes` for a few videos at a time. A quiz comes only when the title and description say enough. The number of questions (3, or 1 to 5 from the instructions) comes from the plan. The app tells the creator for how many videos no quiz could be written. From a pasted transcript or notes it writes a better one. Each creator has 20 of these requests in 24 hours.
+`organize-course` is the helper of app versions before 1.4.0. Remove it when nobody uses them any more.
+
+## Making it understand better
+The AI cannot be trained: it is a finished model that we rent. What it knows about its job is `systemPrompt` in `supabase/functions/course-chat/chat.ts`, with rules and examples in both languages. When it misunderstands something, add a short rule or example there, run the tests, try it with real messages in Arabic and English, and deploy the function. Every word there takes room from long courses.
+
+When the usual model, `openai/gpt-oss-120b`, is busy, `openai/gpt-oss-20b` answers the chat. It is weaker, but has its own free limits.
+
+**The free plan is small for a chat.** All creators share 100 requests a day for each model.
 
 **Quizzes use up the free plan quickly.** A long playlist needs several of the 100 requests a day that all creators share.
 
-A use counts just before the AI is asked, so a wrong link costs nothing. It also counts when the AI then fails.
+A message counts just before the AI is asked, so a wrong link costs nothing. It also counts when the AI then fails.
 
 **Stronger models (checked on 2026-12-29).** `openai/gpt-oss-120b` gave the best quizzes of the free models at Groq. `qwen/qwen3.8-27b` made up bad questions. Google's Gemini can watch public YouTube videos, but its [terms](https://ai.google.dev/gemini-api/terms) forbid apps that people under 18 are likely to use, and ours starts at 13.
 

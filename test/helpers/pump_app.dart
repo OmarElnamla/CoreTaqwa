@@ -172,6 +172,13 @@ class TestApp {
     await tester.pumpAndSettle();
   }
 
+  /// Sends [message] to the AI helper.
+  Future<void> say(String message) async {
+    await type(l10n.chatMessage, message);
+    await tester.tap(find.byTooltip(l10n.chatSend));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> type(String label, String value) async {
     await tester.enterText(find.widgetWithText(TextField, label), value);
     // The page may still scroll to the field.

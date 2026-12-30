@@ -260,7 +260,7 @@ export function planFrom(
  * episode or a verse is worse than a long title, so then the title from
  * YouTube is used.
  */
-function withRealNumbers(title: string, original: string): string {
+export function withRealNumbers(title: string, original: string): string {
   const numbers = (text: string) =>
     (text.match(/\p{Nd}+/gu) ?? []).map((digits) =>
       Number(
@@ -277,8 +277,8 @@ function withRealNumbers(title: string, original: string): string {
   return isReal(rest) ? rest : original;
 }
 
-const line = (text: string) => cut(text.replace(/\s+/g, " ").trim(), maxTitle);
+export const line = (text: string) => cut(text.replace(/\s+/g, " ").trim(), maxTitle);
 
 /** Counts whole characters, as the database does. */
-const cut = (text: string, length: number) =>
+export const cut = (text: string, length: number) =>
   [...text].slice(0, length).join("").trim();

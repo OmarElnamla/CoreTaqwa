@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -15,11 +17,15 @@ final coursePlanRepositoryProvider = Provider<CoursePlanRepository>(
 /// The AI helper for creators. Every method throws an [AppFailure] when it
 /// fails.
 abstract interface class CoursePlanRepository {
-  /// Asks the AI for a plan. It can take up to two minutes, and saves nothing.
-  Future<CoursePlan> organize(
-    PlanLinks links, {
-    required bool isArabic,
-    String instructions = '',
+  /// Sends the conversation to the AI, whose answer can change [plan]. The last
+  /// of [messages] is new, and [links] are the videos that are not in the plan
+  /// yet. It can take up to two minutes, and saves nothing.
+  Future<ChatAnswer> chat(
+    List<ChatMessage> messages, {
+    required PlanLinks links,
+    required bool isAppArabic,
+    CoursePlan? plan,
+    List<String> leftOutIds = const [],
   });
 
   /// Drafts a quiz for each of up to [CoursePlan.quizGroup] videos, from their
@@ -42,36 +48,69 @@ abstract interface class CoursePlanRepository {
   /// new course.
   Future<String> save(CoursePlan plan);
 
-  /// Tells the admins that something is wrong with a suggestion.
-  Future<void> report(CoursePlan plan, String details);
+  /// Tells the admins that something is wrong with [suggestion], a text of the
+  /// AI.
+  Future<void> report(String suggestion, String details);
 }
 
 class SupabaseCoursePlanRepository implements CoursePlanRepository {
   static const _maxReport = 10000;
 
+  /// The server reads no more, and needs less room for old messages.
+  static const _maxMessages = 10;
+
   SupabaseClient get _client => Supabase.instance.client;
 
   @override
-  Future<CoursePlan> organize(
-    PlanLinks links, {
-    required bool isArabic,
-    String instructions = '',
+  Future<ChatAnswer> chat(
+    List<ChatMessage> messages, {
+    required PlanLinks links,
+    required bool isAppArabic,
+    CoursePlan? plan,
+    List<String> leftOutIds = const [],
   }) => guardSupabase(() async {
     try {
       final response = await _client.functions.invoke(
-        'organize-course',
+        'course-chat',
         body: {
+          'messages': [
+            for (final message in messages.skip(
+              max(0, messages.length - _maxMessages),
+            ))
+              {
+                'role': message.isMine ? 'user' : 'assistant',
+                'text': message.text,
+              },
+          ],
           'playlist_ids': links.playlistIds,
           'video_ids': links.videoIds,
-          'language': isArabic ? 'ar' : 'en',
-          if (instructions.trim().isNotEmpty)
-            'instructions': instructions.trim(),
+          'left_out_ids': leftOutIds,
+          'language': (plan?.isArabic ?? isAppArabic) ? 'ar' : 'en',
+          'app_language': isAppArabic ? 'ar' : 'en',
+          if (plan != null)
+            'course': {
+              'title': plan.title,
+              'description': plan.description,
+              'quiz_questions': plan.quizQuestions,
+              'quiz_wishes': plan.quizWishes,
+              'sections': [
+                for (final section in plan.sections)
+                  {
+                    'title': section.title,
+                    'lessons': [
+                      for (final lesson in section.lessons)
+                        {
+                          'video_id': lesson.videoId,
+                          'title': lesson.title,
+                          'questions': lesson.quiz.length,
+                        },
+                    ],
+                  },
+              ],
+            },
         },
       );
-      return coursePlanFromJson(
-        response.data as Map<String, dynamic>,
-        isArabic: isArabic,
-      );
+      return chatAnswerFromJson(response.data as Map<String, dynamic>);
     } on FunctionException catch (error) {
       throw planFailure(error);
     }
@@ -152,9 +191,9 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
   );
 
   @override
-  Future<void> report(CoursePlan plan, String details) => guardSupabase(() {
+  Future<void> report(String suggestion, String details) => guardSupabase(() {
     // Whole characters, as the database counts them.
-    final text = '${details.trim()}\n\n${plan.asText}'.runes;
+    final text = '${details.trim()}\n\n$suggestion'.runes;
     return _client.from('reports').insert({
       'reason': 'ai',
       'details': String.fromCharCodes(text.take(_maxReport)),
@@ -163,33 +202,45 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
 }
 
 @visibleForTesting
-CoursePlan coursePlanFromJson(
-  Map<String, dynamic> json, {
-  required bool isArabic,
-}) => CoursePlan(
-  title: json['title'] as String,
-  description: json['description'] as String,
-  isArabic: isArabic,
-  skipped: json['skipped'] as int,
-  quizQuestions: json['quiz_questions'] as int? ?? CoursePlan.usualQuestions,
-  sections: [
-    for (final section
-        in (json['sections'] as List<dynamic>).cast<Map<String, dynamic>>())
-      PlanSection(
-        title: section['title'] as String,
-        lessons: [
-          for (final lesson
-              in (section['lessons'] as List<dynamic>)
-                  .cast<Map<String, dynamic>>())
-            PlanLesson(
-              title: lesson['title'] as String,
-              videoId: lesson['video_id'] as String,
-              youtubeTitle: lesson['youtube_title'] as String,
-            ),
-        ],
-      ),
-  ],
+ChatAnswer chatAnswerFromJson(Map<String, dynamic> json) => ChatAnswer(
+  reply: json['reply'] as String,
+  plan: json['course'] == null
+      ? null
+      : _planFromJson(
+          json['course'] as Map<String, dynamic>,
+          skipped: json['skipped'] as int,
+        ),
+  leftOutIds: (json['left_out_ids'] as List<dynamic>).cast(),
+  newIds: (json['new_ids'] as List<dynamic>).cast(),
+  rewriteQuizIds: (json['rewrite_quiz_ids'] as List<dynamic>).cast(),
 );
+
+CoursePlan _planFromJson(Map<String, dynamic> json, {required int skipped}) =>
+    CoursePlan(
+      title: json['title'] as String,
+      description: json['description'] as String,
+      isArabic: json['language'] == 'ar',
+      skipped: skipped,
+      quizQuestions: json['quiz_questions'] as int,
+      quizWishes: json['quiz_wishes'] as String,
+      sections: [
+        for (final section
+            in (json['sections'] as List<dynamic>).cast<Map<String, dynamic>>())
+          PlanSection(
+            title: section['title'] as String,
+            lessons: [
+              for (final lesson
+                  in (section['lessons'] as List<dynamic>)
+                      .cast<Map<String, dynamic>>())
+                PlanLesson(
+                  title: lesson['title'] as String,
+                  videoId: lesson['video_id'] as String,
+                  youtubeTitle: lesson['youtube_title'] as String,
+                ),
+            ],
+          ),
+      ],
+    );
 
 /// The questions for one video. The ID is null for a pasted text.
 typedef DraftedQuiz = ({String? videoId, List<QuestionDraft> questions});

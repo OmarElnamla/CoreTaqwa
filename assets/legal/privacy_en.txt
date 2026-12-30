@@ -1,4 +1,4 @@
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 This policy explains what CoreTaqwa knows about you, why, and how you can delete it. "We" means the developer of CoreTaqwa, named on its Google Play page.
 
@@ -67,7 +67,7 @@ CoreTaqwa uses YouTube API Services to play videos. When you see a video or its 
 If you use "Continue with Google", Google knows that you use CoreTaqwa. We do not ask for access to your videos, emails, contacts or anything else in your Google account, and we do not tell Google what you learn here.
 
 # AI helper for creators
-If you make courses, you can let an AI organize your videos. We read the public titles and descriptions of these videos from YouTube and send them, with any instructions you write for the AI, to an outside company in the United States that runs AI models. We first remove email addresses, links and long numbers from your instructions. We do not send your name, your email or anything else about you. This company may keep these texts for up to 30 days to find errors and abuse, and may not train AI models with them. Nothing is saved in the app until you save the course. If you report a suggestion, the admins see its text.
+If you make courses, you can build a course in a chat with an AI. We read the public titles and descriptions of your videos from YouTube and send them, with your messages in this chat and the course as it is so far, to an outside company in the United States that runs AI models. We first remove email addresses, links and long numbers from your messages. We do not send your name, your email or anything else about you, so please do not write private things in the chat. This company may keep these texts for up to 30 days to find errors and abuse, and may not train AI models with them. We do not save the chat: it is gone when you leave the page. The course is saved only when you save it. If you report the AI, the admins see what it wrote and the course.
 You can also let the AI write a quiz. For that we send it the public title and description of the video, or the text you paste, such as your notes. We first remove email addresses, links and long numbers. Please do not paste names or other private things. We do not save the text you paste.
 
 # Help assistant

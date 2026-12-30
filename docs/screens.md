@@ -171,7 +171,7 @@ Dialogs:
 | **S14 Course details** | The course group, with a warning before WhatsApp or Telegram opens | Guest: asked to create an account | All |
 | **S17 Course editor** | Link to the course group: add, change, remove | Not an invite link. The course is locked: only shown | Owner |
 | **S23 Review course** | The group link, which opens the group | As before | Admin |
-| **S33 AI helper** | From "New course". Language and links, with the note what is sent to Groq. Then the suggestion: title, description, sections and lessons with the title on YouTube. Rename, move, delete, save as draft, start again, report | Waiting up to two minutes. No playable video, too many videos, limit of the day, helper not available. Videos that were left out | Registered, approved |
+| **S33 AI helper** | From "New course". A chat, with the note what is sent to an outside AI service, a greeting and three examples. Below the answers the course so far, with its sections, and "Check and save". That opens the course: title, description, sections and lessons with the title on YouTube. Rename, move, delete, save as draft, report, or back to the chat, which knows these changes. The menu of the chat has start again and report | Thinking, up to two minutes. A failed message goes back to the field. Wrong link, no playable video, too many videos, limit of the day, helper not available. Videos that were left out | Registered, approved |
 | **S25 Reports** | Reports about the AI helper, without a course | As before | Admin |
 | **S34 Help** | From Profile. Ready answers that open one by one, a question for the AI assistant with the note what is sent, the answer marked as AI with "Report this answer", the support address | Waiting. Not known, limit of the day, assistant not available, offline. The ready answers always work | Everyone |
 
@@ -226,7 +226,7 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 | **Send feedback** | Kind and message | Daily limit, offline keeps the text | All |
 | **Feedback** | Messages, the oldest first, each with "Done" | Loading, empty, offline, error | Admin |
 | **S23 Reports** | A report about a profile: open it, or "Clear profile" | As before | Admin |
-| **AI helper** | No switch: a quiz is always drafted. The instructions can change it | A message says for how many videos no quiz could be written, and why | Creator |
+| **AI helper** | No switch: a quiz is drafted for each video when the course is opened from the chat. The chat can change the number and kind, or have one written again | A message says for how many videos no quiz could be written, and why | Creator |
 
 ## Right-to-left rules
 

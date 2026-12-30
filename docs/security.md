@@ -109,10 +109,11 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 
 ## AI helper
 
-- The keys for Groq and YouTube exist only on the server, as secrets of the function `organize-course`. They are never in the app, the repository or a log.
+- The keys for Groq and YouTube exist only on the server, as secrets of the functions `course-chat`, `organize-course` and `draft-quizzes`. They are never in the app, the repository or a log.
 - The function has no database key of its own. It asks the database with the session of the user, so a guest, a learner or a refused applicant gets nowhere.
 - Groq gets public titles and descriptions, and nothing about the user. The log names only the kind of an error.
-- Titles and descriptions come from strangers and could contain instructions for the AI. The answer can only be a plan: the server accepts a fixed form, takes video IDs from its own list and not from the AI, and shortens every text. The creator and an admin then see it before any learner does.
+- Titles and descriptions come from strangers and could contain instructions for the AI. The answer can only be a reply and a changed course: the server accepts a fixed form, takes video IDs from its own list and not from the AI, and shortens every text. The creator and an admin then see it before any learner does. The reply is shown only to the creator, as plain text.
+- The server remembers no conversation. The app sends it with each message, and the server checks its size and form again. Emails, links, codes and phone numbers are removed from the messages and the course before they go to the AI. Shorter numbers stay, because "verses 25-33" matters.
 - The daily limit is counted in the database with a lock, so parallel requests cannot go around it. The free plan of Groq is the last limit: it stops instead of costing money.
 
 - The function `draft-quizzes` works in the same way, with its own limit of 20 requests a day. It also sends a text that the creator pastes, after emails, links and long numbers were removed. That text is not saved or logged. The correct answers it suggests go to the creator only, and are saved through the same function as other quizzes.

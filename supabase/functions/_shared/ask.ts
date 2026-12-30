@@ -39,18 +39,22 @@ export async function askDatabase(
 export interface Question {
   system: string;
   text: string;
+  /** What was said before [text], in a chat. */
+  history?: { role: "user" | "assistant"; content: string }[];
   answerTokens: number;
   effort: "low" | "medium";
   /** The form of the answer. */
   name: string;
   schema: unknown;
+  /** Answers when the usual model is busy. Each has its own free limits. */
+  spareModel?: string;
 }
 
 export async function askGroq(
   apiKey: string,
   question: Question,
 ): Promise<string> {
-  const ask = () =>
+  const ask = (model: string) =>
     fetch(
       // Only tests set another address.
       `${Deno.env.get("GROQ_API_URL") ?? "https://api.groq.com/openai/v1"}` +
@@ -62,11 +66,12 @@ export async function askGroq(
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "openai/gpt-oss-120b",
+          model,
           reasoning_effort: question.effort,
           max_completion_tokens: question.answerTokens,
           messages: [
             { role: "system", content: question.system },
+            ...(question.history ?? []),
             { role: "user", content: question.text },
           ],
           response_format: {
@@ -85,18 +90,25 @@ export async function askGroq(
   // The free plan allows a number of tokens in each minute, for all creators
   // together. Supabase stops a function after 150 seconds.
   const lastStart = Date.now() + 85_000;
-  let response = await ask();
+  const models = ["openai/gpt-oss-120b", question.spareModel]
+    .flatMap((name) => name ? [{ name, freeAt: 0 }] : []);
+  let model = models[0];
+  let response = await ask(model.name);
   let brokenBefore = false;
   while (response.status === 429 || (response.status === 400 && !brokenBefore)) {
-    // 400: the answer did not have the fixed form. That is worth one more try.
-    if (response.status === 400) brokenBefore = true;
-    const seconds = response.status === 400
-      ? 0
-      : Number(response.headers.get("retry-after") ?? "60") + 1;
-    if (!(Date.now() + seconds * 1000 < lastStart)) break;
+    if (response.status === 400) {
+      // The answer did not have the fixed form. That is worth one more try.
+      brokenBefore = true;
+    } else {
+      const seconds = Number(response.headers.get("retry-after") ?? "60") + 1;
+      model.freeAt = Date.now() + seconds * 1000;
+      model = models.reduce((a, b) => b.freeAt < a.freeAt ? b : a);
+    }
+    const wait = Math.max(model.freeAt - Date.now(), 0);
+    if (!(Date.now() + wait < lastStart)) break;
     await response.body?.cancel();
-    await new Promise((done) => setTimeout(done, seconds * 1000));
-    response = await ask();
+    await new Promise((done) => setTimeout(done, wait));
+    response = await ask(model.name);
   }
   if (!response.ok) {
     await response.body?.cancel();

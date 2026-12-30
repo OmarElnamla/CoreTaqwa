@@ -49,7 +49,7 @@ bilingual_learning_app/
 ├── tool/                       legal_pages.dart writes the public web pages
 ├── supabase/
 │   ├── config.jsonc            local Supabase settings
-│   ├── functions/              organize-course, the AI helper (TypeScript), and its tests
+│   ├── functions/              course-chat, the AI helper (TypeScript), and others, and its tests
 │   ├── migrations/
 │   ├── templates/              email templates with the 6-digit code
 │   └── tests/                  database permission tests

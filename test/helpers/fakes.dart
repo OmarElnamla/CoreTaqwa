@@ -1641,8 +1641,13 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   /// What the AI answers.
   CoursePlan? answer;
   AppFailure? nextFailure;
+
+  /// Used instead of [answer] when there are any, one after the other.
+  final answers = <ChatAnswer>[];
   final asked = <PlanLinks>[];
-  final askedInstructions = <String>[];
+  final askedMessages = <List<ChatMessage>>[];
+  final askedPlans = <CoursePlan?>[];
+  final askedLeftOut = <List<String>>[];
   final saved = <CoursePlan>[];
 
   /// What the AI drafts, by video.
@@ -1662,24 +1667,23 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   }
 
   @override
-  Future<CoursePlan> organize(
-    PlanLinks links, {
-    required bool isArabic,
-    String instructions = '',
+  Future<ChatAnswer> chat(
+    List<ChatMessage> messages, {
+    required PlanLinks links,
+    required bool isAppArabic,
+    CoursePlan? plan,
+    List<String> leftOutIds = const [],
   }) async {
     asked.add(links);
-    askedInstructions.add(instructions);
+    askedMessages.add(messages);
+    askedPlans.add(plan);
+    askedLeftOut.add(leftOutIds);
     // Long enough for a test to see the waiting text.
     await Future<void>.delayed(const Duration(seconds: 1));
     _maybeFail();
-    return CoursePlan(
-      title: answer!.title,
-      description: answer!.description,
-      isArabic: isArabic,
-      sections: answer!.sections,
-      skipped: answer!.skipped,
-      quizQuestions: answer!.quizQuestions,
-    );
+    return answers.isEmpty
+        ? ChatAnswer(reply: 'Here is your course', plan: answer)
+        : answers.removeAt(0);
   }
 
   void _maybeFailQuiz() {
@@ -1727,9 +1731,9 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
   }
 
   @override
-  Future<void> report(CoursePlan plan, String details) async {
+  Future<void> report(String suggestion, String details) async {
     _maybeFail();
-    reports.add(details);
+    reports.add('$details | $suggestion');
   }
 }
 

@@ -232,12 +232,11 @@ void main() {
       );
       await app.tap(app.l10n.planEntry);
       await check(app, 'AI helper', contrast: false);
-      await app.type(
-        app.l10n.planLinks,
-        'https://youtube.com/playlist?list=PLMnrQYtC5_9M',
-      );
-      await app.tap(app.l10n.planStart);
+      await app.say('https://youtube.com/playlist?list=PLMnrQYtC5_9M');
+      await check(app, 'answer of the AI helper', contrast: false);
+      await app.tap(app.l10n.chatReview);
       await check(app, 'suggestion of the AI helper', contrast: false);
+      await app.back();
       await app.back();
       await app.tap(app.l10n.unsavedDiscard);
       await app.tap(app.l10n.creatorLimited);

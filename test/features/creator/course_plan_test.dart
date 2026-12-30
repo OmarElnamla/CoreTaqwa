@@ -81,19 +81,34 @@ https://www.youtube.com/watch?v=jNQXAC9IVRw''');
   });
 
   test('reads the answer of the server', () {
-    final plan = coursePlanFromJson({
-      'title': 'T',
-      'description': '',
+    final answer = chatAnswerFromJson({
+      'reply': 'Hello',
       'skipped': 2,
-      'sections': [
-        {
-          'title': 'A',
-          'lessons': [
-            {'title': 'L', 'video_id': 'v', 'youtube_title': 'Y'},
-          ],
-        },
-      ],
-    }, isArabic: true);
+      'left_out_ids': ['x'],
+      'new_ids': <dynamic>[],
+      'rewrite_quiz_ids': ['v'],
+      'course': {
+        'title': 'T',
+        'description': '',
+        'language': 'ar',
+        'quiz_questions': 2,
+        'quiz_wishes': 'easy',
+        'sections': [
+          {
+            'title': 'A',
+            'lessons': [
+              {'title': 'L', 'video_id': 'v', 'youtube_title': 'Y'},
+            ],
+          },
+        ],
+      },
+    });
+    expect(answer.reply, 'Hello');
+    expect(answer.leftOutIds, ['x']);
+    expect(answer.rewriteQuizIds, ['v']);
+    final plan = answer.plan!;
+    expect(plan.quizQuestions, 2);
+    expect(plan.quizWishes, 'easy');
     expect(plan.isArabic, isTrue);
     expect(plan.skipped, 2);
     expect(plan.sections.single.lessons.single.youtubeTitle, 'Y');

@@ -10,7 +10,6 @@ import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
-import '../../../core/widgets/text_limit.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/course_plan_repository.dart';
 import '../domain/course_plan.dart';
@@ -20,9 +19,10 @@ import 'creator_providers.dart';
 import 'drag_to_order.dart';
 import 'item_menu.dart';
 import 'lesson_drop_area.dart';
+import 'plan_chat_view.dart';
 import 'plan_quiz_screen.dart';
 
-/// The AI helper: YouTube links in, a course to check and save out.
+/// The AI helper: a chat that builds a course, then a page to check and save it.
 class PlanCourseScreen extends ConsumerStatefulWidget {
   const PlanCourseScreen({super.key});
 
@@ -35,14 +35,27 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   static const _maxReportText = 1000;
 
   final _form = GlobalKey<FormState>();
-  final _links = TextEditingController();
-  final _instructions = TextEditingController();
+  final _input = TextEditingController();
   final _title = TextEditingController();
   final _description = TextEditingController();
-  bool? _chosenArabic;
+  String? _inputError;
 
-  /// Null until the AI has answered.
+  var _messages = const <ChatMessage>[];
+
+  /// Null until the AI has built a course.
   CoursePlan? _plan;
+
+  /// Whether the page to check the course is open, instead of the chat.
+  var _isReviewing = false;
+
+  /// Every video that the creator has given, also those taken out later.
+  var _knownIds = const <String>{};
+
+  /// Videos that the AI has not put in the course yet.
+  var _newIds = const <String>[];
+
+  /// Videos whose quiz was written, or that the creator wants without one.
+  var _quizDone = const <String>{};
 
   /// Videos that told the AI too little for a quiz.
   var _tooLittle = const <String>{};
@@ -55,48 +68,115 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   /// Kept when sending a report fails.
   var _reportText = '';
 
-  // A new course most likely uses the language of the app.
-  bool get _isArabic =>
-      _chosenArabic ?? Localizations.localeOf(context).languageCode == 'ar';
-
   @override
   void dispose() {
-    _links.dispose();
-    _instructions.dispose();
+    _input.dispose();
     _title.dispose();
     _description.dispose();
     super.dispose();
   }
 
-  Future<void> _organize() async {
-    if (!_form.currentState!.validate()) return;
+  Future<void> _send() async {
+    final l10n = AppLocalizations.of(context);
+    final text = _input.text.trim();
+    if (text.isEmpty || busy) return;
+    final links = PlanLinks.fromText(text);
+    final error = links.unreadable > 0
+        ? l10n.planUnreadable(links.unreadable)
+        : links.isTooMany
+        ? l10n.planTooMany
+        : text.length > CoursePlan.maxMessage
+        ? l10n.chatTooLong
+        : null;
+    setState(() => _inputError = error);
+    if (error != null) return;
     FocusScope.of(context).unfocus();
-    await submit(() async {
-      final plan = await ref
-          .read(coursePlanRepositoryProvider)
-          .organize(
-            PlanLinks.fromText(_links.text),
-            isArabic: _isArabic,
-            instructions: _instructions.text,
-          );
-      if (!mounted) return;
-      _title.text = plan.title;
-      _description.text = plan.description;
-      setState(() {
-        _plan = plan;
-        _quizFailure = null;
-        _tooLittle = const {};
-        _waiting = [
-          if (plan.quizQuestions > 0)
-            for (final section in plan.sections)
-              for (final lesson in section.lessons) lesson.videoId,
-        ];
-      });
+
+    final before = _messages;
+    final plan = _plan == null ? null : _currentPlan;
+    final inCourse = {...?plan?.lessons.map((lesson) => lesson.videoId)};
+    final isAppArabic = Localizations.localeOf(context).languageCode == 'ar';
+    setState(() {
+      _messages = [...before, (text: text, isMine: true)];
+      _input.clear();
     });
-    if (mounted && _plan != null) await _writeQuizzes();
+    await submit(() async {
+      try {
+        final answer = await ref
+            .read(coursePlanRepositoryProvider)
+            .chat(
+              _messages,
+              links: PlanLinks(
+                playlistIds: links.playlistIds,
+                videoIds: {..._newIds, ...links.videoIds}.toList(),
+              ),
+              isAppArabic: isAppArabic,
+              plan: plan,
+              // Also those that the creator deleted by hand.
+              leftOutIds: _knownIds.difference(inCourse).difference({
+                ..._newIds,
+                ...links.videoIds,
+              }).toList(),
+            );
+        if (mounted) setState(() => _use(answer, plan, l10n));
+      } catch (_) {
+        // The message goes back, so that nothing has to be typed again.
+        if (mounted) {
+          setState(() {
+            _messages = before;
+            _input.text = text;
+          });
+        }
+        rethrow;
+      }
+    });
+  }
+
+  void _use(ChatAnswer answer, CoursePlan? old, AppLocalizations l10n) {
+    final plan = answer.plan?.keepingQuizzes(old, answer.rewriteQuizIds);
+    final skipped = plan?.skipped ?? 0;
+    _messages = [
+      ..._messages,
+      (
+        text: [
+          answer.reply,
+          if (skipped > 0) l10n.planSkipped(skipped),
+        ].join('\n\n'),
+        isMine: false,
+      ),
+    ];
+    _plan = plan;
+    _title.text = plan?.title ?? '';
+    _description.text = plan?.description ?? '';
+    _newIds = answer.newIds;
+    _knownIds = {
+      ...?plan?.lessons.map((lesson) => lesson.videoId),
+      ...answer.leftOutIds,
+      ...answer.newIds,
+    };
+    final rewrite = answer.rewriteQuizIds.toSet();
+    _quizDone = _quizDone.difference(rewrite);
+    _tooLittle = _tooLittle.difference(rewrite);
+    _quizFailure = null;
+  }
+
+  Future<void> _review() async {
+    final plan = _plan!;
+    setState(() {
+      failure = null;
+      _isReviewing = true;
+      _waiting = [
+        if (plan.quizQuestions > 0)
+          for (final lesson in plan.lessons)
+            if (lesson.quiz.isEmpty && !_quizDone.contains(lesson.videoId))
+              lesson.videoId,
+      ];
+    });
+    await _writeQuizzes();
   }
 
   /// Drafts the quizzes in small groups, while the creator checks the course.
+  /// It stops while the chat is open, where the course can still change.
   Future<void> _writeQuizzes() async {
     if (_isWriting) return;
     setState(() {
@@ -105,18 +185,21 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     });
     final repository = ref.read(coursePlanRepositoryProvider);
     try {
-      while (_waiting.isNotEmpty) {
+      while (_waiting.isNotEmpty && _isReviewing) {
         final group = _waiting.take(CoursePlan.quizGroup).toList();
+        final asked = _messages;
         final quizzes = await repository.draftQuizzes(
           group,
           isArabic: _plan!.isArabic,
           questions: _plan!.quizQuestions,
-          instructions: _instructions.text,
+          instructions: _plan!.quizWishes,
         );
-        // Stopped, or started again with other videos.
         if (!mounted || _plan == null) return;
+        // The creator has asked for something else in the meantime.
+        if (asked != _messages) continue;
         setState(() {
           _plan = _plan!.withQuizzes(quizzes);
+          _quizDone = {..._quizDone, ...group};
           _tooLittle = {
             ..._tooLittle,
             for (final id in group)
@@ -183,7 +266,13 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     if (confirmed && mounted) {
       setState(() {
         _plan = null;
+        _messages = const [];
+        _knownIds = const {};
+        _newIds = const [];
+        _quizDone = const {};
+        _tooLittle = const {};
         _waiting = const [];
+        _isReviewing = false;
         failure = null;
       });
     }
@@ -204,12 +293,19 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     if (text == null || !mounted) return;
     _reportText = text;
     final sent = await submit(
-      () => ref.read(coursePlanRepositoryProvider).report(_currentPlan, text),
+      () => ref.read(coursePlanRepositoryProvider).report(_suggestion, text),
     );
     if (!sent) return;
     _reportText = '';
     messenger.showSnackBar(SnackBar(content: Text(l10n.reportSent)));
   }
+
+  /// What the AI wrote, and the course that came out of it.
+  String get _suggestion => [
+    for (final message in _messages)
+      if (!message.isMine) message.text,
+    if (_plan != null) _currentPlan.asText,
+  ].reversed.join('\n\n');
 
   void _change(CoursePlan Function(CoursePlan plan) change) =>
       setState(() => _plan = change(_plan!));
@@ -272,83 +368,50 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     _change((plan) => plan.moved(from: from, lesson: index, to: to));
   }
 
-  String? _validateLinks(String? value) {
-    final l10n = AppLocalizations.of(context);
-    final links = PlanLinks.fromText(value ?? '');
-    if (links.unreadable > 0) return l10n.planUnreadable(links.unreadable);
-    if (links.isEmpty) return l10n.planLinksInvalid;
-    return links.isTooMany ? l10n.planTooMany : null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final plan = _plan;
-    return UnsavedGuard(
-      isDirty: plan != null || _links.text.trim().isNotEmpty,
-      child: Form(
-        key: _form,
-        onChanged: () => setState(() {}),
-        child: FormPage(
-          title: l10n.planTitle,
-          children: plan == null ? _askForLinks(l10n) : _review(l10n, plan),
+    if (_isReviewing && plan != null) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop || busy) return;
+          setState(() {
+            failure = null;
+            _plan = _currentPlan;
+            _isReviewing = false;
+          });
+        },
+        child: Form(
+          key: _form,
+          onChanged: () => setState(() {}),
+          child: FormPage(
+            title: l10n.chatReview,
+            children: _reviewFields(l10n, plan),
+          ),
         ),
+      );
+    }
+    return UnsavedGuard(
+      isDirty: _messages.isNotEmpty,
+      child: PlanChatView(
+        messages: _messages,
+        plan: plan,
+        input: _input,
+        inputError: _inputError,
+        busy: busy,
+        failure: failure,
+        onSend: _send,
+        onReview: _review,
+        onStartAgain: _startAgain,
+        onReport: _report,
       ),
     );
   }
 
-  List<Widget> _askForLinks(AppLocalizations l10n) => [
-    Text(l10n.planIntro),
-    Text(l10n.creatorCourseLanguage),
-    CourseLanguageField(
-      isArabic: _isArabic,
-      onChanged: busy ? null : (value) => setState(() => _chosenArabic = value),
-    ),
-    TextFormField(
-      key: const ValueKey('links'),
-      controller: _links,
-      enabled: !busy,
-      textDirection: TextDirection.ltr,
-      autocorrect: false,
-      keyboardType: TextInputType.multiline,
-      minLines: 4,
-      maxLines: 10,
-      decoration: InputDecoration(
-        labelText: l10n.planLinks,
-        helperText: l10n.planLinksHelp,
-        helperMaxLines: 3,
-        errorMaxLines: 3,
-        alignLabelWithHint: true,
-      ),
-      validator: _validateLinks,
-    ),
-    TextFormField(
-      key: const ValueKey('instructions'),
-      controller: _instructions,
-      enabled: !busy,
-      maxLength: PlanLinks.maxInstructions,
-      inputFormatters: const [TextLimit(PlanLinks.maxInstructions)],
-      buildCounter: textLimitCounter(_instructions, PlanLinks.maxInstructions),
-      keyboardType: TextInputType.multiline,
-      minLines: 2,
-      maxLines: 5,
-      decoration: InputDecoration(
-        labelText: l10n.planInstructions,
-        helperText: l10n.planInstructionsHelp,
-        helperMaxLines: 3,
-        alignLabelWithHint: true,
-      ),
-    ),
-    Text(l10n.planQuizzesInfo),
-    Text(l10n.planNotice, style: Theme.of(context).textTheme.bodySmall),
-    if (failure case final failure?) FailureText(failure),
-    BusyButton(label: l10n.planStart, busy: busy, onPressed: _organize),
-    if (busy) Semantics(liveRegion: true, child: Text(l10n.planWaiting)),
-  ];
-
-  List<Widget> _review(AppLocalizations l10n, CoursePlan plan) => [
+  List<Widget> _reviewFields(AppLocalizations l10n, CoursePlan plan) => [
     Text(l10n.planReview),
-    if (plan.skipped > 0) Text(l10n.planSkipped(plan.skipped)),
     if (_waiting.isNotEmpty) ...[
       if (_isWriting) const LinearProgressIndicator(),
       Semantics(
@@ -359,7 +422,10 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
       if (!_isWriting)
         OutlinedButton(onPressed: _writeQuizzes, child: Text(l10n.commonRetry)),
       TextButton(
-        onPressed: () => setState(() => _waiting = const []),
+        onPressed: () => setState(() {
+          _quizDone = {..._quizDone, ..._waiting};
+          _waiting = const [];
+        }),
         child: Text(l10n.planQuizzesStop),
       ),
     ],
@@ -430,8 +496,8 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
       onPressed: plan.sections.isEmpty || _waiting.isNotEmpty ? null : _save,
     ),
     OutlinedButton(
-      onPressed: busy ? null : _startAgain,
-      child: Text(l10n.planAgain),
+      onPressed: busy ? null : () => Navigator.maybePop(context),
+      child: Text(l10n.chatBack),
     ),
     TextButton.icon(
       onPressed: busy ? null : _report,

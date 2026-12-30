@@ -363,7 +363,7 @@ The group of a course on WhatsApp or Telegram. A table of its own, because guest
 
 ### `private.ai_uses` (Phase 8)
 
-When each creator used the AI helper, for the limit of 10 in 24 hours. Rows older than a day are deleted every night. Nobody can read it.
+When each creator used the AI helper, for the limit of 30 messages in 24 hours. Rows older than a day are deleted every night. Nobody can read it.
 
 ### `private.help_uses` (after Phase 8)
 
@@ -485,7 +485,7 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `reorder_sections(...)`, `reorder_lessons(...)` | 4 | Course owner | Changes positions in one transaction |
 | `submit_course(id)` | 4 | Course owner | Validates, then sets `pending_review`. Returns what is missing: `no_sections`, `empty_section`, `empty_quiz`, `missing_answer`, `certificate_without_quiz`, `closing_passed`. An empty list means submitted |
 | `am_i_trusted()` | FR-70 | Anyone signed in | Whether the user is trusted. `submit_course` of a trusted account publishes at once and leaves `reviewed_at` null |
-| `use_ai_helper(p_count)` | 8 | Creators | Raises an error when the caller may not use the AI helper now, and counts a use if asked. Called by the function `organize-course` with the session of the user |
+| `use_ai_helper(p_count)` | 8 | Creators | Raises an error when the caller may not use the AI helper now, and counts a use if asked. Called by the function `course-chat` (and `organize-course`, for app versions before 1.4.0) with the session of the user |
 | `use_help_assistant()` | After 8 | Anyone signed in | Counts a question to the help assistant, or refuses it: `CT006` after 10 of the caller in 24 hours, `CT007` after 300 of everyone. Called by the function `answer-question` with the session of the user |
 | `create_planned_course(p_plan)` | 8 | Creators | Saves a checked plan as a draft, completely or not at all. Runs as the caller, so all policies apply |
 | `reopen_course(id, days, closes_at)` | 6 | Course owner | Opens a closed course again, for some days or until a chosen time. Null for both means for good. An open course is refused |

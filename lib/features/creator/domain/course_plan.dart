@@ -34,9 +34,6 @@ class PlanLinks {
   static const maxVideos = 50;
   static const maxPlaylists = 5;
 
-  /// What the creator may ask of the AI. The server has the same limit.
-  static const maxInstructions = 300;
-
   final List<String> playlistIds;
   final List<String> videoIds;
 
@@ -46,6 +43,34 @@ class PlanLinks {
   bool get isEmpty => playlistIds.isEmpty && videoIds.isEmpty;
   bool get isTooMany =>
       playlistIds.length > maxPlaylists || videoIds.length > maxVideos;
+}
+
+/// One message in the chat with the AI helper.
+typedef ChatMessage = ({String text, bool isMine});
+
+/// What the AI helper answers to a message.
+class ChatAnswer {
+  const ChatAnswer({
+    required this.reply,
+    this.plan,
+    this.leftOutIds = const [],
+    this.newIds = const [],
+    this.rewriteQuizIds = const [],
+  });
+
+  final String reply;
+
+  /// The course after this message, without quizzes. Null while there is none.
+  final CoursePlan? plan;
+
+  /// Videos that the creator took out, so that they can come back.
+  final List<String> leftOutIds;
+
+  /// Videos that are not in the course yet, because the AI asked first.
+  final List<String> newIds;
+
+  /// Videos whose quiz the creator wants to have written again.
+  final List<String> rewriteQuizIds;
 }
 
 /// A course as the AI helper suggests it. The creator checks and changes it
@@ -58,7 +83,11 @@ class CoursePlan {
     required this.sections,
     this.skipped = 0,
     this.quizQuestions = usualQuestions,
+    this.quizWishes = '',
   });
+
+  /// Longest message in the chat, with links. The server has the same limit.
+  static const maxMessage = 6000;
 
   /// In the quiz after each video, unless the creator asks for another number.
   static const usualQuestions = 3;
@@ -80,6 +109,26 @@ class CoursePlan {
   /// For the quiz after each video. 0 when the creator wants no quizzes.
   final int quizQuestions;
 
+  /// What the creator told the chat about the quizzes, such as "easy".
+  final String quizWishes;
+
+  Iterable<PlanLesson> get lessons =>
+      sections.expand((section) => section.lessons);
+
+  /// This plan with the quizzes of [old], except for [rewrite].
+  CoursePlan keepingQuizzes(CoursePlan? old, List<String> rewrite) {
+    final before = {
+      for (final lesson in old?.lessons ?? const <PlanLesson>[])
+        if (!rewrite.contains(lesson.videoId)) lesson.videoId: lesson,
+    };
+    return withLessons((lesson) {
+      final same = before[lesson.videoId];
+      return same == null
+          ? lesson
+          : lesson.withQuiz(same.quiz, isFromText: same.isQuizFromText);
+    });
+  }
+
   CoursePlan withText({required String title, required String description}) =>
       CoursePlan(
         title: title,
@@ -88,6 +137,7 @@ class CoursePlan {
         sections: sections,
         skipped: skipped,
         quizQuestions: quizQuestions,
+        quizWishes: quizWishes,
       );
 
   /// The same plan after [change] to a copy of the sections.
@@ -104,6 +154,7 @@ class CoursePlan {
       ],
       skipped: skipped,
       quizQuestions: quizQuestions,
+      quizWishes: quizWishes,
     );
   }
 

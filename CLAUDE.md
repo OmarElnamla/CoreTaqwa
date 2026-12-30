@@ -19,6 +19,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 10 (entrance exams, course statistics, reviews, FR-58 to FR-60): built. Open points, including the YouTube risk of entrance exams, are in `docs/phase-10-checklist.md`.
 - Phase 11 (quizzes written by the AI, books, recordings, finish days, intro pages, FR-61 to FR-65): built. Open points are in `docs/phase-11-checklist.md`.
 - Phase 12 (lessons with own MP4 and MP3 files, typed entrance questions, public profiles, feedback, FR-66 to FR-68), single attempts (FR-69), trusted accounts and badges (FR-70, FR-71): built. Open points are in `docs/phase-12-checklist.md`.
+- After Phase 12: the AI helper is a chat (FR-72): built. See `docs/ai-helper.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -48,7 +49,7 @@ Check current versions and official docs before adding or using a package. Do no
 
 ## Out of scope
 
-Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs other than books in a course (FR-62), chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, and the help assistant gives one answer to one question, FR-55), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51, and an item may have a finish day that never locks it, FR-64), payments, notifications, website (one download page for testers exists, see `progress/status.md`).
+Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs other than books in a course (FR-62), chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, the help assistant gives one answer to one question, FR-55, and the AI helper for creators is a chat, FR-72), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51, and an item may have a finish day that never locks it, FR-64), payments, notifications, website (one download page for testers exists, see `progress/status.md`).
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 
@@ -62,7 +63,7 @@ Security
 - Never put an email or private data in `profiles`, a public view, a log or an error message. Only `get_profile` returns an email, and only while its owner has turned on `shows_email` (FR-67).
 - Correct answers live only in `answer_keys`, and for entrance exams in `entrance_answer_keys`. Grade on the server.
 - `security definer` functions go in the `private` schema with `search_path = ''`.
-- Keys for Groq and YouTube exist only as secrets of the functions `organize-course`, `draft-quizzes` and `answer-question`. The only things from a user that may go to an AI are the text of a help question, a creator's instructions to the AI helper and a text that a creator pastes for a quiz, without emails, links and long numbers (`supabase/functions/_shared/private_data.ts`). Never save what the YouTube Data API returns.
+- Keys for Groq and YouTube exist only as secrets of the functions `course-chat`, `organize-course`, `draft-quizzes` and `answer-question`. The only things from a user that may go to an AI are the text of a help question, a creator's messages in the chat with the AI helper, the course they are building in it, and a text that a creator pastes for a quiz, without emails, links and long numbers (`supabase/functions/_shared/private_data.ts`). Never save what the YouTube Data API returns.
 - The app never shows the name of the AI company. It says "an outside AI service", and the privacy policy says "an outside company in the United States".
 - When a screen or rule of the app changes, update `supabase/functions/answer-question/guide.ts`, or the assistant gives wrong answers.
 - Never put a secret or `service_role` key in the app or repository. Never ask the owner to paste a key or password in chat.
