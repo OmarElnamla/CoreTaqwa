@@ -274,3 +274,15 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 | **Course editor, review page** | The same words at the item | Creator, admin |
 | **Course page** | Nothing after the quiz is shown, only a lock and "Pass the quiz in ... and 3 more items appear" | All |
 | **Lesson, book and quiz page** | The same line instead of "Next lesson", until the quiz is passed. Then the button appears by itself | All |
+
+## Phase 13: Practice, notes and sharing
+- **My Learning** starts with the streak, "Practice my mistakes" with the number of questions, and "My notes". Without a connection the streak and the number are left out.
+- **Practice**: one question at a time, Check, then right or wrong. Wrong offers "Try again" and "Next". The end says how many were right. Loading, empty and error states.
+- **Note**: below "Next lesson". It is written in place, because a dialog would cover the player. Leaving with unsaved text asks first.
+- **My notes**: all notes, the latest first. A note of a lesson that is not available can still be read and deleted.
+- **AI helper**: "Undo last change" below the course.
+- **Statistics**: "Hardest questions" between the numbers and the learners.
+- **Course editor**: "Copy this course", also for a published course.
+- **Course page**: a share button. A link opened before the user is in the app waits until they are.
+- **Certificate**: its code is at the bottom of the picture and below it. **Check a certificate** is in Profile, also for guests.
+- **Reminders**: a switch in Profile, off at first. If the phone refuses, a message says where to allow it.

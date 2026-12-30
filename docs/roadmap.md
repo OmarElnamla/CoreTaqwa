@@ -155,3 +155,16 @@ An AI helper that turns a playlist into a draft course, and a link from a course
 - A bad profile can be reported and cleared
 - The AI drafts quizzes without being asked, and says where it could not
 - The privacy policy, the terms and the data safety table cover profiles and feedback
+
+## Phase 13: Practice, notes, sharing and reminders
+
+**Decided by the owner (2026-12-30):** all nine ideas are built, also reminders, which were out of scope before.
+
+**Done when**
+- A wrong answer can be practised without changing a score, and never shows which answer is right
+- Watching never adds to the streak
+- Nobody else can read a note
+- A shared link opens the course, or the download page without the app
+- A certificate can be checked by its code, and nobody can list certificates
+- Reminders come only after the user turned them on
+- The privacy policy and the data safety table cover results, study times, notes, codes and reminders

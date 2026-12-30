@@ -46,6 +46,9 @@ Every migration that creates a table must, in the same file: enable RLS, revoke 
 | `course_reviews` | Same as the course | Registered with a nickname who started it, not the owner: fn | Author: fn | Author: fn. Admin: fn |
 | `lesson_progress` | Own rows. Course owner and admin: counts and, for registered learners, nickname and progress, through `get_course_stats` and `get_course_learners` | Learner: fn | Learner: fn | - |
 | `quiz_attempts` | Own rows | Learner: fn | - | - |
+| `question_results` | Own rows. Course owner and admin: shares of wrong answers from 3 learners, through `get_hardest_questions` | Learner: fn | Learner: fn | - |
+| `lesson_notes` | Own rows, not even admins | Learner, for a lesson they can open | Own | Own |
+| `study_times` | Nobody. Own number of days through `get_my_streak` | fn | - | - |
 | `attempt_answers` | Own rows. Course owner: typed answers that wait, without a name, fn | Learner: fn | Course owner: marks, fn | - |
 | `reports` | Admin: all. Learner: own | Guest or registered: for a published course. Creators: about the AI helper | Admin: fn | - |
 | `blocked_creators` | Own rows | Guest or registered: own rows | - | Own rows |
@@ -161,6 +164,10 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 | Nobody checks a course of a trusted account before learners see it | Chosen by the owner on 2026-12-30. Learners can report it, and an admin can remove it |
 | An admin can approve their own course | Accepted by the owner on 2026-12-27, because there may be only one admin. Decide again when there are more |
 | Watch progress is reported by the phone | Limited by server checks, see [database.md](database.md) |
+
+- Practice (FR-77) lets a learner try a question they got wrong until it is right, without the limit on attempts. This is also true for a quiz with one attempt, whose score it cannot change.
+- The code of a certificate has 48 random bits, so it cannot be guessed. Whoever has the code sees the name. It is on the shared picture, which shows the name anyway.
+- A link from outside can only open a course page (`linkedCourse` in `routes.dart`).
 
 ## Tests
 

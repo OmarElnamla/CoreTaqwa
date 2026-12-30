@@ -460,6 +460,12 @@ Check `user_id <> creator_id`. Index: `(creator_id)`.
 - `reports` gains `profile_user_id` and the reason `profile`, with one open report per reporter and person.
 - `app_feedback (id, user_id, kind, body, created_at, done_at)`: only admins can read it. `user_id` becomes empty when the account is deleted.
 
+### Phase 13 tables
+- `public.question_results` (user_id, question_id, first_right, last_right, answered_at): right or wrong for each question with choices, never the chosen answer. Written by `submit_quiz` and `practice_question`. `last_right = false` is the practice list, `first_right` gives the hardest questions. Changing a quiz makes new questions, so their results start again.
+- `private.study_times` (user_id, studied_at): quarters of an hour in which the user answered a quiz, practised or read a new page. `get_my_streak` turns them into days on the clock of the phone.
+- `public.lesson_notes` (user_id, lesson_id, body, updated_at): one private note per lesson.
+- `certificates.code`: 12 random hexadecimal characters, unique.
+
 ## View for Home
 
 `course_cards` has one row per published course that is open: title, language, creator nickname, number of lessons and of separate quizzes, closing time, opening time (null once the course is open), and the video ID for the picture (the trailer, or else the first lesson). Before the opening it has no picture without a trailer. `private.course_contents()` counts the lessons, because learners cannot read them yet. It uses `security_invoker`, so it obeys the same permissions as the tables behind it. `upcoming_at` is a computed column of `courses` with the same opening time, for the course page. The app uses these instead of comparing `opens_at` with the clock of the phone.
@@ -504,6 +510,13 @@ Operations that need a rule checked run as Postgres functions, called with `supa
 | `submit_entrance_exam(course_id, answers)` | 10 | Learner | Grades every question and returns only the score and whether it passed. `CT002` after 10 attempts in an hour |
 | `has_entered_course(course_id)` | 10 | Learner | Whether the caller passed the exam or had already started |
 | `get_course_stats(course_id)` | 10 | Course owner, admin | Learners, guests, starts in 7 days, finished, certificates, entrance passes |
+| `get_hardest_questions(course_id)` | 13 | Course owner, admin | Up to 10 questions with the share of wrong first answers, from 3 learners |
+| `copy_course(course_id)` | 13 | Course owner who may create courses | Makes a draft with the same content and returns its ID |
+| `practice_question(question_id, choice_id)` | 13 | Whoever got that question wrong | Right or wrong |
+| `get_my_streak(offset_minutes)` | 13 | Everyone, for themselves | Days in a row, and whether today counts already |
+| `save_note(lesson_id, body)` | 13 | Everyone who can open the lesson | Saves the own note. Empty removes it |
+| `check_certificate(code)` | 13 | Everyone with a session, also guests | What is written on the certificate, or nothing |
+| `get_my_due_items()` | 13 | Everyone, for themselves | Unfinished items with a day in the future, in started courses |
 | `get_course_learners(course_id, offset, limit)` | 10 | Course owner, admin | Registered learners with a nickname: lessons completed, last activity, certificate. Never an email |
 | `save_review(course_id, stars, body)`, `delete_my_review(course_id)` | 10 | Registered starter, not the owner | Writes or deletes the caller's own review. Links and emails are refused with `22023` |
 | `get_course_rating(course_id)` | 10 | Learner | Average and count, only from 3 reviews |

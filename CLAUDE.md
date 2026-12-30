@@ -23,6 +23,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - After Phase 12: layouts for tablets and landscape, quieter facts, touch feedback: built. See "Wide screens" in `docs/screens.md`.
 - After Phase 12: a reading time for books (FR-73), a course time suggested by the AI helper (FR-74), and cropping of pictures (FR-75): built. See `docs/ai-helper.md` for the time.
 - After Phase 12: quizzes that must be passed before the rest of the course appears (FR-76): built. The YouTube risk is under "Q1 in detail" in `docs/requirements.md`.
+- Phase 13 (practice of mistakes, streak, notes, undo in the AI chat, hardest questions, course copies, course links, certificate codes, reminders, FR-77 to FR-85): built. Open points are in `docs/phase-13-checklist.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first
@@ -46,13 +47,13 @@ If code and docs must differ, ask, then update the docs in the same commit.
 
 ## Stack
 
-Flutter stable (Android first, iOS-compatible), Riverpod without code generation, go_router, ARB localization, Supabase. Videos use `youtube_player`, and only `lesson_player.dart` may import it. Books use `pdfx`, and only `lib/core/files/book_view.dart` may import it (`pdfrx` needs a C compiler to build). Own MP4 and MP3 files use `video_player`, and only `lib/core/video/media_player.dart` may import it.
+Flutter stable (Android first, iOS-compatible), Riverpod without code generation, go_router, ARB localization, Supabase. Videos use `youtube_player`, and only `lesson_player.dart` may import it. Books use `pdfx`, and only `lib/core/files/book_view.dart` may import it (`pdfrx` needs a C compiler to build). Own MP4 and MP3 files use `video_player`, and only `lib/core/video/media_player.dart` may import it. Reminders use `flutter_local_notifications`, and only `lib/core/reminders/reminder_scheduler.dart` may import it (version 23 needs Android SDK 37).
 
 Check current versions and official docs before adding or using a package. Do not rely on memory.
 
 ## Out of scope
 
-Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs other than books in a course (FR-62), chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, the help assistant gives one answer to one question, FR-55, and the AI helper for creators is a chat, FR-72), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51, and an item may have a finish day that never locks it, FR-64), payments, notifications, website (one download page for testers exists, see `progress/status.md`).
+Never build these or add tables for them: comments (a review with stars and a short text, FR-60, is allowed, without replies), PDFs other than books in a course (FR-62), chat or groups inside the app (a course may link to one WhatsApp or Telegram group, FR-52, the help assistant gives one answer to one question, FR-55, and the AI helper for creators is a chat, FR-72), live classes, scheduled lessons (a whole course may open and close at a set time, FR-51, and an item may have a finish day that never locks it, FR-64), payments, notifications (reminders of finish days that the phone schedules itself are allowed, FR-85), website (one download page for testers exists, see `progress/status.md`).
 
 Do not add features that were not requested. If something is unclear or conflicts with the scope, ask.
 

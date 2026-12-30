@@ -105,6 +105,15 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-74** The AI helper suggests how long the whole course takes, from the lengths of its videos and one minute for each quiz question, rounded. The creator checks and can change it, by hand or in the chat.
 - **FR-76** A creator can make the quiz of a lesson, a book or a separate quiz a condition for going on. It is off by default. Until a learner passes it, everything after it in the course stays hidden, also the names of later sections, and the server refuses progress and answers there. The app says which quiz to pass and how many items follow. Whoever was already further when the creator turns it on keeps what they had. The creator and admins see everything. With "One attempt only", failing is final, and the app warns the creator.
 - **FR-75** Before a profile picture or course cover is saved, the user can move, zoom and turn it inside a frame.
+- **FR-77** "Practice my mistakes" in My Learning collects the choice and true or false questions whose latest answer was wrong. A right answer takes the question off the list. Practice changes no score, counts as no attempt and says only right or wrong.
+- **FR-78** My Learning shows how many days in a row the user answered a quiz, practised or read a new book page. Watching never counts, because YouTube forbids rewards for viewing. Yesterday keeps the streak alive.
+- **FR-79** A user can write one private note of up to 2000 characters below a lesson, book or quiz, and finds all notes in My Learning. Nobody else sees them in the app.
+- **FR-80** "Undo last change" in the chat with the AI helper brings back the course from before the last answer, and the message to write it differently.
+- **FR-81** The statistics of a course show its 10 hardest questions, by the first answer of each learner, from 3 learners.
+- **FR-82** A creator can copy an own course into a new draft. Finish days, opening times, the certificate, the cover and uploaded files are not copied.
+- **FR-83** A published course can be shared as a link. It leads to the download page, whose button opens the course in the app.
+- **FR-84** Every certificate has a code. Whoever types it in Profile sees the name, course, creator and date on it.
+- **FR-85** A user can turn on reminders on their phone: at 18:00 the day before a finish day (FR-64), or 3 hours before if that has passed. No server sends them.
 - **FR-72** The AI helper is a chat in Arabic and English. The creator writes in their own words, also in dialect: describes a plan, pastes links, asks why, and changes any part of the course by asking. The AI does what is asked, asks back when something is unclear, and leaves the rest as it is, including changes made by hand. It takes a video out only when asked, and does not answer questions about the subject itself, above all religious ones. It cannot search YouTube, save or publish. The conversation is not saved. 30 messages per creator in 24 hours.
 - **FR-28** A creator submits a course for review. The course cannot be edited while it is waiting. The creator can withdraw it.
 - **FR-29** A course can be submitted only if it has at least one section, no empty sections, no separate quiz without questions, and every question has a correct answer.
@@ -211,7 +220,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 
 ## 5. Out of scope
 
-Comments, PDFs other than books in a course (FR-62), chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52, nor is the help assistant, FR-55, nor the chat of a creator with the AI helper, FR-72, nor a review, FR-60, which has no replies), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one, nor is a finish day, FR-64), payments, notifications, website. Do not build these or add tables for them.
+Comments, PDFs other than books in a course (FR-62), chat or groups inside the app (a link to one WhatsApp or Telegram group is not one, FR-52, nor is the help assistant, FR-55, nor the chat of a creator with the AI helper, FR-72, nor a review, FR-60, which has no replies), live classes, scheduled lessons (a course that opens and closes at a set time, FR-41 and FR-51, is not one, nor is a finish day, FR-64), payments, notifications (reminders of finish days that the phone schedules itself are allowed, FR-85), website. Do not build these or add tables for them.
 
 Also not requested, so not planned: categories, ratings other than reviews (FR-60), social login other than Google, transferring guest progress into an existing account.
 

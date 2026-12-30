@@ -12,7 +12,9 @@ This policy explains what CoreTaqwa knows about you, why, and how you can delete
 For everyone, including guests:
 - a random user ID
 - the parts of each lesson you watched, the pages of each book you opened, and which lessons and books you completed
-- your quiz and entrance exam scores, when you took each one, and whether you passed a course's entrance exam. The answers you choose are checked and not kept. The answers you type are kept, because the creator of the course has to mark them. Typed answers of an entrance exam are deleted when they are marked
+- your quiz and entrance exam scores, when you took each one, and whether you passed a course's entrance exam. The answers you choose are checked and not kept, only whether your first and latest answer to each question was right. The answers you type are kept, because the creator of the course has to mark them. Typed answers of an entrance exam are deleted when they are marked
+- the times when you answered a quiz, practised or read a book, rounded to 15 minutes, to count your days in a row
+- the private notes you write about lessons
 - the feedback you send about the app
 - the reports you send and the creators you block
 - technical sign-in data: IP address, type of device and app, and the times you signed in
@@ -22,7 +24,7 @@ If you create an account, also:
 - your password, if you chose one, in a protected form that nobody can read
 - the nickname you choose, the text about you and the link you add, and whether you want to show your email
 - your profile picture, if you add one. We make it smaller and remove hidden data such as where a photo was taken
-- the name you type for a certificate, the course and the date
+- the name you type for a certificate, the course and the date, and a code to check it
 - the courses, lessons, quizzes and certificate designs you make, the books, recordings and pictures you upload or link to, and the link to a WhatsApp or Telegram group if you add one
 - the reviews you write: the stars and the text
 - for one day, the times when you used the AI helper or let the AI write a quiz
@@ -33,11 +35,12 @@ If you apply to make courses, also:
 
 If you use "Continue with Google", Google also sends us your name, the address of your profile picture and an ID of your Google account. They are stored with your account, and the app does not show them to anyone. We never get your Google password.
 
-On your phone the app keeps your language, your theme, your sign-in and progress that was not sent yet. Books you open are kept there for a while, so they open faster. Recordings you download stay on your phone until you delete them.
+On your phone the app keeps your language, your theme, your sign-in, whether you want reminders, and progress that was not sent yet. If you turn on reminders, your phone keeps and shows them itself. Other people who see your phone can read them. Books you open are kept there for a while, so they open faster. Recordings you download stay on your phone until you delete them.
 
 # Why we use it
 - to save your progress and show it on every phone where you log in
-- to check quizzes, show results and make certificates
+- to check quizzes, show results, let you practise your mistakes and make certificates
+- to show you how many days in a row you learned
 - to show how many learners a creator has, as a number and a rank
 - to show reviews of each course and, from 3 reviews, the average number of stars
 - to show creators how their courses are used
@@ -52,9 +55,10 @@ On your phone the app keeps your language, your theme, your sign-in and progress
 - Everyone who uses the app, also as a guest, can open your profile page when you have a nickname. It shows your nickname, your profile picture, the text about you and your link. It shows your email only if you turn on "Show my email", and you can turn that off again at any time. If you make courses, it also shows your published courses, your rank and your number of learners. If you are an admin or an admin marked your account as trusted, everyone sees that next to your nickname.
 - Other users see the reviews you write, with your nickname.
 - The creator of a course can read the answers you type in its quizzes, without your name or nickname. So do not write private information in them.
-- Only you can see the name on your certificates in the app. If you share a certificate, everyone who gets it can read the name.
+- Only you can see the name on your certificates in the app. If you share a certificate, everyone who gets it can read the name, and anyone with its code can see the name, course, creator and date in the app to check that it is real.
 - If you have an account, the creator of a course you started, and the admins, see your nickname, how many of its lessons you completed, how many you did not finish by the day the creator chose, when you last learned in it and whether you got its certificate. Guests are only counted, without a nickname.
-- Only you can see your quiz results and your blocked creators in the app.
+- Only you can see your quiz results, your notes, your days in a row and your blocked creators in the app. The creator of a course sees how many percent of learners got a question wrong, once at least 3 answered it, without names.
+- If you share a course, the link contains only the course, nothing about you. It opens a page hosted by GitHub, which receives data such as the IP address of whoever opens it.
 - Only you and the admins can read your application to make courses. Learners never see your real name.
 - Everyone who can open your course can open and download the books and recordings in it. Remove private details, such as an author name inside a file, before you upload it.
 - Admins see the courses you submit, with their files, and the reports. A report does not show them who sent it. If someone reports your review, the admins see its stars and text, and can delete it. If someone reports your profile, they can clear it. The app does not show them who sent feedback. When they review your course, they can also see your email and your profile picture.
