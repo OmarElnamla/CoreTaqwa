@@ -1,4 +1,5 @@
 import 'package:coretaqwa/core/errors/app_failure.dart';
+import 'package:coretaqwa/core/pictures/picture_picker.dart';
 import 'package:coretaqwa/core/widgets/avatar.dart';
 import 'package:coretaqwa/features/auth/domain/auth_status.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
@@ -27,7 +28,15 @@ void main() {
     app.avatar = null;
     await app.tap(app.l10n.pictureTitle);
     expect(find.text(app.l10n.pictureSaved), findsNothing);
+    expect(app.crops, isEmpty);
     app.avatar = samplePng;
+
+    // Nor does closing the page that adjusts the picture.
+    app.acceptsCrop = false;
+    await app.tap(app.l10n.pictureTitle);
+    expect(app.crops, [CropShape.avatar]);
+    expect(avatar().picture, isNull);
+    app.acceptsCrop = true;
 
     app.profiles.nextFailure = const OfflineFailure();
     await app.tap(app.l10n.pictureTitle);

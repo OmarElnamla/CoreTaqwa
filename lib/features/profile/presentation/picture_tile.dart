@@ -57,7 +57,12 @@ class _PictureTileState extends ConsumerState<PictureTile> with SubmitState {
       if (action == _PictureAction.remove) {
         await repository.removePicture(widget.userId);
         changed = true;
-      } else if (await ref.read(avatarPickerProvider)() case final png?) {
+      } else {
+        final picked = await ref.read(avatarPickerProvider)();
+        if (picked == null || !mounted) return;
+        final crop = ref.read(pictureCropperProvider);
+        final png = await crop(context, picked, CropShape.avatar);
+        if (png == null) return;
         await repository.savePicture(png);
         changed = true;
       }

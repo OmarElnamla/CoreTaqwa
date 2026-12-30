@@ -748,5 +748,21 @@
   "chatCourse": "دورتك حتى الآن",
   "chatQuizzesLater": "يكتب الذكاء الاصطناعي الاختبارات عندما تفتح الدورة.",
   "chatReview": "مراجعة وحفظ",
-  "chatBack": "العودة إلى المحادثة"
+  "chatBack": "العودة إلى المحادثة",
+  "cropTitle": "ضبط الصورة",
+  "cropUse": "استخدام",
+  "cropRotate": "تدوير الصورة",
+  "cropZoom": "التكبير",
+  "cropHelp": "اسحب الصورة لتحريكها، وكبّرها بإصبعين أو بالشريط.",
+  "bookTime": "كم تستغرق قراءته تقريبًا؟",
+  "bookTimeFrom": "من",
+  "bookTimeTo": "إلى",
+  "bookTimeInvalid": "أدخل رقمًا من 1 إلى {max}.",
+  "bookTimeToInvalid": "أدخل الرقم نفسه أو رقمًا أكبر.",
+  "bookTimeHelp": "مثلًا: من 1 إلى 3 ساعات. إن كانت المدة محددة فأدخل الرقم نفسه في الخانتين.",
+  "bookTimeAbout": "مدة القراءة التقريبية: {time}",
+  "bookTimeHours": "{to, plural, two{من ساعة إلى ساعتين} few{من {from} إلى {to} ساعات} other{من {from} إلى {to} ساعة}}",
+  "bookTimeMinutes": "{to, plural, two{من دقيقة إلى دقيقتين} few{من {from} إلى {to} دقائق} other{من {from} إلى {to} دقيقة}}",
+  "planTimeHelp": "حسبها المساعد من طول الفيديوهات والاختبارات. عدّلها إن كان طلابك يحتاجون وقتًا أطول أو أقصر.",
+  "planTimeAbout": "المدة التقريبية: {time}"
 }

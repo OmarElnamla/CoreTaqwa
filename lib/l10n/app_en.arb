@@ -1288,5 +1288,62 @@
   "chatCourse": "Your course so far",
   "chatQuizzesLater": "The AI writes the quizzes when you open the course.",
   "chatReview": "Check and save",
-  "chatBack": "Back to the chat"
+  "chatBack": "Back to the chat",
+  "cropTitle": "Adjust the picture",
+  "cropUse": "Use",
+  "cropRotate": "Turn the picture",
+  "cropZoom": "Zoom",
+  "cropHelp": "Drag to move the picture. Pinch or use the slider to zoom.",
+  "bookTime": "About how long does it take to read?",
+  "bookTimeFrom": "From",
+  "bookTimeTo": "To",
+  "bookTimeInvalid": "Enter a number from 1 to {max}.",
+  "@bookTimeInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "bookTimeToInvalid": "Enter the same number or a higher one.",
+  "bookTimeHelp": "For example, from 1 to 3 hours. For an exact time, enter the same number twice.",
+  "bookTimeAbout": "About {time} to read",
+  "@bookTimeAbout": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookTimeHours": "{to, plural, other{{from} to {to} hours}}",
+  "@bookTimeHours": {
+    "placeholders": {
+      "to": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      }
+    }
+  },
+  "bookTimeMinutes": "{to, plural, other{{from} to {to} minutes}}",
+  "@bookTimeMinutes": {
+    "placeholders": {
+      "to": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      }
+    }
+  },
+  "planTimeHelp": "The AI helper worked this out from the length of the videos and the quizzes. Change it if your learners need more or less time.",
+  "planTimeAbout": "About {time}",
+  "@planTimeAbout": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

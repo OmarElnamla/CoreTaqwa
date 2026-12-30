@@ -86,8 +86,11 @@ class _IntroFormState extends ConsumerState<_IntroForm> with SubmitState {
 
   Future<void> _chooseCover() async {
     await submit(() async {
-      final png = await ref.read(coverPickerProvider)();
-      if (png == null) return;
+      final picked = await ref.read(coverPickerProvider)();
+      if (picked == null || !mounted) return;
+      final crop = ref.read(pictureCropperProvider);
+      final png = await crop(context, picked, CropShape.cover);
+      if (png == null || !mounted) return;
       final path = await ref
           .read(courseFileRepositoryProvider)
           .uploadCover(widget.course.id, png);

@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/pictures/picture_picker.dart';
@@ -44,37 +42,10 @@ void main() {
     );
   });
 
-  testWidgets('a wide picture becomes a square with its middle', (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      // Red, with a blue square in the middle.
-      final recorder = ui.PictureRecorder();
-      ui.Canvas(recorder)
-        ..drawColor(const ui.Color(0xFFFF0000), ui.BlendMode.src)
-        ..drawRect(
-          const ui.Rect.fromLTWH(100, 0, 100, 100),
-          ui.Paint()..color = const ui.Color(0xFF0000FF),
-        );
-      final wide = await recorder.endRecording().toImage(300, 100);
-      final bytes = await wide.toByteData(format: ui.ImageByteFormat.png);
-
-      final square = await squarePng(Uint8List.sublistView(bytes!));
-      final codec = await ui.instantiateImageCodec(square);
-      final image = (await codec.getNextFrame()).image;
-      expect((image.width, image.height), (256, 256));
-      final pixels = (await image.toByteData())!.buffer.asUint8List();
-      for (final x in [2, 128, 253]) {
-        final start = (128 * 256 + x) * 4;
-        expect(pixels.sublist(start, start + 4), [0, 0, 255, 255]);
-      }
-    });
-  });
-
   testWidgets('a file that is no picture is refused', (tester) async {
     await tester.runAsync(
       () => expectLater(
-        squarePng(utf8.encode('not a picture')),
+        smallPng(utf8.encode('not a picture')),
         throwsA(
           isA<ValidationFailure>().having(
             (failure) => failure.reason,

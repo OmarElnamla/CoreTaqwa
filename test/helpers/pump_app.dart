@@ -65,6 +65,10 @@ class TestApp {
   /// The picture the user chooses, or null when they choose none.
   Uint8List? avatar = samplePng;
 
+  /// The crop pages that were opened, and whether the user accepts them.
+  final crops = <CropShape>[];
+  var acceptsCrop = true;
+
   final sharedPictures = <Uint8List>[];
 
   /// Addresses opened outside the app.
@@ -107,6 +111,11 @@ class TestApp {
           coverPickerProvider.overrideWithValue(() async => avatar),
           appVersionProvider.overrideWith((ref) => '1.0.0 (1)'),
           certificateRepositoryProvider.overrideWithValue(certificates),
+          // Reading a picture needs real time. crop_test.dart tests the page.
+          pictureCropperProvider.overrideWithValue((_, bytes, shape) async {
+            crops.add(shape);
+            return acceptsCrop ? bytes : null;
+          }),
           avatarPickerProvider.overrideWithValue(() async => avatar),
           certificatePickerProvider.overrideWithValue(() async => avatar),
           certificateSharerProvider.overrideWithValue(
