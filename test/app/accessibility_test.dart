@@ -11,6 +11,8 @@ import 'package:coretaqwa/features/creator/domain/creator_application.dart';
 import 'package:coretaqwa/features/creator/domain/managed_course.dart';
 import 'package:coretaqwa/features/creator/presentation/course_schedule_fields.dart';
 import 'package:coretaqwa/features/feedback/domain/feedback.dart';
+import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
+import 'package:coretaqwa/features/study/domain/study.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -309,6 +311,48 @@ void main() {
       await app.back();
       await app.tap(app.l10n.deleteAccountTitle);
       await check(app, 'delete account', contrast: false);
+      semantics.dispose();
+    });
+
+    testInBothLanguages('practice and notes, ${theme.name}', (
+      tester,
+      language,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final app = TestApp(tester, language, status: const Guest('guest-id'));
+      app.settings.values[SettingKey.themeMode] = theme.name;
+      app.study.streak = (days: 5, isToday: true);
+      app.study.mistakes.add(
+        const Mistake(
+          question: Question(
+            id: 'q1',
+            prompt: 'What comes first?',
+            choices: [
+              AnswerChoice(id: 'a', label: 'The first answer'),
+              AnswerChoice(id: 'b', label: 'The second answer'),
+            ],
+          ),
+          courseTitle: 'A course',
+          lessonTitle: 'A lesson',
+          isArabic: false,
+        ),
+      );
+      app.study.right['q1'] = 'a';
+      await app.study.saveNote('lesson-1', 'Remember this for later');
+      await app.start();
+      await app.tap(app.l10n.navLearning);
+      await check(app, 'My Learning');
+      await app.tap(app.l10n.practiceTitle);
+      await app.tap('The second answer');
+      await app.tap(app.l10n.practiceCheck);
+      await check(app, 'practice');
+      await app.back();
+      await app.tap(app.l10n.notesTitle);
+      await check(app, 'my notes');
+      await app.back();
+      await app.tap(app.l10n.navProfile);
+      await app.tap(app.l10n.checkTitle);
+      await check(app, 'check a certificate', contrast: false);
       semantics.dispose();
     });
   }
