@@ -181,10 +181,17 @@ class _FilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     final count = [filter.isArabic, filter.length].nonNulls.length;
-    return IconButton.filled(
+    // Quiet until a filter is on.
+    return IconButton(
       style: IconButton.styleFrom(
         fixedSize: const Size.square(56),
+        backgroundColor: count == 0
+            ? colors.surfaceContainerLowest
+            : colors.primary,
+        foregroundColor: count == 0 ? colors.primary : colors.onPrimary,
+        side: BorderSide(color: count == 0 ? colors.outline : colors.primary),
         shape: const RoundedRectangleBorder(borderRadius: Radii.md),
       ),
       onPressed: () => showModalBottomSheet<void>(
@@ -368,9 +375,8 @@ class _CourseRow extends StatelessWidget {
             if (course.creatorBadge case final badge?) AccountBadgeTag(badge),
           ],
         ),
-        const SizedBox(height: Spacing.xs),
         Wrap(
-          spacing: Spacing.xs,
+          spacing: Spacing.md,
           runSpacing: Spacing.xs,
           children: [
             Tag(

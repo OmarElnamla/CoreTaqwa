@@ -163,6 +163,17 @@ abstract final class AppTheme {
         backgroundColor: colors.surfaceContainerLowest,
         elevation: 0,
       ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colors.surfaceContainerLowest,
+        elevation: 0,
+        minWidth: 88,
+        selectedLabelTextStyle: text.labelMedium?.copyWith(
+          color: colors.onSurface,
+        ),
+        unselectedLabelTextStyle: text.labelMedium?.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surfaceContainerLowest,
         shape: const RoundedRectangleBorder(borderRadius: Radii.lg),

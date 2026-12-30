@@ -11,7 +11,8 @@ import 'lesson_player.dart';
 const minPlayerHeight = 200.0;
 
 /// A page with the player fixed at the top and [children] scrolling below it,
-/// so that nothing ever covers a playing video.
+/// so that nothing ever covers a playing video. Held sideways, they are next to
+/// each other.
 class VideoStage extends ConsumerStatefulWidget {
   const VideoStage({
     required this.videoId,
@@ -48,35 +49,42 @@ class _VideoStageState extends ConsumerState<VideoStage> {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: max(
-            minPlayerHeight,
-            min(constraints.maxWidth * 9 / 16, constraints.maxHeight * 0.6),
+    builder: (context, constraints) {
+      final isBeside = Layout.hasTwoPanes(context, constraints);
+      final width = constraints.maxWidth * (isBeside ? Layout.firstPane : 1);
+      // Always a Flex, so that the video goes on when the phone is turned.
+      return Flex(
+        direction: isBeside ? Axis.horizontal : Axis.vertical,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: width,
+            height: max(
+              minPlayerHeight,
+              min(width * 9 / 16, constraints.maxHeight * (isBeside ? 1 : 0.6)),
+            ),
+            child: ref.watch(lessonPlayerBuilderProvider)(
+              key: ValueKey(_attempt),
+              videoId: widget.videoId,
+              onReading: _onReading,
+              onProblem: _onProblem,
+            ),
           ),
-          child: ref.watch(lessonPlayerBuilderProvider)(
-            key: ValueKey(_attempt),
-            videoId: widget.videoId,
-            onReading: _onReading,
-            onProblem: _onProblem,
-          ),
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(Spacing.md),
-            children: [
-              if (_problem case final problem?) ...[
-                PlayerProblemNotice(problem: problem, onRetry: _retry),
-                const SizedBox(height: Spacing.md),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(Spacing.md),
+              children: [
+                if (_problem case final problem?) ...[
+                  PlayerProblemNotice(problem: problem, onRetry: _retry),
+                  const SizedBox(height: Spacing.md),
+                ],
+                ...widget.children,
               ],
-              ...widget.children,
-            ],
+            ),
           ),
-        ),
-      ],
-    ),
+        ],
+      );
+    },
   );
 }
 

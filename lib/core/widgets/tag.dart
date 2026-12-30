@@ -4,8 +4,9 @@ import '../theme/tokens.dart';
 
 enum TagTone { neutral, primary, time, error }
 
-/// A small rounded label, for example "4 lessons". Color is never its only
-/// meaning.
+/// A small fact with an icon, for example "4 lessons". Only facts that need
+/// attention, such as a closing time, get a colored background. Color is never
+/// their only meaning.
 class Tag extends StatelessWidget {
   const Tag({
     required this.label,
@@ -23,7 +24,7 @@ class Tag extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final (background, foreground) = switch (tone) {
-      TagTone.neutral => (colors.surfaceContainerHigh, colors.onSurface),
+      TagTone.neutral => (null, colors.onSurfaceVariant),
       TagTone.primary => (colors.primaryContainer, colors.onPrimaryContainer),
       TagTone.time => (colors.tertiaryContainer, colors.onTertiaryContainer),
       TagTone.error => (colors.errorContainer, colors.onErrorContainer),
@@ -31,8 +32,8 @@ class Tag extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(color: background, borderRadius: Radii.md),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.sm + Spacing.xs / 2,
+        padding: EdgeInsets.symmetric(
+          horizontal: background == null ? 0 : Spacing.sm + Spacing.xs / 2,
           vertical: Spacing.xs,
         ),
         child: Row(

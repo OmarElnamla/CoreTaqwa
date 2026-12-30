@@ -71,6 +71,25 @@ Every screen uses the same components, so they look and read the same everywhere
 
 The tables below list only what is specific to each screen.
 
+## Wide screens
+
+From 720 wide (`Layout` in `tokens.dart`), and more with larger text:
+
+| Part | Phone | Tablet, or phone held sideways |
+|---|---|---|
+| Tabs | Bar at the bottom | Rail at the start side |
+| Home, My Learning | One column | Two columns |
+| Other lists | Full width | Centered, at most 720 wide |
+| Course page | One page | What the course is, next to its lessons. Only when wider than high |
+| Video lesson, trailer | Player above the page | Player next to the page. Only when wider than high. The video goes on when the device is turned |
+
+## Color and feedback
+
+- A fact, such as "4 lessons", is plain text with an icon. Only what needs attention gets a colored background: a closing time, late, one attempt only.
+- The filter button is filled only while a filter is on.
+- Choosing an answer gives a light tick and a border that changes in 180 ms. Finishing a quiz gives a stronger tick. Nothing moves when the phone asks for less movement.
+- `test/core/contrast_test.dart` keeps text at 4.5:1 and borders at 3:1 in both themes.
+
 ## Phase 1: Foundation
 
 | Screen | Purpose and elements | Specific states | Access |

@@ -2,6 +2,7 @@
 // app. Names of buttons are given as "English" / "Arabic", exactly as shown.
 export const guide = `
 # Tabs
+The tabs are at the bottom. On a tablet or a phone held sideways they are at the side.
 "Home" / "الرئيسية": find courses. "My Learning" / "تعلّمي": started courses. "Create" / "إنشاء": make courses. "Profile" / "حسابي": account, settings, help.
 
 # Account

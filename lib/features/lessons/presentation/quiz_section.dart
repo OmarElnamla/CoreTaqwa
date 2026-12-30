@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -79,6 +82,7 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
       bool isDone(AsyncValue<QuizState?>? value) =>
           value?.value?.result != null || value?.value?.attempt != null;
       if (before?.value != null && !isDone(before) && isDone(after)) {
+        unawaited(HapticFeedback.mediumImpact());
         _showTop();
       }
     });
@@ -124,6 +128,7 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
             if (state.quiz.isSingleAttempt)
               Tag(
                 icon: Icons.looks_one_outlined,
+                tone: TagTone.time,
                 label: l10n.quizSingleAttempt,
               ),
             if (state.quiz.isPassed && state.result == null)
@@ -219,8 +224,11 @@ class _QuestionStep extends StatelessWidget {
               spacing: Spacing.md,
               children: [
                 ExcludeSemantics(
-                  child: LinearProgressIndicator(
-                    value: (state.index + 1) / total,
+                  child: TweenAnimationBuilder(
+                    tween: Tween<double>(end: (state.index + 1) / total),
+                    duration: Motion.quick(context),
+                    builder: (_, value, _) =>
+                        LinearProgressIndicator(value: value),
                   ),
                 ),
                 // Read aloud when the next question appears.
@@ -260,7 +268,10 @@ class _QuestionStep extends StatelessWidget {
         RadioGroup<String>(
           groupValue: chosen,
           onChanged: (value) {
-            if (value != null) onAnswered(value);
+            if (value == null) return;
+            // A light tick under the finger.
+            unawaited(HapticFeedback.selectionClick());
+            onAnswered(value);
           },
           child: Column(
             spacing: Spacing.sm,
@@ -399,27 +410,38 @@ class _ChoiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Card(
-      color: isChosen ? colors.primaryContainer : null,
-      shape: RoundedRectangleBorder(
+    return AnimatedContainer(
+      duration: Motion.quick(context),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: isChosen
+            ? colors.primaryContainer
+            : colors.surfaceContainerLowest,
         borderRadius: Radii.md,
-        side: isChosen
-            ? BorderSide(color: colors.primary, width: 2)
-            : BorderSide(color: colors.outline),
       ),
-      child: RadioListTile<String>(
-        value: choice.id,
-        enabled: enabled,
-        minTileHeight: _minHeight,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: Spacing.sm,
-          vertical: Spacing.xs,
-        ),
-        title: CourseText(
-          choice.label,
-          isArabic: isArabic,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: isChosen ? colors.onPrimaryContainer : colors.onSurface,
+      // In front, so that a thicker border does not push the text.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: Radii.md,
+        border: isChosen
+            ? Border.all(color: colors.primary, width: 2)
+            : Border.all(color: colors.outline),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: RadioListTile<String>(
+          value: choice.id,
+          enabled: enabled,
+          minTileHeight: _minHeight,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: Spacing.sm,
+            vertical: Spacing.xs,
+          ),
+          title: CourseText(
+            choice.label,
+            isArabic: isArabic,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: isChosen ? colors.onPrimaryContainer : colors.onSurface,
+            ),
           ),
         ),
       ),

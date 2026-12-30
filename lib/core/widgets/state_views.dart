@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -151,7 +153,33 @@ class RefreshableList<T> extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _build(context, constraints.maxWidth),
+  );
+
+  int _columns(BuildContext context, double width) =>
+      isDivided && Layout.isWide(context, width) ? 2 : 1;
+
+  /// Cards never get wider than this.
+  static const _maxCardWidth = 720.0;
+
+  /// Rows are two next to each other where there is room.
+  Widget _row(BuildContext context, T data, int row, int columns) {
+    if (columns == 1) return itemBuilder(context, data, row);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = row * columns; i < (row + 1) * columns; i++)
+          Expanded(
+            child: i < itemCount(data)
+                ? itemBuilder(context, data, i)
+                : const SizedBox.shrink(),
+          ),
+      ],
+    );
+  }
+
+  Widget _build(BuildContext context, double width) => RefreshIndicator(
     onRefresh: () => _refresh(context),
     child: CustomScrollView(
       // Scrollable, so that pull to refresh also works on a short list.
@@ -163,9 +191,14 @@ class RefreshableList<T> extends StatelessWidget {
             top: false,
             minimum: isDivided
                 ? const EdgeInsets.only(bottom: Spacing.md)
-                : const EdgeInsets.all(Spacing.md),
+                : EdgeInsets.symmetric(
+                    vertical: Spacing.md,
+                    horizontal: max(Spacing.md, (width - _maxCardWidth) / 2),
+                  ),
             sliver: SliverList.separated(
-              itemCount: itemCount(value.requireValue),
+              itemCount:
+                  (itemCount(value.requireValue) / _columns(context, width))
+                      .ceil(),
               separatorBuilder: (_, _) => isDivided
                   ? const Divider(
                       height: 1,
@@ -173,8 +206,12 @@ class RefreshableList<T> extends StatelessWidget {
                       endIndent: Spacing.md,
                     )
                   : const SizedBox(height: Spacing.md),
-              itemBuilder: (context, index) =>
-                  itemBuilder(context, value.requireValue, index),
+              itemBuilder: (context, index) => _row(
+                context,
+                value.requireValue,
+                index,
+                _columns(context, width),
+              ),
             ),
           )
         else

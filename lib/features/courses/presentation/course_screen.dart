@@ -85,10 +85,21 @@ class CourseScreen extends ConsumerWidget {
           ? null
           : SafeArea(
               minimum: const EdgeInsets.all(Spacing.md),
-              child: FilledButton(
-                onPressed: () => context.go(Routes.lesson(location, next.id)),
-                child: Text(
-                  course!.isStarted ? l10n.commonContinue : l10n.courseStart,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: Sizes.maxFormWidth,
+                  ),
+                  child: FilledButton(
+                    onPressed: () =>
+                        context.go(Routes.lesson(location, next.id)),
+                    child: Text(
+                      course!.isStarted
+                          ? l10n.commonContinue
+                          : l10n.courseStart,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -162,8 +173,8 @@ class _CourseBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final intro = _CourseIntro(course: course, location: location);
     final content = [
-      _CourseIntro(course: course, location: location),
       _CertificateCard(course: course, location: location),
       if (course.hasGroup) _GroupCard(link: course.groupLink),
       if (course.opensAt case final opensAt?)
@@ -205,6 +216,7 @@ class _CourseBody extends StatelessWidget {
               Tag(icon: Icons.movie_outlined, label: l10n.courseTrailer),
             ],
           ),
+          intro,
           ...content,
         ],
       );
@@ -216,15 +228,30 @@ class _CourseBody extends StatelessWidget {
               .where((lesson) => lesson.videoId != null)
               .firstOrNull
               ?.videoId;
-    return ListView(
-      padding: const EdgeInsets.all(Spacing.md),
-      children: [
-        if (cover != null) ...[
-          VideoThumbnail(videoId: cover),
-          const SizedBox(height: Spacing.md),
-        ],
-        ...content,
+    final about = [
+      if (cover != null) ...[
+        VideoThumbnail(videoId: cover),
+        const SizedBox(height: Spacing.md),
       ],
+      intro,
+    ];
+    Widget pane(List<Widget> children) =>
+        ListView(padding: const EdgeInsets.all(Spacing.md), children: children);
+    // Held sideways: what the course is, next to its lessons.
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          Layout.hasTwoPanes(context, constraints)
+          ? Row(
+              children: [
+                SizedBox(
+                  width: constraints.maxWidth * Layout.firstPane,
+                  child: pane(about),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: pane(content)),
+              ],
+            )
+          : pane([...about, ...content]),
     );
   }
 }
@@ -273,12 +300,11 @@ class _CourseIntro extends ConsumerWidget {
         ),
         const SizedBox(height: Spacing.md),
         Wrap(
-          spacing: Spacing.sm,
-          runSpacing: Spacing.sm,
+          spacing: Spacing.md,
+          runSpacing: Spacing.xs,
           children: [
             Tag(
               icon: Icons.translate,
-              tone: TagTone.primary,
               label: course.isArabic
                   ? l10n.languageArabic
                   : l10n.languageEnglish,
