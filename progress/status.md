@@ -20,6 +20,7 @@ Last updated: 2026-12-30
 | 12 Own files, typed entrance questions, profiles and feedback | Built, tests pass. See the [Phase 12 checklist](../docs/phase-12-checklist.md) |
 | After 12: one attempt only, trusted accounts and badges | Built and online in 1.3.0, tests pass. Not tried on a phone |
 | After 12: videos only from YouTube or Google Drive | Built and online in 1.3.1, tests pass. A 565 MB Drive video played on the emulator. Not tried on a phone |
+| After 12: the AI helper as a chat | Built and online in 1.4.0, tests pass. Tried with the real AI in Arabic and English through the local server. Not tried on a phone or emulator |
 | After 8: Help page with an AI assistant | Built. Uses Groq. Tried through the server. On the phone it failed on 2026-12-29 because NVIDIA did not answer, which was then removed |
 
 ## Waiting for the owner
