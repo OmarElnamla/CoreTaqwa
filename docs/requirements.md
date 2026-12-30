@@ -242,6 +242,6 @@ Our reading, which is not legal advice: requiring 90% of video A before video B 
 | B | Passing the quiz unlocks the next lesson. Watching is tracked but not required. | Unclear |
 | C | Locking exactly as specified. | YouTube could block the app's player access |
 
-The owner later asked for two locks that a creator can turn on: entrance exams (FR-58) and option B as a choice for single quizzes (FR-76). Both are off by default. The risk in the table applies to courses that use them. Ask YouTube before using them in public courses.
+The owner later asked for two locks that a creator can turn on: entrance exams (FR-58) and option B as a choice for single quizzes (FR-76). Both are off by default. The risk in the table applies to courses that use them. Ask YouTube before using them in public courses. On 2026-12-30 the owner heard about the risk again and decided to use FR-76 with YouTube videos too.
 
 The database design is the same for all three. Only one server function and the lesson list change.

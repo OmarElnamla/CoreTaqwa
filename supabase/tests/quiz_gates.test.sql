@@ -109,5 +109,30 @@ reset role;
 delete from public.questions where lesson_id = pg_temp.id(5);
 set local role authenticated;
 select is(pg_temp.seen(), 'A,Gate,B,C', 'without questions it stops nobody');
+
+-- ------------------------------------------------ a quiz in its own section
+reset role;
+insert into public.courses (id, creator_id, title, language, status, published_at) values
+  (pg_temp.id(8), '00000000-0000-0000-0000-0000000014a1', 'Own section', 'en', 'published', now());
+insert into public.sections (id, course_id, title) values
+  ('14000000-0000-0000-0000-000000000011', pg_temp.id(8), 'Videos 1'),
+  ('14000000-0000-0000-0000-000000000012', pg_temp.id(8), 'Test 1'),
+  ('14000000-0000-0000-0000-000000000013', pg_temp.id(8), 'Videos 2');
+insert into public.lessons (section_id, title, youtube_video_id) values
+  ('14000000-0000-0000-0000-000000000011', 'V1', 'jNQXAC9IVRw'),
+  ('14000000-0000-0000-0000-000000000013', 'V2', 'jNQXAC9IVRw');
+insert into public.lessons (id, section_id, title, unlocks_next) values
+  (pg_temp.id(9), '14000000-0000-0000-0000-000000000012', 'Test', true);
+insert into public.questions (id, lesson_id, position, type, prompt) values
+  ('14000000-0000-0000-0000-000000000021', pg_temp.id(9), 0, 'multiple_choice', 'Q');
+insert into public.answer_choices (question_id, position, label) values
+  ('14000000-0000-0000-0000-000000000021', 0, 'right'), ('14000000-0000-0000-0000-000000000021', 1, 'wrong');
+insert into public.answer_keys (question_id, choice_id)
+select question_id, id from public.answer_choices where question_id = '14000000-0000-0000-0000-000000000021' and position = 0;
+select pg_temp.login('a2');
+set local role authenticated;
+select is((select string_agg(title, ',' order by position) from public.sections where course_id = pg_temp.id(8)), 'Videos 1,Test 1', 'a quiz in its own section hides the next section');
+select is((select passed from public.submit_quiz(pg_temp.id(9), pg_temp.answers(9, 0))), true, 'passing it');
+select is((select string_agg(title, ',' order by position) from public.sections where course_id = pg_temp.id(8)), 'Videos 1,Test 1,Videos 2', 'opens the next section');
 select * from finish();
 rollback;
