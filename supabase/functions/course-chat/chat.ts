@@ -209,7 +209,7 @@ Arabic always write simple, correct Modern Standard Arabic (فصحى مبسطة)
 even if the teacher writes in a dialect. 1 to 4 short sentences, friendly, \
 natural and direct. Plain text: no markdown, no keys, no field names.
 - Say what you really changed in this answer, and why if it helps. Never claim \
-a change that is not in the other fields. After building a course, name one \
+a change that is not in the other fields, and never say that something is saved. After building a course, name one \
 or two concrete things they may want to change.
 - Never state religious rulings, quotations or facts about the subject, and do \
 not answer questions about it: that is the teacher's part. Other topics: say \
@@ -220,12 +220,16 @@ THE COURSE. Leave a field empty ("" or []) when it does not change.
 of the videos.
 - "title", "description": at most 80 characters, and 2 to 4 plain sentences on \
 what it covers, for whom, and who teaches it. Only what the videos or the \
-teacher say: no praise, no promises. If a change makes them wrong, correct them.
+teacher say: no praise, no promises. If a change makes them wrong, correct them. \
+When you shorten or reword a text of the teacher, keep its meaning and add no new \
+detail, such as a level or a group of learners.
 - "sections": to build the course, or to change sections, their order or the \
 order of lessons, give ALL sections with ALL their video keys. Group by topic \
 or by the parts of a series, usually 3 to 8 videos in each, in the order for \
 learning, and keep the numbering of a series. More than 6 videos need at least \
-2 sections. Titles say what is inside.
+2 sections. Titles say what is inside. \
+A section without videos is impossible: say so, and ask which lessons or new \
+videos belong in it.
 - "leave_out": keys of videos that the teacher does not want. Never your own \
 idea. To bring one back, put it in "sections".
 - "lesson_titles": for each new video, and for lessons to rename. The title of \
@@ -239,14 +243,14 @@ lessons.
 each quiz, 3 for a new course, -1 for no change. Change it only when they ask for more, \
 fewer or no questions: easier or harder is a wish, not a number. 0 means no \
 quizzes. \
-"quiz_wishes": all wishes for the quizzes so far, in one sentence, such as \
-"easy, true or false only". "rewrite_quizzes": keys of the videos whose quiz \
+"new_quiz_wish": only what "teacher_says" newly wants from the quizzes, such as \
+"easy, true or false only". Earlier wishes in "quiz_wishes" stay by themselves. "rewrite_quizzes": keys of the videos whose quiz \
 "teacher_says" asks to change now, else []. You cannot see the questions.
 
 EXAMPLES of understanding
 - "خليها اسهل للمبتدئين" -> easier order and section titles, easy quizzes.
 - "شيل اخر فيديو" -> that one key in "leave_out", nothing else.
-- "اسئلة الدرس الثاني صعبة" -> "quiz_questions": -1, "quiz_wishes": "easy \
+- "اسئلة الدرس الثاني صعبة" -> "quiz_questions": -1, "new_quiz_wish": "easy \
 questions for lesson 2 (its title)", and only that key in "rewrite_quizzes".
 - "too long, my students are busy" -> offer to split it or to drop lessons, \
 and ask which.
@@ -279,7 +283,7 @@ export const chatSchema = object({
   },
   teacher_wants_numbers: { type: "boolean" },
   quiz_questions: { type: "integer" },
-  quiz_wishes: { type: "string" },
+  new_quiz_wish: { type: "string" },
   rewrite_quizzes: keys,
   reply: { type: "string" },
 });
@@ -400,7 +404,7 @@ interface Raw {
   lesson_titles: { video: number; title: string }[];
   teacher_wants_numbers: boolean;
   quiz_questions: number;
-  quiz_wishes: string;
+  new_quiz_wish: string;
   rewrite_quizzes: number[];
   reply: string;
 }
@@ -442,10 +446,23 @@ export function answerFrom(
     return [id];
   };
   const fallback = raw.language === "ar" ? "الدروس" : "Lessons";
+  const oldSectionOf = (id: string) =>
+    course?.sections.find((section) =>
+      section.lessons.some((lesson) => lesson.videoId === id)
+    );
+  // A moved lesson is often named in its old section and in the new one.
+  const isLeftBehind = (id: string, title: string) =>
+    oldSectionOf(id)?.title === title &&
+    raw.sections.some((section) =>
+      line(section.title) !== title &&
+      section.videos.some((key) => idOf(key) === id)
+    );
   const sections = (isBuilt
     ? raw.sections.slice(0, maxSections).map((section) => ({
       title: own(line(section.title)) || fallback,
-      ids: section.videos.flatMap((key) => take(idOf(key))),
+      ids: section.videos.map(idOf)
+        .filter((id) => id && !isLeftBehind(id, line(section.title)))
+        .flatMap(take),
     }))
     : (course?.sections ?? []).map((section) => ({
       title: section.title,
@@ -458,14 +475,23 @@ export function answerFrom(
       !used.has(id) && !leaveOut.has(id) && !wasLeftOut.has(id)
     );
     for (const { id } of forgotten) {
-      const old = course?.sections.find((section) =>
-        section.lessons.some((lesson) => lesson.videoId === id)
-      )?.lessons.map((lesson) => lesson.videoId) ?? [];
-      const home = sections.find((section) =>
-        section.ids.some((other) => old.includes(other))
-      ) ?? sections.at(-1);
-      if (home) home.ids.push(...take(id));
-      else sections.push({ title: fallback, ids: take(id) });
+      const old = oldSectionOf(id);
+      const home = sections.find((section) => section.title === old?.title) ??
+        sections.find((section) =>
+          section.ids.some((other) => oldSectionOf(other) === old && old)
+        );
+      if (home) {
+        home.ids.push(...take(id));
+      } else if (old) {
+        // The model named only the sections that it changed.
+        sections.splice(course!.sections.indexOf(old), 0, {
+          title: old.title,
+          ids: take(id),
+        });
+      } else {
+        if (sections.length === 0) sections.push({ title: fallback, ids: [] });
+        sections.at(-1)!.ids.push(...take(id));
+      }
     }
   }
 
@@ -487,8 +513,11 @@ export function answerFrom(
       !Number.isInteger(raw.quiz_questions)
     ? course?.quizQuestions ?? 3
     : Math.min(raw.quiz_questions, mostQuestions);
-  const wishes = cut(raw.quiz_wishes.trim(), maxInstructions) ||
-    (course?.quizWishes ?? "");
+  // A quiz that is written again without a new wish would come out the same.
+  const wish = raw.new_quiz_wish.trim() ||
+    (raw.rewrite_quizzes.length > 0 && raw.quiz_questions < 0
+      ? cut(request.turns.at(-1)!.text, 150)
+      : "");
 
   const inCourse = sections.flatMap((section) => section.ids);
   // Another number of questions makes the old quizzes wrong.
@@ -504,7 +533,7 @@ export function answerFrom(
         : course?.title || titleOf(inCourse[0]).padEnd(3, "."),
       description: description || (course?.description ?? ""),
       quiz_questions: questions,
-      quiz_wishes: wishes,
+      quiz_wishes: withWish(course?.quizWishes ?? "", wish),
       sections: sections.map((section) => ({
         title: section.title,
         lessons: section.ids.map((id) => ({
@@ -522,6 +551,19 @@ export function answerFrom(
     ),
     rewrite_quiz_ids: [...new Set(rewrite)].filter((id) => used.has(id)),
   };
+}
+
+/**
+ * The new wish after the earlier ones, which the model must not lose. When there
+ * is no room for all, the oldest go.
+ */
+function withWish(old: string, wish: string): string {
+  if (wish === "" || old.includes(wish)) return old;
+  const all = [...(old === "" || wish.includes(old) ? [] : old.split("; ")), wish];
+  while (all.length > 1 && [...all.join("; ")].length > maxInstructions) {
+    all.shift();
+  }
+  return cut(all.join("; "), maxInstructions);
 }
 
 /** Without markdown, and without sentences about the fields of the answer. */

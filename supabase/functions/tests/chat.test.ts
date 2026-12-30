@@ -52,7 +52,7 @@ const nothing = {
   lesson_titles: [],
   teacher_wants_numbers: false,
   quiz_questions: -1,
-  quiz_wishes: "",
+  new_quiz_wish: "",
   rewrite_quizzes: [],
   reply: "Done.",
 };
@@ -146,6 +146,23 @@ test("only the creator takes a video out, and it can come back", () => {
   assert.deepEqual(back.left_out_ids, []);
 });
 
+test("a lesson moves to a new section, and the others stay", () => {
+  const titles = (sections: { title: string; videos: number[] }[]) =>
+    shape(answerFrom(answer({ sections }), ask(), videos(3)));
+  // Named in its old section too.
+  assert.equal(
+    titles([
+      { title: "A", videos: [1, 2] },
+      { title: "B", videos: [3] },
+      { title: "Review", videos: [2] },
+    ]),
+    "A:1 B:3 Review:2",
+  );
+  // Only the new section is named.
+  assert.equal(titles([{ title: "Review", videos: [3] }]), "A:1,2 Review:3");
+  assert.equal(titles([{ title: "B", videos: [3] }]), "A:1,2 B:3");
+});
+
 test("new videos wait while the AI asks, and are never lost", () => {
   const fresh = ask({ course: null, video_ids: [id(1), id(2)] });
   const asks = answerFrom(answer({ reply: "For whom?" }), fresh, videos(2));
@@ -181,14 +198,30 @@ test("numbers in titles are real, unless the creator wants numbers", () => {
 
 test("quizzes are written again only where it was asked", () => {
   const one = answerFrom(
-    answer({ rewrite_quizzes: [2, 8], quiz_wishes: "harder" }),
+    answer({ rewrite_quizzes: [2, 8], new_quiz_wish: "harder" }),
     ask(),
     videos(3),
   );
   assert.deepEqual(one.rewrite_quiz_ids, [id(2)]);
-  assert.equal(one.course!.quiz_wishes, "harder");
+  assert.equal(one.course!.quiz_wishes, "easy; harder");
   const all = answerFrom(answer({ quiz_questions: 5 }), ask(), videos(3));
   assert.deepEqual(all.rewrite_quiz_ids, [1, 2, 3].map(id));
+});
+
+test("a wish for the quizzes is never lost", () => {
+  const wishes = (old: string, more: Record<string, unknown>) =>
+    answerFrom(
+      answer(more),
+      ask({ course: { ...course, quiz_wishes: old } }),
+      videos(3),
+    ).course!.quiz_wishes;
+  assert.equal(wishes("easy", { new_quiz_wish: "easy" }), "easy");
+  assert.equal(wishes("easy", { new_quiz_wish: "easy and short" }), "easy and short");
+  // The AI forgot to repeat it, so the words of the creator count.
+  assert.equal(wishes("easy", { rewrite_quizzes: [1] }), "easy; Hello");
+  const long = "a".repeat(200);
+  assert.equal(wishes(`old; ${long}`, { new_quiz_wish: "b".repeat(97) }).length, 299);
+  assert.equal(wishes(long, { new_quiz_wish: "b".repeat(200) }), "b".repeat(200));
 });
 
 test("a reply is plain, and never about the fields", () => {

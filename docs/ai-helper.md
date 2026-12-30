@@ -70,6 +70,8 @@ docker logs --tail 20 supabase_edge_runtime_coretaqwa
 ## Making it understand better
 The AI cannot be trained: it is a finished model that we rent. What it knows about its job is `systemPrompt` in `supabase/functions/course-chat/chat.ts`, with rules and examples in both languages. When it misunderstands something, add a short rule or example there, run the tests, try it with real messages in Arabic and English, and deploy the function. Every word there takes room from long courses.
 
+Checked on 2026-12-30 with 12 single messages to each of the two models, on a course edited by hand: nothing changed that was not asked for. Replies can still be wrong about what was done, so the app always shows the real course below them. Not checked: long conversations and long courses.
+
 When the usual model, `openai/gpt-oss-120b`, is busy, `openai/gpt-oss-20b` answers the chat. It is weaker, but has its own free limits.
 
 **The free plan is small for a chat.** All creators share 100 requests a day for each model.
