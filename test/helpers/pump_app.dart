@@ -27,6 +27,7 @@ import 'package:coretaqwa/features/profile/data/profile_repository.dart';
 import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/reviews/data/review_repository.dart';
 import 'package:coretaqwa/features/settings/presentation/legal_screen.dart';
+import 'package:coretaqwa/features/study/data/study_repository.dart';
 import 'package:coretaqwa/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +56,7 @@ class TestApp {
   final help = FakeHelpRepository();
   final feedback = FakeFeedbackRepository();
   late final reviews = FakeReviewRepository(auth, profiles);
+  final study = FakeStudyRepository();
   final player = FakePlayer();
   final files = FakeCourseFileRepository();
   final book = FakeBook();
@@ -102,6 +104,7 @@ class TestApp {
           helpRepositoryProvider.overrideWithValue(help),
           feedbackRepositoryProvider.overrideWithValue(feedback),
           reviewRepositoryProvider.overrideWithValue(reviews),
+          studyRepositoryProvider.overrideWithValue(study),
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
           mediaPlayerBuilderProvider.overrideWithValue(player.buildMedia),

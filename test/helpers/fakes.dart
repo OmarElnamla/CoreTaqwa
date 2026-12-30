@@ -35,6 +35,8 @@ import 'package:coretaqwa/features/quizzes/data/quiz_repository.dart';
 import 'package:coretaqwa/features/quizzes/domain/quiz.dart';
 import 'package:coretaqwa/features/reviews/data/review_repository.dart';
 import 'package:coretaqwa/features/reviews/domain/review.dart';
+import 'package:coretaqwa/features/study/data/study_repository.dart';
+import 'package:coretaqwa/features/study/domain/study.dart';
 import 'package:flutter/widgets.dart';
 
 class FakeSettingsStore implements SettingsStore {
@@ -1912,5 +1914,81 @@ class FakeFeedbackRepository implements FeedbackRepository {
   Future<void> finish(String id) async {
     _maybeFail();
     open.removeWhere((item) => item.id == id);
+  }
+}
+
+class FakeStudyRepository implements StudyRepository {
+  Streak streak = (days: 0, isToday: false);
+  final mistakes = <Mistake>[];
+
+  /// The right choice by question ID.
+  final right = <String, String>{};
+  final notes = <String, LessonNote>{};
+  final due = <DueItem>[];
+
+  /// Makes everything fail, until it is set back to null.
+  AppFailure? failure;
+
+  void _maybeFail() {
+    if (failure case final failure?) throw failure;
+  }
+
+  @override
+  Future<Streak> fetchStreak() async {
+    _maybeFail();
+    return streak;
+  }
+
+  @override
+  Future<List<Mistake>> fetchMistakes() async {
+    _maybeFail();
+    return [...mistakes];
+  }
+
+  @override
+  Future<bool> practise(String questionId, String choiceId) async {
+    _maybeFail();
+    final isRight = right[questionId] == choiceId;
+    if (isRight) {
+      mistakes.removeWhere((mistake) => mistake.question.id == questionId);
+    }
+    return isRight;
+  }
+
+  @override
+  Future<String?> fetchNote(String lessonId) async {
+    _maybeFail();
+    return notes[lessonId]?.body;
+  }
+
+  @override
+  Future<void> saveNote(String lessonId, String body) async {
+    _maybeFail();
+    if (body.trim().isEmpty) {
+      notes.remove(lessonId);
+    } else {
+      notes[lessonId] = LessonNote(
+        lessonId: lessonId,
+        body: body.trim(),
+        lessonTitle: 'title of $lessonId',
+        courseId: 'course1',
+        courseTitle: 'title of course1',
+      );
+    }
+  }
+
+  @override
+  Future<List<LessonNote>> fetchNotes({
+    required int offset,
+    required int limit,
+  }) async {
+    _maybeFail();
+    return notes.values.skip(offset).take(limit).toList();
+  }
+
+  @override
+  Future<List<DueItem>> fetchDue() async {
+    _maybeFail();
+    return [...due];
   }
 }

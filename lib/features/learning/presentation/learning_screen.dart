@@ -13,6 +13,8 @@ import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
+import '../../study/presentation/study_links.dart';
+import '../../study/presentation/study_providers.dart';
 
 /// The courses the user has started.
 class LearningScreen extends ConsumerWidget {
@@ -23,10 +25,18 @@ class LearningScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: RefreshableList(
-        header: BrandTitle(l10n.navLearning),
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [BrandTitle(l10n.navLearning), const StudyLinks()],
+        ),
         isDivided: true,
         value: ref.watch(startedCoursesProvider),
-        onRefresh: () => ref.refresh(startedCoursesProvider.future),
+        onRefresh: () {
+          ref
+            ..invalidate(streakProvider)
+            ..invalidate(mistakesProvider);
+          return ref.refresh(startedCoursesProvider.future);
+        },
         isEmpty: (courses) => courses.isEmpty,
         empty: MessageView(
           icon: Icons.menu_book_outlined,

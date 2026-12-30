@@ -41,6 +41,9 @@ abstract final class Routes {
   static const lessonSegment = 'lesson/:lessonId';
   static const personSegment = 'person/:userId';
 
+  static const practice = '$learning/practice';
+  static const notes = '$learning/notes';
+
   static const newCourse = '$create/new';
   static const planCourse = '$newCourse/ai';
   static const apply = '$create/apply';

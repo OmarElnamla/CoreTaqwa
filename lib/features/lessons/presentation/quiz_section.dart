@@ -16,6 +16,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../quizzes/domain/quiz.dart';
+import '../../quizzes/presentation/choice_card.dart';
 import '../../quizzes/presentation/quiz_controller.dart';
 
 /// A quiz, one question at a time, and then its result. Shows nothing when the
@@ -283,7 +284,7 @@ class _QuestionStep extends StatelessWidget {
             spacing: Spacing.sm,
             children: [
               for (final choice in question.choices)
-                _ChoiceCard(
+                ChoiceCard(
                   choice: choice,
                   isArabic: isArabic,
                   isChosen: choice.id == chosen,
@@ -397,64 +398,6 @@ class _TypedAnswerFieldState extends State<_TypedAnswerField> {
 }
 
 /// One answer as a large card. The whole card can be tapped.
-class _ChoiceCard extends StatelessWidget {
-  const _ChoiceCard({
-    required this.choice,
-    required this.isArabic,
-    required this.isChosen,
-    required this.enabled,
-  });
-
-  final AnswerChoice choice;
-  final bool isArabic;
-  final bool isChosen;
-  final bool enabled;
-
-  static const _minHeight = 56.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return AnimatedContainer(
-      duration: Motion.quick(context),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: isChosen
-            ? colors.primaryContainer
-            : colors.surfaceContainerLowest,
-        borderRadius: Radii.md,
-      ),
-      // In front, so that a thicker border does not push the text.
-      foregroundDecoration: BoxDecoration(
-        borderRadius: Radii.md,
-        border: isChosen
-            ? Border.all(color: colors.primary, width: 2)
-            : Border.all(color: colors.outline),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: RadioListTile<String>(
-          value: choice.id,
-          enabled: enabled,
-          minTileHeight: _minHeight,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: Spacing.sm,
-            vertical: Spacing.xs,
-          ),
-          title: CourseText(
-            choice.label,
-            isArabic: isArabic,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: isChosen ? colors.onPrimaryContainer : colors.onSurface,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The score, what it means, and every question with the given answer. The
 /// server does not tell which answer would have been right.
 class _Result extends StatelessWidget {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../study/presentation/study_providers.dart';
 import '../data/progress_repository.dart';
 import 'progress_controller.dart';
 
@@ -71,6 +72,7 @@ class BookProgressController extends Notifier<Set<String>> {
         ref
             .read(progressControllerProvider.notifier)
             .recordBook(lessonId, progress);
+        ref.invalidate(streakProvider);
         state = {...state}..remove(lessonId);
       } on PermissionFailure {
         // The course is no longer available, so there is nothing to retry.

@@ -6,6 +6,7 @@ import '../../certificates/presentation/certificate_providers.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../lessons/presentation/progress_controller.dart';
+import '../../study/presentation/study_providers.dart';
 import '../data/quiz_repository.dart';
 import '../domain/quiz.dart';
 
@@ -143,6 +144,9 @@ class QuizController extends AsyncNotifier<QuizState?> {
         if (result.isPassed) ref.invalidate(courseProvider(courseId));
       } else {
         if (result.isPassed) ref.invalidate(certificateProgressProvider);
+        ref
+          ..invalidate(streakProvider)
+          ..invalidate(mistakesProvider);
         ref
             .read(progressControllerProvider.notifier)
             .recordQuiz(

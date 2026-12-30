@@ -23,6 +23,7 @@ import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
 import '../../courses/presentation/locked_rest.dart';
 import '../../quizzes/presentation/quiz_controller.dart';
+import '../../study/presentation/note_section.dart';
 import '../domain/watch_tracker.dart';
 import 'book_progress_controller.dart';
 import 'book_reader_screen.dart';
@@ -158,6 +159,7 @@ class _QuizBody extends ConsumerWidget {
           lesson: lesson,
           courseLocation: courseLocation,
         ),
+        NoteSection(lessonId: lesson.id),
       ],
     );
   }
@@ -264,6 +266,7 @@ class _BookBody extends ConsumerWidget {
           lesson: lesson,
           courseLocation: courseLocation,
         ),
+        NoteSection(lessonId: lesson.id),
       ],
     );
   }
@@ -472,6 +475,7 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
         lesson: lesson,
         courseLocation: widget.courseLocation,
       ),
+      NoteSection(lessonId: lesson.id),
     ];
     if (file == null) {
       return VideoStage(

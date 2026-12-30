@@ -46,6 +46,8 @@ import '../features/profile/presentation/person_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/legal_document_screen.dart';
 import '../features/settings/presentation/legal_screen.dart';
+import '../features/study/presentation/notes_screen.dart';
+import '../features/study/presentation/practice_screen.dart';
 import 'app_shell.dart';
 import 'routes.dart';
 
@@ -248,7 +250,11 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
       builder: (_, _, shell) => AppShell(shell: shell),
       branches: [
         tab(Routes.home, const HomeScreen(), [courseRoute()]),
-        tab(Routes.learning, const LearningScreen(), [courseRoute()]),
+        tab(Routes.learning, const LearningScreen(), [
+          courseRoute(),
+          page('practice', const PracticeScreen()),
+          page('notes', const NotesScreen()),
+        ]),
         tab(Routes.create, const CreateScreen(), [
           page('new', const CourseFormScreen(), [
             page('ai', const PlanCourseScreen()),

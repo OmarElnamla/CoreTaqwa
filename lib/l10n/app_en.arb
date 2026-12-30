@@ -1360,5 +1360,66 @@
         "type": "String"
       }
     }
-  }
+  },
+  "streakNone": "No study days in a row yet",
+  "streakDays": "{count, plural, one{1 day in a row} other{{count} days in a row}}",
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakToday": "Today is done. Well done!",
+  "streakHelp": "Answer a quiz or read a book page to count today",
+  "practiceTitle": "Practice my mistakes",
+  "practiceCount": "{count, plural, =0{Nothing to practice} one{1 question} other{{count} questions}}",
+  "@practiceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceEmpty": "Nothing to practice. Questions you get wrong in quizzes appear here.",
+  "practiceProgress": "Question {number} of {total}. Practice does not change your scores.",
+  "@practiceProgress": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceCheck": "Check",
+  "practiceNext": "Next",
+  "practiceSkip": "Skip",
+  "practiceAgain": "Try again",
+  "practiceRight": "Right!",
+  "practiceWrong": "Not right",
+  "practiceDone": "That was the last one",
+  "practiceLearned": "You got {right} of {total} right.",
+  "@practiceLearned": {
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceClose": "Back to My Learning",
+  "notesTitle": "My notes",
+  "notesEmpty": "No notes yet. You can write one below any lesson.",
+  "noteTitle": "My note",
+  "noteAdd": "Write a note",
+  "noteEdit": "Edit note",
+  "noteSave": "Save note",
+  "notePrivate": "Only you can see it in the app",
+  "noteDeleteTitle": "Delete this note?",
+  "noteDeleteBody": "This cannot be undone.",
+  "noteUnavailable": "This lesson is not available now"
 }
