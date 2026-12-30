@@ -42,6 +42,10 @@ All steps are in [launch.md](../docs/launch.md). The first ones block the rest:
 8. Done: the owner's account (Google sign-in) is an admin and owns the six courses of `supabase/owner_courses.sql`, locally since 2026-12-28 and in the hosted project since 2026-12-29, with the same user ID.
 9. **Replace both keys of the AI helper before the launch**, because they were pasted in a chat, and delete the NVIDIA key, which is no longer used: [ai-helper.md](../docs/ai-helper.md). Turn on Zero Data Retention at Groq. Then the [Phase 8 checklist](../docs/phase-8-checklist.md).
 
+## Hosted data emptied for testers
+
+On 2026-12-30 the owner had every account, course and file in the hosted project deleted, also their admin account. The tables, rules, functions and settings stayed. A copy is on the owner's PC in `coretaqwa-backup-2026-12-30` in the user folder, outside the repository, because it holds private data. **Next: the owner signs up again, then Claude adds that account to `private.admins`.** This replaces point 8 above for the hosted project.
+
 ## Download page for testers
 
 https://omarelnamla.github.io/coretaqwa-app/ (public repository `coretaqwa-app`, local copy in `~/dev/coretaqwa-app`), at the owner's request on 2026-12-29. For an update: raise the version in `pubspec.yaml`, run `flutter build apk --release --target-platform android-arm,android-arm64 --dart-define-from-file=config/env.hosted.json --dart-define=TEST_BUILD=true` (never `--profile`: Android then lets a computer read the app's saved login), and add the file as `CoreTaqwa.apk` to a new release. It is signed with the debug key of this PC, so keep `~/.android/debug.keystore`.
