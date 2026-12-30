@@ -1,6 +1,16 @@
 # Security design
 
+> The full reference, for anyone who changes the code. For a short overview, or to report a problem, see [SECURITY.md](../SECURITY.md).
+
 The app runs on the user's phone, so anyone can read its code and call the Supabase API directly. **All real protection is in the database.** App checks exist only for a better experience.
+
+| Rules | Areas | Proof |
+|---|---|---|
+| [How Postgres decides](#how-postgres-decides) | [AI helper](#ai-helper) | [Known limits](#known-limits) |
+| [Roles](#roles) | [Files of courses](#files-of-courses) | [Tests](#tests) |
+| [Who can do what](#who-can-do-what) | [Help assistant](#help-assistant) | [Sources](#sources) |
+| [Required protections](#required-protections) | [Keys and sessions](#keys-and-sessions) | |
+| [Privileged functions](#rules-for-privileged-functions) | [Google sign-in](#google-sign-in) | |
 
 ## How Postgres decides
 
@@ -171,7 +181,11 @@ A `security definer` function runs with its owner's rights and ignores RLS, so:
 
 ## Tests
 
-Phase 1, run against a local Supabase database:
+Run all of them with `npx supabase test db`. Open a phase to see what it proves.
+
+<details>
+<summary><b>Phase 1</b></summary>
+
 - A user cannot edit another user's profile.
 - A user cannot read another user's email, unless that user turned on `shows_email`.
 - A user cannot read or join `private.admins`, and `am_i_admin()` returns false for them.
@@ -179,43 +193,71 @@ Phase 1, run against a local Supabase database:
 - A request without a session reads nothing.
 - Every table in `public` has RLS enabled.
 
-Phase 2, run against a local Supabase database:
+</details>
+
+<details>
+<summary><b>Phase 2</b></summary>
+
 - Learners, including guests, see only published courses with their sections and lessons. Before the opening time of a course they see its sections, but no lesson, question or choice, and no progress or quiz is accepted (FR-51). Without a session nothing can be read.
 - App users cannot create, edit or publish a course. Creator permissions arrive in Phase 4.
 - Watch progress is visible to its owner only, not even to admins, and cannot be written directly.
 - Skipped, repeated and impossible seconds do not count, and 90% completes a lesson.
 - A course taken offline stays in My Learning without its title or content.
 
-Phase 3, run against a local Supabase database:
+</details>
+
+<details>
+<summary><b>Phase 3</b></summary>
+
 - Learners, including guests, read questions and choices of published courses, and never a row of `answer_keys`. Creators read the keys of their own courses, admins all.
 - Nobody can write a question, a choice, a key, a score or `watched_at` directly.
 - Missing, extra, malformed or foreign answers are refused and not stored as an attempt.
 - The lesson's own pass mark is used, and a lesson completes only when watched and passed, in either order.
 - Attempts are visible to their owner only, not to the creator or an admin.
 
-Phase 4, run against a local Supabase database:
+</details>
+
+<details>
+<summary><b>Phase 4</b></summary>
+
 - Guests, and registered users without a nickname, cannot create courses. Creators cannot edit, order, submit or delete the courses of others.
 - Nobody can write a status, a review date, an owner or a position directly, and creators cannot approve their own course.
 - Waiting and published courses are locked, including their quizzes, and an outdated approval is refused.
 - Admin functions refuse everyone else, including `get_creator_email`.
 - Reports are visible to their author and admins. Blocks are visible to their owner only, and hide the creator from Home and My Learning.
 
-After Phase 4, run against a local Supabase database:
+</details>
+
+<details>
+<summary><b>After Phase 4</b></summary>
+
 - The 31st quiz attempt within an hour is refused in every lesson and not stored. Other users are not affected.
 - Changing the video of a lesson clears the watched time of unfinished learners, and never undoes a completed lesson.
 
-Phase 5, run against a local Supabase database:
+</details>
+
+<details>
+<summary><b>Phase 5</b></summary>
+
 - Users can delete only themselves. Registered users need a login from the last 5 minutes, and the session of someone else does not count.
 - Deleting removes the email (also from the sign-in log), profile, progress and courses. Reports stay without a name.
 - The clean-up removes only guests that were unused for 180 days, and app users cannot start it.
 
-Phase 6, run against a local Supabase database:
+</details>
+
+<details>
+<summary><b>Phase 6</b></summary>
+
 - Without an approved application nobody but an admin creates a course. Nobody approves themselves, writes a status, or reads the application of someone else.
 - A separate quiz is complete when passed, and a course with an empty one cannot be submitted.
 - A closed course cannot be read, searched, reported, watched or answered by learners. Nobody writes the closing time, and only the owner opens the course again.
 - The search finds typos and Arabic spellings, never drafts, closed courses or blocked creators.
 
-Phase 7, run against a local Supabase database:
+</details>
+
+<details>
+<summary><b>Phase 7</b></summary>
+
 - An attempt with a typed answer has no score until the course owner marks it. Nobody else reads or marks it, and no name is shown.
 - A mark is final, and marking still works after the quiz was changed.
 - Guests add no picture, only PNG files are accepted, and nobody adds or removes the picture of someone else, except an admin who removes it.
@@ -223,14 +265,20 @@ Phase 7, run against a local Supabase database:
 - A certificate needs every quiz passed, an account and an open course. Watching does not matter. The name cannot be changed, and nobody else can read it, not even the course's creator.
 - A design is locked while a course is submitted or published, and a certificate keeps the design it was given with.
 
+</details>
+
 Google sign-in, run on 2026-12-27 with the app's own code against a local Supabase login server that trusted a pretend Google: a guest keeps the user ID, a taken account and a taken email are refused without changing the guest, the wrong Google account deletes nothing, and a deleted email is gone from the sign-in log. This was one run by hand and is not part of the test suite.
 
 Checked by hand with two connections, because one test cannot do it: adding a lesson and submitting the same course wait for each other.
 
-Phase 10, run against a local Supabase database:
+<details>
+<summary><b>Phase 10</b></summary>
+
 - An entrance exam hides lessons, progress and quizzes until it is passed, and nobody reads its keys or writes a pass directly. Learners who had started keep their lessons.
 - Statistics are refused to everyone but the course owner and admins. Guests are counted without a row, and the creator is not counted.
 - Only a registered starter with a nickname, not the creator, writes a review. Links, emails and long texts are refused. An average needs 3 reviews. Only admins remove a review.
+
+</details>
 
 Each later phase adds tests for its own rows in the table above.
 

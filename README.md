@@ -121,7 +121,7 @@ node --test supabase/functions/tests/*.test.ts
 |---|---|---|
 | [Code guide](docs/code-guide.md), in simple words | [Architecture](docs/architecture.md) | [Setup](docs/setup.md) |
 | [Requirements](docs/requirements.md) | [Database](docs/database.md) | [Google sign-in](docs/google-sign-in.md) |
-| [Screens](docs/screens.md) | [Security](docs/security.md) | [AI helper](docs/ai-helper.md) and [help assistant](docs/help-assistant.md) |
+| [Screens](docs/screens.md) | [Security](SECURITY.md) and its [full design](docs/security.md) | [AI helper](docs/ai-helper.md) and [help assistant](docs/help-assistant.md) |
 | [Roadmap](docs/roadmap.md) | [Current status](progress/status.md) | [Launch](docs/launch.md) |
 
 ## Status
