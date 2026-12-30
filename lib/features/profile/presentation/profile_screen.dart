@@ -23,6 +23,7 @@ import '../../creator/domain/creator_application.dart';
 import '../../creator/presentation/creator_providers.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../settings/presentation/settings_controls.dart';
+import '../../study/presentation/reminder_switch.dart';
 import 'creator_card_provider.dart';
 import 'nickname_controller.dart';
 import 'picture_tile.dart';
@@ -140,6 +141,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             selector: const LanguageSelector(),
           ),
           _Setting(label: l10n.settingsTheme, selector: const ThemeSelector()),
+          const ReminderSwitch(),
         ],
       ),
       _Group(

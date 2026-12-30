@@ -1461,5 +1461,24 @@
   "checkFound": "This certificate is real",
   "checkNotFound": "No certificate has this code",
   "checkNotFoundHelp": "Check that you typed it correctly. A certificate disappears when its owner deletes their account or the course is deleted.",
-  "checkCompare": "Compare this with the certificate you were given."
+  "checkCompare": "Compare this with the certificate you were given.",
+  "remindersTitle": "Reminders",
+  "remindersHelp": "This phone reminds you the day before something in your courses should be finished",
+  "remindersDenied": "Your phone does not allow notifications from CoreTaqwa. Turn them on in the phone's settings, then try again.",
+  "reminderTomorrow": "This should be finished tomorrow in {course}",
+  "@reminderTomorrow": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderToday": "There are about 3 hours left to finish this in {course}",
+  "@reminderToday": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  }
 }

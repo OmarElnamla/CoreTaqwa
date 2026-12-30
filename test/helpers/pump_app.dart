@@ -9,6 +9,7 @@ import 'package:coretaqwa/core/files/file_chooser.dart';
 import 'package:coretaqwa/core/links/links.dart';
 import 'package:coretaqwa/core/links/text_sharer.dart';
 import 'package:coretaqwa/core/pictures/picture_picker.dart';
+import 'package:coretaqwa/core/reminders/reminder_scheduler.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
@@ -58,6 +59,7 @@ class TestApp {
   final feedback = FakeFeedbackRepository();
   late final reviews = FakeReviewRepository(auth, profiles);
   final study = FakeStudyRepository();
+  final reminders = FakeReminderScheduler();
   final player = FakePlayer();
   final files = FakeCourseFileRepository();
   final book = FakeBook();
@@ -107,6 +109,7 @@ class TestApp {
           feedbackRepositoryProvider.overrideWithValue(feedback),
           reviewRepositoryProvider.overrideWithValue(reviews),
           studyRepositoryProvider.overrideWithValue(study),
+          reminderSchedulerProvider.overrideWithValue(reminders),
           moderationRepositoryProvider.overrideWithValue(moderation),
           lessonPlayerBuilderProvider.overrideWithValue(player.build),
           mediaPlayerBuilderProvider.overrideWithValue(player.buildMedia),

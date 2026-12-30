@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:coretaqwa/core/certificates/certificate_design.dart';
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/files/course_file.dart';
+import 'package:coretaqwa/core/reminders/reminder_scheduler.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
 import 'package:coretaqwa/core/video/lesson_player.dart';
 import 'package:coretaqwa/core/widgets/account_badge.dart';
@@ -2021,4 +2022,20 @@ class FakeStudyRepository implements StudyRepository {
     _maybeFail();
     return [...due];
   }
+}
+
+class FakeReminderScheduler implements ReminderScheduler {
+  var isAllowed = true;
+
+  /// Null until something was scheduled or cancelled.
+  List<Reminder>? reminders;
+
+  @override
+  Future<bool> askPermission() async => isAllowed;
+
+  @override
+  Future<void> replaceAll(
+    List<Reminder> reminders, {
+    required String channel,
+  }) async => this.reminders = reminders;
 }
