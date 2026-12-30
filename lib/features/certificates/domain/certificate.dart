@@ -21,11 +21,27 @@ class CertificateSummary {
 
 /// A certificate the user has, with everything written on it.
 class Certificate {
-  const Certificate({required this.design, required this.text});
+  const Certificate({
+    required this.design,
+    required this.text,
+    required this.code,
+  });
 
   static const minName = 2;
   static const maxName = 60;
 
   final CertificateDesign design;
   final CertificateText text;
+
+  /// Whoever has it can check that the certificate is real.
+  final String code;
 }
+
+/// What the server knows about the certificate with a code.
+typedef CheckedCertificate = CertificateText;
+
+/// For example ABCD-EF01-2345.
+String certificateCodeText(String code) => [
+  for (var i = 0; i < code.length; i += 4)
+    code.substring(i, i + 4 > code.length ? code.length : i + 4),
+].join('-');

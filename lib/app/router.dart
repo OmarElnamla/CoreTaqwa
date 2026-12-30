@@ -14,6 +14,7 @@ import '../features/auth/presentation/welcome_screen.dart';
 import '../features/certificates/presentation/certificate_editor_screen.dart';
 import '../features/certificates/presentation/certificate_screen.dart';
 import '../features/certificates/presentation/certificates_screen.dart';
+import '../features/certificates/presentation/check_certificate_screen.dart';
 import '../features/courses/presentation/course_screen.dart';
 import '../features/creator/presentation/apply_screen.dart';
 import '../features/creator/presentation/book_editor_screen.dart';
@@ -57,17 +58,33 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(authControllerProvider, (_, _) => statusChanged.value++);
 
   final rootKey = GlobalKey<NavigatorState>();
+  // A course from a link, until the user is in the app.
+  String? waitingLink;
   final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: Routes.splash,
     refreshListenable: statusChanged,
-    redirect: (_, state) => redirectFor(
-      status: ref.read(authControllerProvider),
-      onboardingDone:
-          ref.read(settingsStoreProvider).read(SettingKey.onboardingDone) !=
-          null,
-      path: state.uri.path,
-    ),
+    redirect: (_, state) {
+      final isLink = state.uri.hasScheme;
+      if (isLink) waitingLink = linkedCourse(state.uri);
+      final path = isLink ? waitingLink ?? Routes.home : state.uri.path;
+      final elsewhere = redirectFor(
+        status: ref.read(authControllerProvider),
+        onboardingDone:
+            ref.read(settingsStoreProvider).read(SettingKey.onboardingDone) !=
+            null,
+        path: path,
+      );
+      final target = elsewhere ?? path;
+      if (waitingLink case final link?
+          when target == link || target == Routes.home) {
+        waitingLink = null;
+        return link;
+      }
+      return isLink ? target : elsewhere;
+    },
+    // A link to a page that does not exist.
+    onException: (_, _, router) => router.go(Routes.home),
     routes: _routes(ref, rootKey),
   );
   ref.onDispose(() {
@@ -274,6 +291,7 @@ List<RouteBase> _routes(Ref ref, GlobalKey<NavigatorState> rootKey) {
           page('feedback-inbox', const FeedbackInboxScreen()),
           page('trusted', const TrustedAccountsScreen()),
           personRoute(),
+          page('check-certificate', const CheckCertificateScreen()),
           page('help', const HelpScreen()),
           page('delete-account', const DeleteAccountScreen()),
           page('blocked', const BlockedCreatorsScreen()),

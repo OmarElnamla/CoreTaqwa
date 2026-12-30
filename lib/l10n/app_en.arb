@@ -1439,5 +1439,27 @@
   "creatorCopy": "Copy this course",
   "creatorCopyBody": "This makes a new draft with the same lessons and quizzes. Finish days, opening times, the certificate, the cover and files uploaded from a phone are not copied. Files from Google Drive are.",
   "creatorCopyConfirm": "Copy",
-  "creatorCopied": "This is the copy. You can change it now."
+  "creatorCopied": "This is the copy. You can change it now.",
+  "shareCourse": "Share this course",
+  "shareText": "{title}\nOpen this course in CoreTaqwa:\n{link}",
+  "@shareText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFailed": "The course could not be shared",
+  "certificateCodeHelp": "Anyone can check this certificate with its code, in Profile under Check a certificate. They then see the name, the course and the date.",
+  "checkTitle": "Check a certificate",
+  "checkIntro": "Type the code at the bottom of a certificate to see whether it is real.",
+  "checkCode": "Certificate code",
+  "checkButton": "Check certificate",
+  "checkFound": "This certificate is real",
+  "checkNotFound": "No certificate has this code",
+  "checkNotFoundHelp": "Check that you typed it correctly. A certificate disappears when its owner deletes their account or the course is deleted.",
+  "checkCompare": "Compare this with the certificate you were given."
 }

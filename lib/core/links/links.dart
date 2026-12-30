@@ -13,6 +13,13 @@ abstract final class Links {
   );
   static final youtube = Uri.parse('https://www.youtube.com');
 
+  /// A web page that opens the course in the app, or offers the download.
+  static Uri course(String courseId) => Uri.https(
+    'omarelnamla.github.io',
+    '/coretaqwa-app/',
+    {'course': courseId},
+  );
+
   static Uri video(String videoId) =>
       Uri.https('www.youtube.com', '/watch', {'v': videoId});
 }

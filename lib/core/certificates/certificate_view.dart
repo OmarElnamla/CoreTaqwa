@@ -20,6 +20,7 @@ class CertificateView extends StatelessWidget {
     required this.design,
     required this.text,
     this.pictureKey,
+    this.code,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class CertificateView extends StatelessWidget {
 
   final CertificateDesign design;
   final CertificateText text;
+
+  /// Written small in the corner. Null in the preview of a design.
+  final String? code;
 
   /// Marks what [RenderRepaintBoundary.toImage] turns into a picture.
   final GlobalKey? pictureKey;
@@ -54,9 +58,16 @@ class CertificateView extends StatelessWidget {
                 textDirection: text.isArabic
                     ? TextDirection.rtl
                     : TextDirection.ltr,
-                child: design.picture == null
-                    ? _AppDesign(design: design, text: text)
-                    : _Uploaded(design: design, text: text, height: height),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (design.picture == null)
+                      _AppDesign(design: design, text: text)
+                    else
+                      _Uploaded(design: design, text: text, height: height),
+                    if (code case final code?) _Code(code),
+                  ],
+                ),
               ),
             ),
           ),
@@ -64,6 +75,33 @@ class CertificateView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Black on white, so that it can be read on every design.
+class _Code extends StatelessWidget {
+  const _Code(this.code);
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.bottomCenter,
+    child: ColoredBox(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        child: Text(
+          'CoreTaqwa  $code',
+          textDirection: TextDirection.ltr,
+          style: const TextStyle(
+            fontFamily: 'IBMPlexSansArabic',
+            fontSize: 16,
+            color: Colors.black,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Uploaded extends StatelessWidget {

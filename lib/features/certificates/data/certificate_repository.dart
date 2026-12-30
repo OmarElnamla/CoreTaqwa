@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/certificates/certificate_design.dart';
+import '../../../core/certificates/certificate_view.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
 import '../domain/certificate.dart';
@@ -28,6 +29,9 @@ abstract interface class CertificateRepository {
     required int offset,
     required int limit,
   });
+
+  /// Null when no certificate has this code. Spaces and dashes do not matter.
+  Future<CheckedCertificate?> check(String code);
 
   // For the course's creator, and for admins to read.
 
@@ -77,7 +81,8 @@ class SupabaseCertificateRepository implements CertificateRepository {
     final row = await _client
         .from('certificates')
         .select(
-          'name, course_title, course_language, creator_nickname, created_at, '
+          'code, name, course_title, course_language, creator_nickname, '
+          'created_at, '
           'design:certificate_designs($_design)',
         )
         .eq('course_id', courseId)
@@ -105,6 +110,17 @@ class SupabaseCertificateRepository implements CertificateRepository {
           date: DateTime.parse(row['created_at'] as String),
         ),
     ];
+  });
+
+  @override
+  Future<CheckedCertificate?> check(String code) => guardSupabase(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'check_certificate',
+      params: {'p_code': code},
+    );
+    return rows.isEmpty
+        ? null
+        : _textFromRow(rows.single as Map<String, dynamic>);
   });
 
   @override
@@ -136,11 +152,14 @@ class SupabaseCertificateRepository implements CertificateRepository {
 
 Certificate certificateFromRow(Map<String, dynamic> row) => Certificate(
   design: CertificateDesign.fromRow(row['design'] as Map<String, dynamic>),
-  text: (
-    name: row['name'] as String,
-    courseTitle: row['course_title'] as String,
-    creatorNickname: row['creator_nickname'] as String,
-    isArabic: row['course_language'] == 'ar',
-    date: DateTime.parse(row['created_at'] as String),
-  ),
+  text: _textFromRow(row),
+  code: row['code'] as String,
+);
+
+CertificateText _textFromRow(Map<String, dynamic> row) => (
+  name: row['name'] as String,
+  courseTitle: row['course_title'] as String,
+  creatorNickname: row['creator_nickname'] as String,
+  isArabic: row['course_language'] == 'ar',
+  date: DateTime.parse(row['created_at'] as String),
 );

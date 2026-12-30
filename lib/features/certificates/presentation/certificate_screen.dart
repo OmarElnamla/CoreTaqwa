@@ -165,6 +165,7 @@ class _ShownState extends ConsumerState<_Shown> with SubmitState {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = widget.certificate.text;
+    final code = certificateCodeText(widget.certificate.code);
     return FormPage(
       title: l10n.certificateTitle,
       children: [
@@ -175,8 +176,16 @@ class _ShownState extends ConsumerState<_Shown> with SubmitState {
           child: CertificateView(
             design: widget.certificate.design,
             text: text,
+            code: code,
             pictureKey: _picture,
           ),
+        ),
+        Text(l10n.certificateCodeHelp),
+        SelectableText(
+          code,
+          textDirection: TextDirection.ltr,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         BusyButton(label: l10n.certificateShare, busy: busy, onPressed: _share),
       ],

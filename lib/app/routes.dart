@@ -35,6 +35,7 @@ abstract final class Routes {
   static const trusted = '$profile/trusted';
   static const help = '$profile/help';
   static const deleteAccount = '$profile/delete-account';
+  static const checkCertificate = '$profile/check-certificate';
 
   // Courses open under Home or My Learning, so Back returns to the same list.
   static const courseSegment = 'course/:courseId';
@@ -91,6 +92,15 @@ abstract final class Routes {
   static String lesson(String courseLocation, String lessonId) =>
       '$courseLocation/lesson/$lessonId';
 }
+
+/// The course page that a link from outside the app asks for, such as
+/// `coretaqwa://open/home/course/ID`. Null for every other address, so that a
+/// link can open nothing else.
+String? linkedCourse(Uri link) =>
+    link.scheme == 'coretaqwa' &&
+        RegExp(r'^/home/course/[\w-]+$').hasMatch(link.path)
+    ? link.path
+    : null;
 
 /// Decides where the user belongs. Returns null to stay on [path].
 String? redirectFor({

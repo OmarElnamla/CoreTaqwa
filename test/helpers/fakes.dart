@@ -1390,7 +1390,18 @@ class FakeCertificateRepository implements CertificateRepository {
         isArabic: false,
         date: DateTime(2026, 12, 28),
       ),
+      code: 'ABCDEF012345',
     );
+  }
+
+  @override
+  Future<CheckedCertificate?> check(String code) async {
+    _maybeFail();
+    final plain = code.replaceAll(RegExp('[ -]'), '').toUpperCase();
+    return certificates.values
+        .where((certificate) => certificate.code == plain)
+        .firstOrNull
+        ?.text;
   }
 
   @override

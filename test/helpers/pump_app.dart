@@ -7,6 +7,7 @@ import 'package:coretaqwa/core/files/book_view.dart';
 import 'package:coretaqwa/core/files/course_file.dart';
 import 'package:coretaqwa/core/files/file_chooser.dart';
 import 'package:coretaqwa/core/links/links.dart';
+import 'package:coretaqwa/core/links/text_sharer.dart';
 import 'package:coretaqwa/core/pictures/picture_picker.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/settings/settings_store.dart';
@@ -72,6 +73,7 @@ class TestApp {
   var acceptsCrop = true;
 
   final sharedPictures = <Uint8List>[];
+  final sharedTexts = <String>[];
 
   /// Addresses opened outside the app.
   final openedLinks = <Uri>[];
@@ -123,6 +125,9 @@ class TestApp {
           certificatePickerProvider.overrideWithValue(() async => avatar),
           certificateSharerProvider.overrideWithValue(
             (png, origin) async => sharedPictures.add(png),
+          ),
+          textSharerProvider.overrideWithValue(
+            (text, origin) async => sharedTexts.add(text),
           ),
           linkOpenerProvider.overrideWithValue((address) async {
             openedLinks.add(address);

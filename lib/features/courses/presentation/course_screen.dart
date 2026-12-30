@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/links/links.dart';
+import '../../../core/links/text_sharer.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/closing_tag.dart';
@@ -62,6 +63,7 @@ class CourseScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.courseTitle),
         actions: [
+          if (course != null) _ShareButton(course: course),
           // Nobody reports or blocks themselves.
           if (course != null &&
               course.creatorId != ref.watch(currentUserIdProvider))
@@ -106,6 +108,34 @@ class CourseScreen extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// Sends a link to the course, for example with WhatsApp.
+class _ShareButton extends ConsumerWidget {
+  const _ShareButton({required this.course});
+
+  final Course course;
+
+  Future<void> _share(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final box = context.findRenderObject()! as RenderBox;
+    try {
+      await ref.read(textSharerProvider)(
+        l10n.shareText(course.title, Links.course(course.id).toString()),
+        box.localToGlobal(Offset.zero) & box.size,
+      );
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.shareFailed)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    tooltip: AppLocalizations.of(context).shareCourse,
+    icon: const Icon(Icons.share_outlined),
+    onPressed: () => _share(context, ref),
+  );
 }
 
 enum _MenuAction { report, block }
