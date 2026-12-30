@@ -36,6 +36,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 | `docs/security.md` | Permissions. Read before any migration |
 | `docs/screens.md` | Screens and their states |
 | `docs/architecture.md` | Folders, data flow, naming, auth flows |
+| `docs/code-guide.md` | The whole code in simple words, for the owner to explain it. Update it when files are added or moved |
 | `docs/roadmap.md` | Phases and "done when" lists |
 | `docs/setup.md` | Running the app, hosted Supabase setup |
 | `docs/google-sign-in.md` | Google client IDs, and how to test Google sign-in |
