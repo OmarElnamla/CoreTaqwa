@@ -84,6 +84,8 @@ class CoursePlan {
     this.skipped = 0,
     this.quizQuestions = usualQuestions,
     this.quizWishes = '',
+    this.minutes,
+    this.isTimeFixed = false,
   });
 
   /// Longest message in the chat, with links. The server has the same limit.
@@ -112,6 +114,13 @@ class CoursePlan {
   /// What the creator told the chat about the quizzes, such as "easy".
   final String quizWishes;
 
+  /// About how long the course takes. Worked out from the videos, unless
+  /// [isTimeFixed]. Null when unknown.
+  final int? minutes;
+
+  /// The creator said how long it takes, so the AI leaves it alone.
+  final bool isTimeFixed;
+
   Iterable<PlanLesson> get lessons =>
       sections.expand((section) => section.lessons);
 
@@ -129,16 +138,21 @@ class CoursePlan {
     });
   }
 
-  CoursePlan withText({required String title, required String description}) =>
-      CoursePlan(
-        title: title,
-        description: description,
-        isArabic: isArabic,
-        sections: sections,
-        skipped: skipped,
-        quizQuestions: quizQuestions,
-        quizWishes: quizWishes,
-      );
+  CoursePlan withDetails({
+    required String title,
+    required String description,
+    required int? minutes,
+  }) => CoursePlan(
+    title: title,
+    description: description,
+    isArabic: isArabic,
+    sections: sections,
+    skipped: skipped,
+    quizQuestions: quizQuestions,
+    quizWishes: quizWishes,
+    minutes: minutes,
+    isTimeFixed: minutes != null && (isTimeFixed || minutes != this.minutes),
+  );
 
   /// The same plan after [change] to a copy of the sections.
   CoursePlan edited(void Function(List<PlanSection> sections) change) {
@@ -155,6 +169,8 @@ class CoursePlan {
       skipped: skipped,
       quizQuestions: quizQuestions,
       quizWishes: quizWishes,
+      minutes: minutes,
+      isTimeFixed: isTimeFixed,
     );
   }
 

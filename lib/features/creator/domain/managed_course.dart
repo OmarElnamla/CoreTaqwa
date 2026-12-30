@@ -1,4 +1,5 @@
 import '../../../core/files/course_file.dart';
+import '../../../core/files/reading_time.dart';
 import '../../courses/domain/course_intro.dart';
 
 /// Where a course is on its way to being public.
@@ -208,6 +209,7 @@ class LessonDetails {
     this.isMedia = false,
     this.isSingleAttempt = false,
     this.dueAt,
+    this.readingTime,
   });
 
   static const maxTitle = 100;
@@ -230,6 +232,9 @@ class LessonDetails {
 
   /// When learners should finish it. Null when they can take their time.
   final DateTime? dueAt;
+
+  /// Only for a book.
+  final ReadingTime? readingTime;
 }
 
 enum QuestionType {

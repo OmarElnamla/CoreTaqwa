@@ -124,6 +124,9 @@ select results_eq($$select s.title, l.title, l.youtube_video_id from public.cour
     order by s.position, l.position$$,
   $$values ('Second letter B', 'Z first', 'jNQXAC9IVRw'), ('Second letter B', 'A second', '7xRvkC3iO_c'), ('First letter A', 'Alone', '1g-hq8KpYG0')$$,
   'as a draft, in the planned order');
+select lives_ok($$select public.create_planned_course(pg_temp.plan() || '{"title": "Timed course", "minutes": 90}')$$, 'a plan can bring its time');
+select is((select estimated_minutes::integer from public.courses where title = 'Timed course'), 90, 'which is saved');
+select throws_ok($$select public.create_planned_course(pg_temp.plan() || '{"minutes": 0}')$$, '23514', null, 'but not a time of nothing');
 select throws_ok($$select public.create_planned_course(jsonb_set(pg_temp.plan(), '{sections,1,lessons,0,video_id}', '"not a video"'))$$, '23514', null, 'a bad video is refused');
 select is((select count(*) from public.courses where title = 'Planned course'), 1::bigint, 'and then nothing is saved');
 select pg_temp.login('a2');

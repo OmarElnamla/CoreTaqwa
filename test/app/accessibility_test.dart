@@ -152,6 +152,7 @@ void main() {
                   videoId: null,
                   isBook: true,
                   files: const [file],
+                  readingTime: (from: 60, to: 180),
                   dueAt: DateTime(2026),
                 ),
               ],

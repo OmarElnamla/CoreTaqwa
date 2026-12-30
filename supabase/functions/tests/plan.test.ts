@@ -19,6 +19,7 @@ const video = (id: number, title = `Video ${id}`): Video => ({
   id: String(id).padStart(11, "x"),
   title,
   description: "About it",
+  seconds: 60,
 });
 const videos = [video(1), video(2), video(3)];
 

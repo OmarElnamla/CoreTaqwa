@@ -10,6 +10,17 @@ export interface Video {
   id: string;
   title: string;
   description: string;
+  /** Only to estimate the time of a course. Never saved, never sent on. */
+  seconds: number;
+}
+
+/** "PT1H2M3S" in seconds. 0 for a live video, which has no length yet. */
+export function secondsFrom(duration: string): number {
+  const parts = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/
+    .exec(duration)?.slice(1).map((part) => Number(part ?? 0));
+  if (!parts) return 0;
+  const [days, hours, minutes, seconds] = parts;
+  return ((days * 24 + hours) * 60 + minutes) * 60 + seconds;
 }
 
 export interface YouTubeSettings {
@@ -21,7 +32,7 @@ interface Page {
   items: {
     id: string;
     snippet?: { title: string; description: string };
-    contentDetails?: { videoId: string };
+    contentDetails?: { videoId?: string; duration?: string };
     status?: { embeddable: boolean; privacyStatus: string };
   }[];
   nextPageToken?: string;
@@ -42,7 +53,7 @@ export async function findVideos(
         playlistId: playlist,
         ...(page && { pageToken: page }),
       });
-      for (const item of result.items) ids.add(item.contentDetails!.videoId);
+      for (const item of result.items) ids.add(item.contentDetails!.videoId!);
       if (ids.size > maxVideos) throw new PlanError("too_many_videos");
       page = result.nextPageToken;
     } while (page);
@@ -55,7 +66,7 @@ export async function findVideos(
   for (let at = 0; at < all.length; at += 50) {
     batches.push(
       read(settings, "videos", {
-        part: "snippet,status",
+        part: "snippet,status,contentDetails",
         maxResults: "50",
         id: all.slice(at, at + 50).join(","),
       }),
@@ -68,12 +79,20 @@ export async function findVideos(
       .filter((item) =>
         item.status!.embeddable && item.status!.privacyStatus !== "private"
       )
-      .map((item) => [item.id, { id: item.id, ...item.snippet! }]),
+      .map((item) => [item.id, {
+        ...item.snippet!,
+        seconds: secondsFrom(item.contentDetails?.duration ?? ""),
+      }]),
   );
   const videos = all.flatMap((id) => {
     const video = found.get(id);
     return video
-      ? [{ id, title: video.title, description: video.description }]
+      ? [{
+        id,
+        title: video.title,
+        description: video.description,
+        seconds: video.seconds,
+      }]
       : [];
   });
   if (videos.length === 0) throw new PlanError("no_videos");

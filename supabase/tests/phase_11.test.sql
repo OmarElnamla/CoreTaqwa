@@ -40,6 +40,11 @@ set local role authenticated;
 
 -- ------------------------------------------------------------------- books
 select lives_ok($$insert into public.lessons (section_id, title, is_book) values (pg_temp.id(3), 'Book', true)$$, 'a book without a video');
+select lives_ok($$update public.lessons set read_minutes_from = 60, read_minutes_to = 180 where is_book and section_id = pg_temp.id(3)$$, 'a book can say how long it takes to read');
+select throws_ok($$update public.lessons set read_minutes_to = 30 where is_book and section_id = pg_temp.id(3)$$, '23514', null, 'never to less than from');
+select throws_ok($$update public.lessons set read_minutes_to = null where is_book and section_id = pg_temp.id(3)$$, '23514', null, 'never only half of it');
+select throws_ok($$update public.lessons set read_minutes_to = 6001 where is_book and section_id = pg_temp.id(3)$$, '23514', null, 'nor more than 100 hours');
+select throws_ok($$insert into public.lessons (section_id, title, youtube_video_id, read_minutes_from, read_minutes_to) values (pg_temp.id(3), 'Video', 'jNQXAC9IVRw', 1, 2)$$, '23514', null, 'a video has no reading time');
 select throws_ok($$insert into public.lessons (section_id, title, is_book, youtube_video_id) values (pg_temp.id(3), 'Both', true, 'jNQXAC9IVRw')$$, '23514', null, 'a book has no video');
 select throws_ok($$update public.lessons set is_book = false where title = 'Book'$$, '42501', null, 'a book stays a book');
 insert into public.lessons (section_id, title, youtube_video_id, due_at) values (pg_temp.id(3), 'Video', 'jNQXAC9IVRw', now() + interval '1 day');

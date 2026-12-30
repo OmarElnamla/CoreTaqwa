@@ -93,6 +93,7 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
               'description': plan.description,
               'quiz_questions': plan.quizQuestions,
               'quiz_wishes': plan.quizWishes,
+              if (plan.isTimeFixed) 'minutes': plan.minutes,
               'sections': [
                 for (final section in plan.sections)
                   {
@@ -170,6 +171,7 @@ class SupabaseCoursePlanRepository implements CoursePlanRepository {
           'title': plan.title.trim(),
           'description': plan.description.trim(),
           'language': plan.isArabic ? 'ar' : 'en',
+          'minutes': plan.minutes,
           'sections': [
             for (final section in plan.sections)
               {
@@ -223,6 +225,8 @@ CoursePlan _planFromJson(Map<String, dynamic> json, {required int skipped}) =>
       skipped: skipped,
       quizQuestions: json['quiz_questions'] as int,
       quizWishes: json['quiz_wishes'] as String,
+      minutes: json['minutes'] as int?,
+      isTimeFixed: json['is_time_fixed'] as bool,
       sections: [
         for (final section
             in (json['sections'] as List<dynamic>).cast<Map<String, dynamic>>())

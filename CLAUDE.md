@@ -21,6 +21,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 12 (lessons with own MP4 and MP3 files, typed entrance questions, public profiles, feedback, FR-66 to FR-68), single attempts (FR-69), trusted accounts and badges (FR-70, FR-71): built. Open points are in `docs/phase-12-checklist.md`.
 - After Phase 12: the AI helper is a chat (FR-72): built. See `docs/ai-helper.md`.
 - After Phase 12: layouts for tablets and landscape, quieter facts, touch feedback: built. See "Wide screens" in `docs/screens.md`.
+- After Phase 12: a reading time for books (FR-73), a course time suggested by the AI helper (FR-74), and cropping of pictures (FR-75): built. See `docs/ai-helper.md` for the time.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first

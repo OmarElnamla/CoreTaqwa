@@ -93,3 +93,9 @@ The first version used Claude Opus 5.6, which costs money and takes 100 videos. 
 - [YouTube Data API: quota](https://developers.google.com/youtube/v3/determine_quota_cost) and [developer policies](https://developers.google.com/youtube/terms/developer-policies)
 - [Supabase: function secrets](https://supabase.com/docs/guides/functions/secrets) and [limits](https://supabase.com/docs/guides/functions/limits)
 - [Google Play: AI-generated content](https://support.google.com/googleplay/android-developer/answer/13985936)
+
+## The time of the course
+
+The function `course-chat` reads the length of each video from YouTube while it answers, adds one minute for each quiz question and rounds the sum (to 5, 15 or 30 minutes). The lengths themselves never leave the function and are never saved. The app shows only the rounded sum, as a suggestion in the usual field, and saves the number that the creator accepted, as if they had typed it.
+
+YouTube limits how long its data may be kept (30 days) and how it may be combined. A rounded suggestion that the creator confirms is our reading of that rule, not something YouTube has confirmed. To be on the safe side, ask YouTube together with the question about entrance exams.

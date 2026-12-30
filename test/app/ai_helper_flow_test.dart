@@ -39,6 +39,7 @@ void main() {
       description: 'About stories',
       isArabic: false,
       skipped: 2,
+      minutes: 90,
       sections: [
         PlanSection(title: 'First', lessons: [_lesson('One'), _lesson('Two')]),
         PlanSection(title: 'Second', lessons: [_lesson('Three')]),
@@ -97,8 +98,17 @@ void main() {
     expect(find.textContaining(l10n.planSkipped(2)), findsOneWidget);
     expect(find.text('Stories'), findsOneWidget);
 
+    final time = l10n.timeHoursAndMinutes(
+      l10n.timeHours(1),
+      l10n.timeMinutes(30),
+    );
+    expect(find.text(l10n.planTimeAbout(time)), findsOneWidget);
+
     await app.tap(l10n.chatReview);
     expect(find.text(l10n.planReview), findsOneWidget);
+    // The time comes from the videos, and the creator can change it.
+    expect(find.text(l10n.planTimeHelp), findsOneWidget);
+    await app.type(l10n.creatorHours, '2');
     expect(find.text(l10n.planOnYouTube('One | Channel')), findsOneWidget);
 
     await app.type(l10n.creatorTitle, 'My stories');

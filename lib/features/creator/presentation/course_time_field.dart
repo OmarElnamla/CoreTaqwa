@@ -16,11 +16,15 @@ class CourseTimeField extends StatelessWidget {
   const CourseTimeField({
     required this.hours,
     required this.minutes,
+    this.help,
     super.key,
   });
 
   final TextEditingController hours;
   final TextEditingController minutes;
+
+  /// Instead of the usual explanation.
+  final String? help;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +61,7 @@ class CourseTimeField extends StatelessWidget {
           ],
         ),
         Text(
-          l10n.creatorTimeHelp,
+          help ?? l10n.creatorTimeHelp,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],

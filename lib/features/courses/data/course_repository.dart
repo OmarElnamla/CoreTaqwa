@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/supabase_guard.dart';
 import '../../../core/files/course_file.dart';
+import '../../../core/files/reading_time.dart';
 import '../../../core/widgets/account_badge.dart';
 import '../domain/course.dart';
 import '../domain/course_intro.dart';
@@ -133,6 +134,7 @@ class SupabaseCourseRepository implements CourseRepository {
           'intro:course_intros(color, tagline, audience, outcomes, cover_path), '
           'sections(title, position, lessons(id, title, youtube_video_id, '
           'is_book, is_media, due_at, position, '
+          'read_minutes_from, read_minutes_to, '
           'lesson_files(id, kind, title, drive_id, path, is_audio, created_at), '
           'lesson_progress(watched_seconds, watched_at, completed_at, '
           'pages_read, page_count, last_page)))',
@@ -219,6 +221,7 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
                 isMedia: lesson['is_media'] as bool? ?? false,
                 files: filesFromRows(lesson['lesson_files']),
                 dueAt: _time(lesson['due_at']),
+                readingTime: readingTimeFrom(lesson),
                 progress: _progress(lesson['lesson_progress'] as List<dynamic>),
               ),
         ],

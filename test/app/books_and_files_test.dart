@@ -1,5 +1,6 @@
 import 'package:coretaqwa/core/errors/app_failure.dart';
 import 'package:coretaqwa/core/files/course_file.dart';
+import 'package:coretaqwa/core/pictures/picture_picker.dart';
 import 'package:coretaqwa/core/settings/language.dart';
 import 'package:coretaqwa/core/theme/intro_colors.dart';
 import 'package:coretaqwa/core/widgets/youtube_logo.dart';
@@ -257,6 +258,16 @@ void main() {
     expect(find.text('Fiqh.pdf'), findsOneWidget);
     await app.tap(l10n.fileRights);
 
+    // The reading time is needed, and goes from less to more.
+    await app.tap(l10n.commonSave);
+    expect(find.text(l10n.bookTimeInvalid(100)), findsOneWidget);
+    await app.type(l10n.bookTimeFrom, '٣');
+    await app.type(l10n.bookTimeTo, '1');
+    await app.tap(l10n.commonSave);
+    expect(find.text(l10n.bookTimeToInvalid), findsOneWidget);
+    await app.type(l10n.bookTimeFrom, '1');
+    await app.type(l10n.bookTimeTo, '3');
+
     // A failed upload leaves no empty book behind.
     app.files.nextFailure = const ValidationFailure(
       ValidationReason.fileRefused,
@@ -270,6 +281,7 @@ void main() {
         app.creator.courses.values.single.sections.single.lessons.single;
     expect(lesson.details.isBook, isTrue);
     expect(lesson.details.title, 'Fiqh');
+    expect(lesson.details.readingTime, (from: 60, to: 180));
     expect(app.files.uploaded[lesson.book!.path], 'Fiqh.pdf');
     expect(find.text('Fiqh'), findsOneWidget);
   });
@@ -288,11 +300,15 @@ void main() {
     await app.tap(l10n.commonSave);
     expect(find.text(l10n.fileDriveInvalid), findsOneWidget);
     await app.type(l10n.fileDriveLink, driveLink);
+    await app.tap(l10n.creatorMinutes);
+    await app.type(l10n.bookTimeFrom, '20');
+    await app.type(l10n.bookTimeTo, '45');
     await app.tap(l10n.commonSave);
 
     ManagedLesson lesson() =>
         app.creator.courses.values.single.sections.single.lessons.single;
     expect(lesson().book!.driveId, driveId);
+    expect(lesson().details.readingTime, (from: 20, to: 45));
 
     await app.tap('Seerah');
     await app.tap(l10n.bookReplace);
@@ -447,6 +463,7 @@ void main() {
     await app.type(l10n.colorPickerCode, '12ab9f');
     await app.tap(l10n.colorPickerUse);
     await app.tap(l10n.introCoverAdd);
+    expect(app.crops, [CropShape.cover]);
     await app.type(l10n.introTagline, 'Short and clear');
     await app.type(l10n.introOutcomes, List.filled(7, 'a').join('\n'));
     await app.tap(l10n.commonSave);

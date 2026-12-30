@@ -609,6 +609,8 @@ class _LessonTile extends StatelessWidget {
           final count? => l10n.bookPagesRead(lesson.progress.pagesRead, count),
           null => l10n.bookTitle,
         },
+      if (lesson.readingTime case final time? when !isDone)
+        readingTimeText(time, l10n),
       if (isDone) l10n.lessonCompleted else if (isNext) l10n.lessonNext,
     ];
     return ListTile(

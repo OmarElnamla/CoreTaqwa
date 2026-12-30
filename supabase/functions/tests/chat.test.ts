@@ -4,10 +4,12 @@ import {
   allVideoIds,
   answerFrom,
   chatSchema,
+  minutesFor,
   promptFor,
   readRequest,
   systemPrompt,
 } from "../course-chat/chat.ts";
+import { secondsFrom } from "../_shared/youtube.ts";
 import { tokensIn, tokensPerMinute } from "../organize-course/plan.ts";
 
 const id = (n: number) => `video${String(n).padStart(6, "0")}`;
@@ -16,6 +18,7 @@ const videos = (count: number, title = "Lesson", description = "About it") =>
     id: id(i + 1),
     title: `${title} ${i + 1} | Channel`,
     description,
+    seconds: 600,
   }));
 const lesson = (n: number, title = `Mine ${n}`) => ({
   video_id: id(n),
@@ -51,6 +54,7 @@ const nothing = {
   leave_out: [],
   lesson_titles: [],
   teacher_wants_numbers: false,
+  course_minutes: -1,
   quiz_questions: -1,
   new_quiz_wish: "",
   rewrite_quizzes: [],
@@ -161,6 +165,35 @@ test("a lesson moves to a new section, and the others stay", () => {
   // Only the new section is named.
   assert.equal(titles([{ title: "Review", videos: [3] }]), "A:1,2 Review:3");
   assert.equal(titles([{ title: "B", videos: [3] }]), "A:1,2 B:3");
+});
+
+test("the course time comes from the videos, unless the teacher says it", () => {
+  const timeOf = (more: Record<string, unknown>, old = {}) => {
+    const { minutes, is_time_fixed } = answerFrom(
+      answer(more),
+      ask({ course: { ...course, ...old } }),
+      videos(3),
+    ).course!;
+    return [minutes, is_time_fixed];
+  };
+  // 3 x 10 minutes and 9 questions: 39 minutes, rounded.
+  assert.deepEqual(timeOf({}), [40, false]);
+  assert.deepEqual(timeOf({ leave_out: [3] }), [25, false]);
+  assert.deepEqual(timeOf({ course_minutes: 120 }), [120, true]);
+  assert.deepEqual(timeOf({}, { minutes: 90 }), [90, true]);
+  assert.deepEqual(timeOf({ course_minutes: 0 }, { minutes: 90 }), [40, false]);
+  assert.deepEqual(timeOf({ course_minutes: 99999 }), [6000, true]);
+  const prompt = promptFor(ask({ course }), videos(3)).text;
+  assert.equal(JSON.parse(prompt).course.minutes, 40);
+  assert.ok(!prompt.includes("600"));
+
+  const live = videos(2).map((video) => ({ ...video, seconds: 0 }));
+  assert.equal(minutesFor([id(1)], 3, live), null);
+  assert.equal(secondsFrom("PT1H2M3S"), 3723);
+  assert.equal(secondsFrom("P1DT2M"), 86520);
+  assert.equal(secondsFrom("PT45S"), 45);
+  assert.equal(secondsFrom("P0D"), 0);
+  assert.equal(secondsFrom("?"), 0);
 });
 
 test("new videos wait while the AI asks, and are never lost", () => {

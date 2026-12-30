@@ -93,6 +93,8 @@ https://www.youtube.com/watch?v=jNQXAC9IVRw''');
         'language': 'ar',
         'quiz_questions': 2,
         'quiz_wishes': 'easy',
+        'minutes': 45,
+        'is_time_fixed': false,
         'sections': [
           {
             'title': 'A',
@@ -109,6 +111,8 @@ https://www.youtube.com/watch?v=jNQXAC9IVRw''');
     final plan = answer.plan!;
     expect(plan.quizQuestions, 2);
     expect(plan.quizWishes, 'easy');
+    expect(plan.minutes, 45);
+    expect(plan.isTimeFixed, isFalse);
     expect(plan.isArabic, isTrue);
     expect(plan.skipped, 2);
     expect(plan.sections.single.lessons.single.youtubeTitle, 'Y');

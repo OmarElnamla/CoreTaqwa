@@ -12,6 +12,7 @@ import '../../../core/video/lesson_player.dart';
 import '../../../core/video/media_player.dart';
 import '../../../core/video/video_stage.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/due_tag.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
@@ -202,6 +203,8 @@ class _BookBody extends ConsumerWidget {
         const SizedBox(height: Spacing.sm),
         _Due(lesson: lesson.withProgress(progress)),
         if (progress.isCompleted) const _Completed(),
+        if (lesson.readingTime case final time?)
+          Tag(icon: Icons.timer_outlined, label: readingTimeText(time, l10n)),
         const SizedBox(height: Spacing.sm),
         if (progress.pageCount case final count?) ...[
           Text(

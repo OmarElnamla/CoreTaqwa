@@ -83,6 +83,10 @@ From 720 wide (`Layout` in `tokens.dart`), and more with larger text:
 | Course page | One page | What the course is, next to its lessons. Only when wider than high |
 | Video lesson, trailer | Player above the page | Player next to the page. Only when wider than high. The video goes on when the device is turned |
 
+## Adjust a picture
+
+Opens after choosing a profile picture (circle, saved as a 256 square) or a course cover (16:9, saved up to 1280 wide). Drag to move, pinch or slider to zoom up to 4 times, turn by a quarter, Use, Close. The frame never shows anything outside the picture. Certificates keep the shape of the picture. Nothing leaves the phone before Use.
+
 ## Color and feedback
 
 - A fact, such as "4 lessons", is plain text with an icon. Only what needs attention gets a colored background: a closing time, late, one attempt only.
@@ -253,3 +257,11 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 - Video controls, emails, links and the 6-digit code always stay left to right.
 - Course content follows the course language, even when the app language is different.
 - Numbers use 0-9 in both languages.
+
+## Reading time and course time (FR-73, FR-74)
+
+| Screen | What changed | Not filled in | Who |
+|---|---|---|---|
+| **Book form** | "About how long does it take to read?", in minutes or hours, from and to | The form is not saved, and the field says what to enter | Creator |
+| **Course page, book page, review page** | "About 1 to 3 hours to read" at each book. Gone from the course page once the book is finished | Older books show nothing | All |
+| **AI helper** | The time of the course, in the chat and above the sections before saving, with a note where it comes from | The creator can leave it empty | Creator |

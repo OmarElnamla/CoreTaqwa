@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/course_text.dart';
+import '../../../core/widgets/course_time.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/course_plan.dart';
 
@@ -311,6 +313,11 @@ class _CourseCard extends StatelessWidget {
               isArabic: plan.isArabic,
               style: theme.textTheme.titleMedium,
             ),
+            if (plan.minutes case final minutes?)
+              Tag(
+                icon: Icons.timer_outlined,
+                label: l10n.planTimeAbout(courseTimeText(minutes, l10n)),
+              ),
             for (final section in plan.sections)
               ExpansionTile(
                 title: CourseText(section.title, isArabic: plan.isArabic),

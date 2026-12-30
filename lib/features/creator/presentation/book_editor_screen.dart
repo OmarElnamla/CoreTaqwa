@@ -18,6 +18,7 @@ import 'creator_providers.dart';
 import 'due_field.dart';
 import 'file_source_field.dart';
 import 'number_field.dart';
+import 'reading_time_field.dart';
 
 /// A new book in a section.
 class NewBookScreen extends StatelessWidget {
@@ -62,6 +63,7 @@ class BookForm extends ConsumerStatefulWidget {
 class _BookFormState extends ConsumerState<BookForm> with SubmitState {
   final _form = GlobalKey<FormState>();
   final _source = FileSource();
+  late final _time = ReadingTimeInput(_initial?.readingTime);
   late final _initial = widget.lesson?.details;
   late final _initialPassPercent =
       '${_initial?.passPercent ?? LessonDetails.defaultPassPercent}';
@@ -79,6 +81,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
     _title.dispose();
     _passPercent.dispose();
     _source.dispose();
+    _time.dispose();
     super.dispose();
   }
 
@@ -87,6 +90,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
       _passPercent.text != _initialPassPercent ||
       _isSingleAttempt != (_initial?.isSingleAttempt ?? false) ||
       _dueAt != _initial?.dueAt?.toLocal() ||
+      _time.value != _initial?.readingTime ||
       !_source.isEmpty;
 
   Future<void> _save() async {
@@ -99,6 +103,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
       passPercent: numberFrom(_passPercent.text)!,
       isSingleAttempt: _isSingleAttempt,
       dueAt: _dueAt,
+      readingTime: _time.value,
     );
     final files = ref.read(courseFileRepositoryProvider);
     final courseId = widget.course.id;
@@ -188,6 +193,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
               decoration: InputDecoration(labelText: l10n.creatorTitle),
               validator: (value) => requiredText(value, l10n),
             ),
+            ReadingTimeField(input: _time, onChanged: () => setState(() {})),
             DueField(
               dueAt: _dueAt,
               onChanged: (value) => setState(() => _dueAt = value),

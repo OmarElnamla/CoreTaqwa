@@ -1726,6 +1726,7 @@ class FakeCoursePlanRepository implements CoursePlanRepository {
         title: plan.title,
         description: plan.description,
         isArabic: plan.isArabic,
+        minutes: plan.minutes,
       ),
     );
   }

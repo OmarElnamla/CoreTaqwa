@@ -15,6 +15,7 @@ import '../data/course_plan_repository.dart';
 import '../domain/course_plan.dart';
 import '../domain/managed_course.dart';
 import 'course_text_fields.dart';
+import 'course_time_field.dart';
 import 'creator_providers.dart';
 import 'drag_to_order.dart';
 import 'item_menu.dart';
@@ -38,6 +39,8 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   final _input = TextEditingController();
   final _title = TextEditingController();
   final _description = TextEditingController();
+  final _hours = TextEditingController();
+  final _minutes = TextEditingController();
   String? _inputError;
 
   var _messages = const <ChatMessage>[];
@@ -73,6 +76,8 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     _input.dispose();
     _title.dispose();
     _description.dispose();
+    _hours.dispose();
+    _minutes.dispose();
     super.dispose();
   }
 
@@ -148,6 +153,9 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     _plan = plan;
     _title.text = plan?.title ?? '';
     _description.text = plan?.description ?? '';
+    final minutes = plan?.minutes;
+    _hours.text = minutes == null ? '' : '${minutes ~/ 60}';
+    _minutes.text = minutes == null ? '' : '${minutes % 60}';
     _newIds = answer.newIds;
     _knownIds = {
       ...?plan?.lessons.map((lesson) => lesson.videoId),
@@ -240,8 +248,11 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     ),
   );
 
-  CoursePlan get _currentPlan =>
-      _plan!.withText(title: _title.text, description: _description.text);
+  CoursePlan get _currentPlan => _plan!.withDetails(
+    title: _title.text,
+    description: _description.text,
+    minutes: courseMinutesFrom(_hours.text, _minutes.text),
+  );
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
@@ -435,6 +446,11 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     Text(l10n.creatorDragHelp),
     CourseTitleField(controller: _title, isArabic: plan.isArabic),
     CourseDescriptionField(controller: _description, isArabic: plan.isArabic),
+    CourseTimeField(
+      hours: _hours,
+      minutes: _minutes,
+      help: plan.minutes == null || plan.isTimeFixed ? null : l10n.planTimeHelp,
+    ),
     for (final (index, section) in plan.sections.indexed)
       _PlanSectionCard(
         section: section,

@@ -324,9 +324,13 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
           for (final lesson in section.lessons)
             _ItemReview(
               title: CourseText(lesson.details.title, isArabic: isArabic),
-              subtitle: lesson.isQuiz
-                  ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
-                  : l10n.creatorQuestionCount(lesson.quiz.length),
+              subtitle: [
+                lesson.isQuiz
+                    ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
+                    : l10n.creatorQuestionCount(lesson.quiz.length),
+                if (lesson.details.readingTime case final time?)
+                  readingTimeText(time, l10n),
+              ].join('\n'),
               videoId: lesson.details.videoId,
               files: lesson.files,
               quiz: lesson.quiz,

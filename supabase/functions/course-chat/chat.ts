@@ -30,6 +30,9 @@ const maxReply = 1500;
 const maxSections = 50;
 const mostQuestions = 5;
 
+/** The database has the same limit. */
+const maxMinutes = 6000;
+
 export interface Turn {
   role: "user" | "assistant";
   text: string;
@@ -47,6 +50,8 @@ export interface Course {
   description: string;
   quizQuestions: number;
   quizWishes: string;
+  /** What the teacher said the course takes. Null: work it out. */
+  minutes: number | null;
   sections: { title: string; lessons: Lesson[] }[];
 }
 
@@ -123,6 +128,8 @@ function readCourse(value: unknown): Course {
     description: string(course.description, maxDescription),
     quizQuestions: integer(course.quiz_questions, mostQuestions),
     quizWishes: string(course.quiz_wishes, maxInstructions),
+    // Apps before 1.4.2 do not send it.
+    minutes: course.minutes ? integer(course.minutes, maxMinutes) : null,
     sections: list(course.sections, maxSections).map((item) => {
       const section = item as Record<string, unknown>;
       return {
@@ -239,6 +246,10 @@ letter. If the video title has an episode number, start with it, like "05 - ". \
 Another wording only if the teacher asks for it.
 - "teacher_wants_numbers": true only if the teacher asked you to number the \
 lessons.
+- The app works out how long the course takes from the lengths of the videos, \
+which you cannot see, and shows it. "course_minutes": -1, but the number of \
+minutes if "teacher_says" names a time for the whole course, or 0 to work it \
+out again.
 - Another program writes a quiz after each video. "quiz_questions": 0 to 5 in \
 each quiz, 3 for a new course, -1 for no change. Change it only when they ask for more, \
 fewer or no questions: easier or harder is a wish, not a number. 0 means no \
@@ -282,6 +293,7 @@ export const chatSchema = object({
     items: object({ video: { type: "integer" }, title: { type: "string" } }),
   },
   teacher_wants_numbers: { type: "boolean" },
+  course_minutes: { type: "integer" },
   quiz_questions: { type: "integer" },
   new_quiz_wish: { type: "string" },
   rewrite_quizzes: keys,
@@ -326,6 +338,12 @@ export function promptFor(request: ChatRequest, videos: Video[]): Prompt {
         language: request.language === "ar" ? "Arabic" : "English",
         title: withoutContacts(course.title),
         description: withoutContacts(course.description),
+        minutes: course.minutes ??
+          minutesFor(
+            lessonsOf(course).map((lesson) => lesson.videoId),
+            course.quizQuestions,
+            videos,
+          ),
         quiz_questions: course.quizQuestions,
         quiz_wishes: withoutContacts(course.quizWishes),
         sections: course.sections.map((section) => ({
@@ -375,6 +393,24 @@ export function replyLanguage(request: ChatRequest): "ar" | "en" {
   return request.appLanguage;
 }
 
+/**
+ * About how long the videos and quizzes take, rounded, because it is only an
+ * estimate for the teacher to check. Null when no length is known.
+ */
+export function minutesFor(
+  ids: string[],
+  questions: number,
+  videos: Video[],
+): number | null {
+  const secondsOf = new Map(videos.map((video) => [video.id, video.seconds]));
+  const seconds = ids.reduce((sum, id) => sum + (secondsOf.get(id) ?? 0), 0);
+  if (seconds === 0) return null;
+  // A learner thinks about a question for about a minute.
+  const minutes = seconds / 60 + ids.length * questions;
+  const step = minutes < 60 ? 5 : minutes < 300 ? 15 : 30;
+  return Math.min(Math.max(Math.round(minutes / step), 1) * step, maxMinutes);
+}
+
 export interface ChatAnswer {
   reply: string;
   /** Null while there is none. */
@@ -384,6 +420,9 @@ export interface ChatAnswer {
     description: string;
     quiz_questions: number;
     quiz_wishes: string;
+    minutes: number | null;
+    /** Whether the teacher named the time. */
+    is_time_fixed: boolean;
     sections: {
       title: string;
       lessons: { video_id: string; title: string; youtube_title: string }[];
@@ -403,6 +442,7 @@ interface Raw {
   leave_out: number[];
   lesson_titles: { video: number; title: string }[];
   teacher_wants_numbers: boolean;
+  course_minutes: number;
   quiz_questions: number;
   new_quiz_wish: string;
   rewrite_quizzes: number[];
@@ -513,6 +553,11 @@ export function answerFrom(
       !Number.isInteger(raw.quiz_questions)
     ? course?.quizQuestions ?? 3
     : Math.min(raw.quiz_questions, mostQuestions);
+  const fixedMinutes = raw.course_minutes > 0
+    ? Math.min(Math.round(raw.course_minutes), maxMinutes)
+    : raw.course_minutes === 0
+    ? null
+    : course?.minutes ?? null;
   // A quiz that is written again without a new wish would come out the same.
   const wish = raw.new_quiz_wish.trim() ||
     (raw.rewrite_quizzes.length > 0 && raw.quiz_questions < 0
@@ -534,6 +579,8 @@ export function answerFrom(
       description: description || (course?.description ?? ""),
       quiz_questions: questions,
       quiz_wishes: withWish(course?.quizWishes ?? "", wish),
+      minutes: fixedMinutes ?? minutesFor(inCourse, questions, videos),
+      is_time_fixed: fixedMinutes !== null,
       sections: sections.map((section) => ({
         title: section.title,
         lessons: section.ids.map((id) => ({

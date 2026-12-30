@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/supabase_guard.dart';
 import '../../../core/files/course_file.dart';
+import '../../../core/files/reading_time.dart';
 import '../../courses/data/course_repository.dart' show filesFromRows;
 import '../../courses/domain/course_intro.dart';
 import '../domain/creator_application.dart';
@@ -173,6 +174,7 @@ class SupabaseCreatorRepository implements CreatorRepository {
           'sections(id, title, position, '
           'lessons(id, title, youtube_video_id, pass_percent, position, '
           'is_book, is_media, single_attempt, due_at, '
+          'read_minutes_from, read_minutes_to, '
           'lesson_files(id, kind, title, drive_id, path, is_audio, created_at), '
           'questions(type, prompt, position, '
           'answer_choices(id, label, position), answer_keys(choice_id))))',
@@ -457,6 +459,8 @@ class SupabaseCreatorRepository implements CreatorRepository {
     'pass_percent': details.passPercent,
     'single_attempt': details.isSingleAttempt,
     'due_at': _timeValue(details.dueAt),
+    'read_minutes_from': details.readingTime?.from,
+    'read_minutes_to': details.readingTime?.to,
   };
 
   Future<void> _call(String function, Map<String, dynamic> params) =>
@@ -528,6 +532,7 @@ ManagedCourse managedCourseFromRow(Map<String, dynamic> row) => ManagedCourse(
                 isMedia: lesson['is_media'] as bool? ?? false,
                 isSingleAttempt: lesson['single_attempt'] as bool? ?? false,
                 dueAt: _time(lesson['due_at']),
+                readingTime: readingTimeFrom(lesson),
               ),
               files: filesFromRows(lesson['lesson_files']),
               quiz: [

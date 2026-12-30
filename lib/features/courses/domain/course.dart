@@ -1,4 +1,5 @@
 import '../../../core/files/course_file.dart';
+import '../../../core/files/reading_time.dart';
 import '../../../core/widgets/account_badge.dart';
 import 'course_intro.dart';
 
@@ -212,6 +213,7 @@ class Lesson {
     this.isMedia = false,
     this.files = const [],
     this.dueAt,
+    this.readingTime,
     this.progress = const LessonProgress(),
   });
 
@@ -230,6 +232,9 @@ class Lesson {
 
   /// When it should be finished. It stays open afterwards.
   final DateTime? dueAt;
+
+  /// Only for a book.
+  final ReadingTime? readingTime;
   final LessonProgress progress;
 
   bool get isQuiz => videoId == null && !isBook && !isMedia;
@@ -251,6 +256,7 @@ class Lesson {
     isMedia: isMedia,
     files: files,
     dueAt: dueAt,
+    readingTime: readingTime,
     progress: progress,
   );
 }
