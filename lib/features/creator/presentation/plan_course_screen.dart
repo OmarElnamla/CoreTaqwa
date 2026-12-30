@@ -23,6 +23,17 @@ import 'lesson_drop_area.dart';
 import 'plan_chat_view.dart';
 import 'plan_quiz_screen.dart';
 
+/// Everything that an answer of the AI can change.
+typedef _Snapshot = ({
+  List<ChatMessage> messages,
+  String question,
+  CoursePlan? plan,
+  Set<String> knownIds,
+  List<String> newIds,
+  Set<String> quizDone,
+  Set<String> tooLittle,
+});
+
 /// The AI helper: a chat that builds a course, then a page to check and save it.
 class PlanCourseScreen extends ConsumerStatefulWidget {
   const PlanCourseScreen({super.key});
@@ -44,6 +55,9 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
   String? _inputError;
 
   var _messages = const <ChatMessage>[];
+
+  /// What the course was before each answer of the AI, the latest last.
+  final _undo = <_Snapshot>[];
 
   /// Null until the AI has built a course.
   CoursePlan? _plan;
@@ -123,7 +137,19 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
                 ...links.videoIds,
               }).toList(),
             );
-        if (mounted) setState(() => _use(answer, plan, l10n));
+        if (!mounted) return;
+        setState(() {
+          _undo.add((
+            messages: before,
+            question: text,
+            plan: plan,
+            knownIds: _knownIds,
+            newIds: _newIds,
+            quizDone: _quizDone,
+            tooLittle: _tooLittle,
+          ));
+          _use(answer, plan, l10n);
+        });
       } catch (_) {
         // The message goes back, so that nothing has to be typed again.
         if (mounted) {
@@ -150,12 +176,7 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         isMine: false,
       ),
     ];
-    _plan = plan;
-    _title.text = plan?.title ?? '';
-    _description.text = plan?.description ?? '';
-    final minutes = plan?.minutes;
-    _hours.text = minutes == null ? '' : '${minutes ~/ 60}';
-    _minutes.text = minutes == null ? '' : '${minutes % 60}';
+    _showPlan(plan);
     _newIds = answer.newIds;
     _knownIds = {
       ...?plan?.lessons.map((lesson) => lesson.videoId),
@@ -167,6 +188,30 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     _tooLittle = _tooLittle.difference(rewrite);
     _quizFailure = null;
   }
+
+  void _showPlan(CoursePlan? plan) {
+    _plan = plan;
+    _title.text = plan?.title ?? '';
+    _description.text = plan?.description ?? '';
+    final minutes = plan?.minutes;
+    _hours.text = minutes == null ? '' : '${minutes ~/ 60}';
+    _minutes.text = minutes == null ? '' : '${minutes % 60}';
+  }
+
+  /// Back to before the last message, which can then be written differently.
+  void _undoLast() => setState(() {
+    final old = _undo.removeLast();
+    _messages = old.messages;
+    _input.text = old.question;
+    _showPlan(old.plan);
+    _knownIds = old.knownIds;
+    _newIds = old.newIds;
+    _quizDone = old.quizDone;
+    _tooLittle = old.tooLittle;
+    _waiting = const [];
+    _quizFailure = null;
+    failure = null;
+  });
 
   Future<void> _review() async {
     final plan = _plan!;
@@ -277,6 +322,7 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
     if (confirmed && mounted) {
       setState(() {
         _plan = null;
+        _undo.clear();
         _messages = const [];
         _knownIds = const {};
         _newIds = const [];
@@ -416,6 +462,7 @@ class _PlanCourseScreenState extends ConsumerState<PlanCourseScreen>
         onSend: _send,
         onReview: _review,
         onStartAgain: _startAgain,
+        onUndo: _undo.isEmpty ? null : _undoLast,
         onReport: _report,
       ),
     );

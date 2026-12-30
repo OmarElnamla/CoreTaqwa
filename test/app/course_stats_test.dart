@@ -88,4 +88,38 @@ void main() {
     );
     expect(find.text(app.l10n.statsEmpty), findsOneWidget);
   });
+
+  testInBothLanguages('the hardest questions', (tester, language) async {
+    final (app, id) = await open(tester, language);
+    app.creator.hardQuestions[id] = [
+      (
+        prompt: 'What is 2 + 2?',
+        lessonTitle: 'Numbers',
+        learnerCount: 8,
+        wrongPercent: 75,
+      ),
+    ];
+    await app.start();
+    await app.tap(app.l10n.navCreate);
+    await app.tap('My course');
+    await app.tap(app.l10n.statsTitle);
+    await tester.scrollUntilVisible(find.text('What is 2 + 2?'), 100);
+    expect(find.text('What is 2 + 2?'), findsOneWidget);
+    expect(find.textContaining(app.l10n.statsWrong(75, 8)), findsOneWidget);
+  });
+
+  testInBothLanguages('a course can be copied', (tester, language) async {
+    final (app, id) = await open(tester, language);
+    await app.start();
+    await app.tap(app.l10n.navCreate);
+    await app.tap('My course');
+    await app.tap(app.l10n.creatorCopy);
+    expect(find.text(app.l10n.creatorCopyBody), findsOneWidget);
+    await app.tap(app.l10n.creatorCopyConfirm);
+    expect(app.creator.copied, [id]);
+    expect(find.text('My course (copy)'), findsOneWidget);
+    await app.back();
+    expect(find.text('My course'), findsOneWidget);
+    expect(find.text('My course (copy)'), findsOneWidget);
+  });
 }

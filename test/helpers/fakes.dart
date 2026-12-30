@@ -906,6 +906,25 @@ class FakeCreatorRepository implements CreatorRepository {
   /// Numbers and learners by course ID.
   final stats = <String, CourseStats>{};
   final learners = <String, List<CourseLearner>>{};
+  final hardQuestions = <String, List<HardQuestion>>{};
+
+  /// The courses that were copied.
+  final copied = <String>[];
+
+  @override
+  Future<List<HardQuestion>> fetchHardQuestions(String courseId) async {
+    if (statsFailure case final failure?) throw failure;
+    return hardQuestions[courseId] ?? const [];
+  }
+
+  @override
+  Future<String> copyCourse(String courseId) async {
+    _maybeFail();
+    copied.add(courseId);
+    return createCourse(
+      const CourseDetails(title: 'My course (copy)', isArabic: false),
+    );
+  }
 
   /// Makes the numbers and learners fail, until it is set back to null.
   AppFailure? statsFailure;

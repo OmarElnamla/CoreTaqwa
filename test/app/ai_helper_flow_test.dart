@@ -299,4 +299,30 @@ void main() {
     await app.tap(l10n.reportDismiss);
     expect(app.moderation.reports, isEmpty);
   });
+
+  testInBothLanguages('the last change can be taken back', (
+    tester,
+    language,
+  ) async {
+    final app = await openHelper(tester, language);
+    final l10n = app.l10n;
+    expect(find.text(l10n.chatUndo), findsNothing);
+    await app.say('Make a course $_playlist');
+    app.plans.answers.add(
+      ChatAnswer(reply: 'Changed', plan: _plan('Other title', ['One'])),
+    );
+    await app.say('Change everything');
+    expect(find.text('Other title'), findsOneWidget);
+
+    await app.tap(l10n.chatUndo);
+    expect(find.text('Stories'), findsOneWidget);
+    expect(find.text('Other title'), findsNothing);
+    expect(find.text('Changed'), findsNothing);
+    // The message can be written differently.
+    expect(find.text('Change everything'), findsOneWidget);
+
+    await app.tap(l10n.chatUndo);
+    expect(find.text('Stories'), findsNothing);
+    expect(find.text(l10n.chatUndo), findsNothing);
+  });
 }

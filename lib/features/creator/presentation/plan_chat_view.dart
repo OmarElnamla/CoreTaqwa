@@ -23,6 +23,7 @@ class PlanChatView extends StatefulWidget {
     required this.onReview,
     required this.onStartAgain,
     required this.onReport,
+    required this.onUndo,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class PlanChatView extends StatefulWidget {
   final VoidCallback onReview;
   final VoidCallback onStartAgain;
   final VoidCallback onReport;
+
+  /// Null while there is nothing to take back.
+  final VoidCallback? onUndo;
 
   @override
   State<PlanChatView> createState() => _PlanChatViewState();
@@ -140,6 +144,15 @@ class _PlanChatViewState extends State<PlanChatView> {
                           FailureText(failure),
                         if (widget.plan case final plan? when !widget.busy)
                           _CourseCard(plan: plan, onReview: widget.onReview),
+                        if (widget.onUndo case final onUndo? when !widget.busy)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed: onUndo,
+                              icon: const Icon(Icons.undo),
+                              label: Text(l10n.chatUndo),
+                            ),
+                          ),
                       ],
                     ),
                   ),

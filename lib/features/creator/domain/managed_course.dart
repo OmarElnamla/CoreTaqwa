@@ -372,6 +372,14 @@ class CourseStats {
   final int entered;
 }
 
+/// A question that many learners got wrong at their first try.
+typedef HardQuestion = ({
+  String prompt,
+  String lessonTitle,
+  int learnerCount,
+  int wrongPercent,
+});
+
 /// A learner with an account, as the creator of the course sees them.
 class CourseLearner {
   const CourseLearner({

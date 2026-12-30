@@ -13,6 +13,7 @@ import '../../../core/widgets/list_group.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tag.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../data/creator_repository.dart';
 import '../domain/course_plan.dart';
@@ -158,6 +159,26 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
     );
     if (!confirmed || !mounted) return;
     if (await submit(_controller.delete) && mounted) context.go(Routes.create);
+  }
+
+  Future<void> _copy() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showConfirmation(
+      context,
+      title: l10n.creatorCopy,
+      body: l10n.creatorCopyBody,
+      confirm: l10n.creatorCopyConfirm,
+    );
+    if (!confirmed || !mounted) return;
+    late final String id;
+    final done = await submit(
+      () async =>
+          id = await ref.read(ownCoursesProvider.notifier).copy(_course.id),
+    );
+    if (!done || !mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(l10n.creatorCopied)));
+    context.go(Routes.editCourse(id));
   }
 
   Future<void> _editGroup() async {
@@ -325,6 +346,14 @@ class _CourseEditorState extends ConsumerState<_CourseEditor> with SubmitState {
               trailing: canEdit ? const Icon(Icons.chevron_right) : null,
               onTap: canEdit && !busy ? _editGroup : null,
             ),
+            // Admins read the courses of others here too, but copy only theirs.
+            if (_course.creatorId == ref.watch(currentUserIdProvider))
+              ListTile(
+                leading: const Icon(Icons.copy_outlined),
+                title: Text(l10n.creatorCopy),
+                enabled: !busy,
+                onTap: _copy,
+              ),
           ],
         ),
         if (canEdit &&

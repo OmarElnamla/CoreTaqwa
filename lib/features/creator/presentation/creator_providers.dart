@@ -47,6 +47,13 @@ class OwnCourses extends PagedNotifier<OwnCourse> {
     return id;
   }
 
+  /// Returns the ID of the new course.
+  Future<String> copy(String courseId) async {
+    final id = await ref.read(creatorRepositoryProvider).copyCourse(courseId);
+    if (ref.mounted) ref.invalidateSelf();
+    return id;
+  }
+
   /// Saves what the AI helper suggested. Returns the ID of the new course.
   Future<String> createPlanned(CoursePlan plan) async {
     final id = await ref.read(coursePlanRepositoryProvider).save(plan);
@@ -60,6 +67,13 @@ final courseStatsProvider = FutureProvider.autoDispose
     .family<CourseStats, String>(
       (ref, courseId) =>
           ref.watch(creatorRepositoryProvider).fetchStats(courseId),
+    );
+
+/// What learners get wrong most, by course ID.
+final hardQuestionsProvider = FutureProvider.autoDispose
+    .family<List<HardQuestion>, String>(
+      (ref, courseId) =>
+          ref.watch(creatorRepositoryProvider).fetchHardQuestions(courseId),
     );
 
 /// The learners of a course, by course ID.

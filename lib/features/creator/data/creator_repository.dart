@@ -98,6 +98,12 @@ abstract interface class CreatorRepository {
   /// Only for the creator of the course and admins.
   Future<CourseStats> fetchStats(String courseId);
 
+  /// The hardest first. Only questions that at least 3 learners answered.
+  Future<List<HardQuestion>> fetchHardQuestions(String courseId);
+
+  /// Makes a draft from an own course. Returns the ID of the new course.
+  Future<String> copyCourse(String courseId);
+
   /// Learners with an account, the most recently active first.
   Future<List<CourseLearner>> fetchLearners(
     String courseId, {
@@ -369,6 +375,29 @@ class SupabaseCreatorRepository implements CreatorRepository {
       entered: row['entered'] as int,
     );
   });
+
+  @override
+  Future<List<HardQuestion>> fetchHardQuestions(String courseId) =>
+      guardSupabase(() async {
+        final rows = await _client.rpc<List<dynamic>>(
+          'get_hardest_questions',
+          params: {'p_course_id': courseId},
+        );
+        return [
+          for (final row in rows.cast<Map<String, dynamic>>())
+            (
+              prompt: row['prompt'] as String,
+              lessonTitle: row['lesson_title'] as String,
+              learnerCount: row['learner_count'] as int,
+              wrongPercent: row['wrong_percent'] as int,
+            ),
+        ];
+      });
+
+  @override
+  Future<String> copyCourse(String courseId) => guardSupabase(
+    () => _client.rpc<String>('copy_course', params: {'p_course_id': courseId}),
+  );
 
   @override
   Future<List<CourseLearner>> fetchLearners(

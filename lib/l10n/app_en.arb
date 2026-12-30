@@ -1421,5 +1421,23 @@
   "notePrivate": "Only you can see it in the app",
   "noteDeleteTitle": "Delete this note?",
   "noteDeleteBody": "This cannot be undone.",
-  "noteUnavailable": "This lesson is not available now"
+  "noteUnavailable": "This lesson is not available now",
+  "chatUndo": "Undo last change",
+  "statsHardest": "Hardest questions",
+  "statsHardestEmpty": "Nothing to show yet. A question appears here when at least 3 learners answered it and someone got it wrong.",
+  "statsWrong": "{percent}% wrong at the first try, {count} learners",
+  "@statsWrong": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "creatorCopy": "Copy this course",
+  "creatorCopyBody": "This makes a new draft with the same lessons and quizzes. Finish days, opening times, the certificate, the cover and files uploaded from a phone are not copied. Files from Google Drive are.",
+  "creatorCopyConfirm": "Copy",
+  "creatorCopied": "This is the copy. You can change it now."
 }
