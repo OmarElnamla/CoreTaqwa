@@ -7,7 +7,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - Phase 0 (design): approved.
 - Phase 1 (foundation): done.
 - Phase 2 (courses and video): done. Known limits are in `docs/phase-2-checklist.md`.
-- Lessons are never locked (Q1), except behind an entrance exam that the owner asked for (FR-58), and the player is `youtube_player` (Q3).
+- Lessons are never locked (Q1), except behind an entrance exam (FR-58) or a quiz that the creator made a condition for going on (FR-76), both asked for by the owner, and the player is `youtube_player` (Q3).
 - Phase 3 (quizzes): built. Open points are in `docs/phase-3-checklist.md`.
 - Phase 4 (creator tools and moderation): built. Open points are in `docs/phase-4-checklist.md`. Editing a published course sends it back to draft (Q2).
 - Phase 5 (launch): built. What the owner must do is in `docs/launch.md`, open points are in `docs/phase-5-checklist.md`.
@@ -22,6 +22,7 @@ A Coursera-like mobile app. Creators build courses from YouTube links; learners 
 - After Phase 12: the AI helper is a chat (FR-72): built. See `docs/ai-helper.md`.
 - After Phase 12: layouts for tablets and landscape, quieter facts, touch feedback: built. See "Wide screens" in `docs/screens.md`.
 - After Phase 12: a reading time for books (FR-73), a course time suggested by the AI helper (FR-74), and cropping of pictures (FR-75): built. See `docs/ai-helper.md` for the time.
+- After Phase 12: quizzes that must be passed before the rest of the course appears (FR-76): built. The YouTube risk is under "Q1 in detail" in `docs/requirements.md`.
 - Work on one phase only, then stop. Update this section and `progress/` when a phase ends.
 
 ## Read first

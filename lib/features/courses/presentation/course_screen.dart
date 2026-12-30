@@ -34,6 +34,7 @@ import '../domain/course.dart';
 import '../domain/group_link.dart';
 import 'course_hero.dart';
 import 'course_providers.dart';
+import 'locked_rest.dart';
 
 /// A course's description and its lessons. Every lesson can be opened.
 class CourseScreen extends ConsumerWidget {
@@ -181,7 +182,7 @@ class _CourseBody extends StatelessWidget {
         _LockedSections(course: course, opensAt: opensAt)
       else if (course.needsEntranceExam)
         _EntranceExam(course: course)
-      else
+      else ...[
         for (final section in course.sections) ...[
           const SizedBox(height: Spacing.lg),
           CourseText(
@@ -202,6 +203,8 @@ class _CourseBody extends StatelessWidget {
             ],
           ),
         ],
+        LockedRest(course: course),
+      ],
       if (course.opensAt == null)
         ReviewsSection(course: course, location: location),
       const SizedBox(height: Spacing.lg),
@@ -345,7 +348,10 @@ class _CourseIntro extends ConsumerWidget {
         ],
         if (course.isStarted) ...[
           const SizedBox(height: Spacing.lg),
-          ProgressSummary(done: done, total: course.lessons.length),
+          ProgressSummary(
+            done: done,
+            total: course.lessons.length + course.hiddenCount,
+          ),
         ],
         if (course.nextLesson == null && course.lessons.isNotEmpty) ...[
           const SizedBox(height: Spacing.sm),
@@ -574,6 +580,7 @@ class _EntranceExam extends StatelessWidget {
         const SizedBox(height: Spacing.lg),
         QuizSection(
           lessonId: entranceExamKey(course.id),
+          courseId: course.id,
           isArabic: course.isArabic,
           progress: const LessonProgress(),
           hasVideo: false,

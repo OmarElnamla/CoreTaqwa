@@ -451,6 +451,7 @@ Check `user_id <> creator_id`. Index: `(creator_id)`.
 
 ### Phase 12 tables
 
+- `lessons.unlocks_next` (FR-76): everything after this item stays hidden until its quiz is passed. `private.is_reached` decides, and is used by the read policies of `sections` and `lessons` (questions, choices and files follow the lessons) and by `private.is_published_lesson`, which guards progress and answers. The computed field `courses.hidden_items` tells the app only how many items are still hidden.
 - `lessons.read_minutes_from`, `lessons.read_minutes_to` (FR-73): about how long a book takes to read, in minutes, at most 6000. Both or none, and only for a book. Books from before FR-73 have none.
 - `create_planned_course` takes `minutes`, the course time that the creator accepted (FR-74). The lengths of the videos are never sent to the database.
 - `lessons.is_media`: a lesson with own files and without YouTube. `lesson_files.is_audio`: sound or video. For uploads the database sets it from the ending.

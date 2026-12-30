@@ -42,7 +42,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-16** Videos play inside the app in the official embedded YouTube player.
 - **FR-17** A lesson counts as watched when at least 90% of the video's seconds were actually played. Skipped parts do not count. Watching the same part twice counts once.
 - **FR-18** A lesson is complete when it is watched and its quiz, if any, is passed. Completion is permanent.
-- **FR-19** Lessons are never locked. The course page highlights the next lesson to watch. (Q1, option A). One exception, chosen by the owner: an entrance exam (FR-58) hides the lessons of a course until it is passed.
+- **FR-19** Lessons are never locked. The course page highlights the next lesson to watch. (Q1, option A). Two exceptions, chosen by the owner: an entrance exam (FR-58) hides the lessons of a course until it is passed, and a quiz can hide what comes after it (FR-76).
 - **FR-20** My Learning lists the courses the user has started, with progress.
 - **FR-38** Home has a search field. It looks in course titles, creator nicknames, lesson titles and descriptions, and shows the best match first. It forgives small typos, words in another order, half typed words, and the different ways to write Arabic (vowel marks, alef, hamza, teh marbuta, "ال").
 - **FR-39** Home and the search can be limited to Arabic or English courses. FR-45 adds the only other filter.
@@ -103,6 +103,7 @@ Items marked **[Q1]** to **[Q5]** depend on an open question listed at the end o
 - **FR-71** The app shows "Admin" or "Trusted" next to the nickname wherever others see a creator or reviewer: Home, course page, reviews and profile page.
 - **FR-73** A creator says about how long a book takes to read, as a range such as 1 to 3 hours. It is required in the app for every book that is added or changed, and learners see it in the course and on the page of the book.
 - **FR-74** The AI helper suggests how long the whole course takes, from the lengths of its videos and one minute for each quiz question, rounded. The creator checks and can change it, by hand or in the chat.
+- **FR-76** A creator can make the quiz of a lesson, a book or a separate quiz a condition for going on. It is off by default. Until a learner passes it, everything after it in the course stays hidden, also the names of later sections, and the server refuses progress and answers there. The app says which quiz to pass and how many items follow. Whoever was already further when the creator turns it on keeps what they had. The creator and admins see everything. With "One attempt only", failing is final, and the app warns the creator.
 - **FR-75** Before a profile picture or course cover is saved, the user can move, zoom and turn it inside a frame.
 - **FR-72** The AI helper is a chat in Arabic and English. The creator writes in their own words, also in dialect: describes a plan, pastes links, asks why, and changes any part of the course by asking. The AI does what is asked, asks back when something is unclear, and leaves the rest as it is, including changes made by hand. It takes a video out only when asked, and does not answer questions about the subject itself, above all religious ones. It cannot search YouTube, save or publish. The conversation is not saved. 30 messages per creator in 24 hours.
 - **FR-28** A creator submits a course for review. The course cannot be edited while it is waiting. The creator can withdraw it.
@@ -240,5 +241,7 @@ Our reading, which is not legal advice: requiring 90% of video A before video B 
 | A (recommended) | All lessons open. Completion still needs 90% watched and the quiz passed. The app highlights the next lesson. | Low |
 | B | Passing the quiz unlocks the next lesson. Watching is tracked but not required. | Unclear |
 | C | Locking exactly as specified. | YouTube could block the app's player access |
+
+The owner later asked for two locks that a creator can turn on: entrance exams (FR-58) and option B as a choice for single quizzes (FR-76). Both are off by default. The risk in the table applies to courses that use them. Ask YouTube before using them in public courses.
 
 The database design is the same for all three. Only one server function and the lesson list change.

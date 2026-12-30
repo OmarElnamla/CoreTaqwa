@@ -417,7 +417,8 @@ class FakeCourseRepository implements CourseRepository {
         .where((course) => course.id == id)
         .firstOrNull
         ?.withProgress(_progress.saved);
-    if (course == null || !course.hasEntranceExam) return course;
+    if (course == null) return null;
+    if (!course.hasEntranceExam) return _untilGate(course);
     final isIn = entered.contains(id);
     // As the server: no lessons before the entrance exam is passed.
     return Course(
@@ -435,6 +436,40 @@ class FakeCourseRepository implements CourseRepository {
             title: section.title,
             lessons: isIn ? section.lessons : const [],
           ),
+      ],
+    );
+  }
+
+  /// Lessons whose quiz must be passed before anything after them appears.
+  final gates = <String>{};
+
+  Course _untilGate(Course course) {
+    final all = course.lessons;
+    final gate = all.indexWhere(
+      (lesson) =>
+          gates.contains(lesson.id) &&
+          _progress.openQuizzes.contains(lesson.id),
+    );
+    if (gate < 0) return course;
+    final seen = {for (final lesson in all.take(gate + 1)) lesson.id};
+    return Course(
+      id: course.id,
+      title: course.title,
+      description: course.description,
+      isArabic: course.isArabic,
+      creatorId: course.creatorId,
+      creatorNickname: course.creatorNickname,
+      hiddenCount: all.length - gate - 1,
+      sections: [
+        for (final section in course.sections)
+          if (section.lessons.any((lesson) => seen.contains(lesson.id)))
+            Section(
+              title: section.title,
+              lessons: [
+                for (final lesson in section.lessons)
+                  if (seen.contains(lesson.id)) lesson,
+              ],
+            ),
       ],
     );
   }

@@ -22,6 +22,7 @@ import '../../quizzes/presentation/quiz_controller.dart';
 /// lesson has no quiz.
 class QuizSection extends ConsumerStatefulWidget {
   const QuizSection({
+    required this.courseId,
     required this.lessonId,
     required this.isArabic,
     required this.progress,
@@ -41,6 +42,9 @@ class QuizSection extends ConsumerStatefulWidget {
 
   /// The quiz is below a book.
   final bool isBook;
+
+  /// Loaded again after passing, because more of it may appear.
+  final String courseId;
 
   @override
   ConsumerState<QuizSection> createState() => _QuizSectionState();
@@ -84,6 +88,10 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
       if (before?.value != null && !isDone(before) && isDone(after)) {
         unawaited(HapticFeedback.mediumImpact());
         _showTop();
+      }
+      final isPassed = after.value?.result?.isPassed ?? false;
+      if (isPassed && !(before?.value?.result?.isPassed ?? false)) {
+        ref.invalidate(courseProvider(widget.courseId));
       }
     });
     final value = ref.watch(provider);
@@ -147,10 +155,8 @@ class _QuizSectionState extends ConsumerState<QuizSection> {
             isArabic: widget.isArabic,
             onCheck: () {
               ref.invalidate(provider);
-              // The lessons open after the creator accepted the answers.
-              if (entranceCourseId(widget.lessonId) case final courseId?) {
-                ref.invalidate(courseProvider(courseId));
-              }
+              // More may open after the creator accepted the answers.
+              ref.invalidate(courseProvider(widget.courseId));
             },
             onRetry: () {
               controller.restart();

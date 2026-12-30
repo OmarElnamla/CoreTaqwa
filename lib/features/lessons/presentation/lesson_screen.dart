@@ -21,6 +21,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../courses/data/course_file_repository.dart';
 import '../../courses/domain/course.dart';
 import '../../courses/presentation/course_providers.dart';
+import '../../courses/presentation/locked_rest.dart';
 import '../../quizzes/presentation/quiz_controller.dart';
 import '../domain/watch_tracker.dart';
 import 'book_progress_controller.dart';
@@ -147,12 +148,14 @@ class _QuizBody extends ConsumerWidget {
         const SizedBox(height: Spacing.lg),
         QuizSection(
           lessonId: lesson.id,
+          courseId: course.id,
           isArabic: course.isArabic,
           progress: progress,
           hasVideo: false,
         ),
         _NextButton(
-          next: course.lessonAfter(lesson.id),
+          course: course,
+          lesson: lesson,
           courseLocation: courseLocation,
         ),
       ],
@@ -250,13 +253,15 @@ class _BookBody extends ConsumerWidget {
         ),
         QuizSection(
           lessonId: lesson.id,
+          courseId: course.id,
           isArabic: course.isArabic,
           progress: progress,
           hasVideo: false,
           isBook: true,
         ),
         _NextButton(
-          next: course.lessonAfter(lesson.id),
+          course: course,
+          lesson: lesson,
           courseLocation: courseLocation,
         ),
       ],
@@ -284,18 +289,24 @@ class _Due extends StatelessWidget {
   };
 }
 
-/// Opens the next lesson or quiz. Shows nothing after the last one.
+/// Opens the next lesson or quiz, or says which quiz to pass first. Shows
+/// nothing after the last one.
 class _NextButton extends StatelessWidget {
-  const _NextButton({required this.next, required this.courseLocation});
+  const _NextButton({
+    required this.course,
+    required this.lesson,
+    required this.courseLocation,
+  });
 
-  final Lesson? next;
+  final Course course;
+  final Lesson lesson;
   final String courseLocation;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final next = this.next;
-    if (next == null) return const SizedBox.shrink();
+    final next = course.lessonAfter(lesson.id);
+    if (next == null) return LockedRest(course: course);
     return Padding(
       padding: const EdgeInsets.only(top: Spacing.lg),
       child: OutlinedButton(
@@ -451,12 +462,14 @@ class _LessonBodyState extends ConsumerState<_LessonBody> {
       ),
       QuizSection(
         lessonId: lesson.id,
+        courseId: widget.course.id,
         isArabic: widget.course.isArabic,
         progress: progress,
         hasVideo: true,
       ),
       _NextButton(
-        next: widget.course.lessonAfter(lesson.id),
+        course: widget.course,
+        lesson: lesson,
         courseLocation: widget.courseLocation,
       ),
     ];

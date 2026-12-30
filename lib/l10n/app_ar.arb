@@ -764,5 +764,10 @@
   "bookTimeHours": "{to, plural, two{من ساعة إلى ساعتين} few{من {from} إلى {to} ساعات} other{من {from} إلى {to} ساعة}}",
   "bookTimeMinutes": "{to, plural, two{من دقيقة إلى دقيقتين} few{من {from} إلى {to} دقائق} other{من {from} إلى {to} دقيقة}}",
   "planTimeHelp": "حسبها المساعد من طول الفيديوهات والاختبارات. عدّلها إن كان طلابك يحتاجون وقتًا أطول أو أقصر.",
-  "planTimeAbout": "المدة التقريبية: {time}"
+  "planTimeAbout": "المدة التقريبية: {time}",
+  "creatorUnlocksNext": "النجاح شرط للانتقال",
+  "creatorUnlocksNextHelp": "يبقى كل ما بعد هذا الاختبار مخفيًا حتى ينجح فيه المتعلم.",
+  "creatorUnlocksNextOnce": "مع خيار «محاولة واحدة فقط» لن يستطيع من لا ينجح المتابعة أبدًا.",
+  "creatorGateWithoutQuiz": "يوجد عنصر نجاحه شرط للانتقال، لكنه بلا أسئلة بعد.",
+  "courseNextLocked": "{count, plural, one{انجح في اختبار «{title}» ليظهر عنصر آخر.} two{انجح في اختبار «{title}» ليظهر عنصران آخران.} few{انجح في اختبار «{title}» لتظهر {count} عناصر أخرى.} many{انجح في اختبار «{title}» ليظهر {count} عنصرًا آخر.} other{انجح في اختبار «{title}» ليظهر {count} عنصر آخر.}}"
 }

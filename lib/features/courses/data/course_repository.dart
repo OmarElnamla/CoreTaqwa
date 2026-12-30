@@ -128,7 +128,7 @@ class SupabaseCourseRepository implements CourseRepository {
         .select(
           'id, title, description, language, creator_id, '
           'trailer_video_id, opens_at:upcoming_at, closes_at, estimated_minutes, '
-          'has_group, group:course_groups(link), '
+          'has_group, hidden_items, group:course_groups(link), '
           'creator:profiles!courses_creator_id_fkey(nickname), '
           'entrance_questions(id), entrance_passes(user_id), '
           'intro:course_intros(color, tagline, audience, outcomes, cover_path), '
@@ -198,6 +198,7 @@ Course courseFromRow(Map<String, dynamic> row) => Course(
   hasEntranceExam: _hasRows(row['entrance_questions']),
   // RLS limits passes to the user's own.
   hasEntered: row['has_entered'] as bool? ?? _hasRows(row['entrance_passes']),
+  hiddenCount: row['hidden_items'] as int? ?? 0,
   intro: switch (row['intro']) {
     final Map<String, dynamic> intro => CourseIntro.fromRow(intro),
     _ => null,

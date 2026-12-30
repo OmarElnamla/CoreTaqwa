@@ -265,3 +265,12 @@ Muted blue-green, pale surfaces, thin lines, no shadows or gradients. The star p
 | **Book form** | "About how long does it take to read?", in minutes or hours, from and to | The form is not saved, and the field says what to enter | Creator |
 | **Course page, book page, review page** | "About 1 to 3 hours to read" at each book. Gone from the course page once the book is finished | Older books show nothing | All |
 | **AI helper** | The time of the course, in the chat and above the sections before saving, with a note where it comes from | The creator can leave it empty | Creator |
+
+## Quizzes that open the rest (FR-76)
+
+| Screen | What changed | Who |
+|---|---|---|
+| **Lesson, book and quiz form** | A switch "Must be passed to go on", with a warning when "One attempt only" is on too | Creator |
+| **Course editor, review page** | The same words at the item | Creator, admin |
+| **Course page** | Nothing after the quiz is shown, only a lock and "Pass the quiz in ... and 3 more items appear" | All |
+| **Lesson, book and quiz page** | The same line instead of "Next lesson", until the quiz is passed. Then the button appears by itself | All |

@@ -1345,5 +1345,20 @@
         "type": "String"
       }
     }
+  },
+  "creatorUnlocksNext": "Must be passed to go on",
+  "creatorUnlocksNextHelp": "Everything after this quiz stays hidden until the learner passes it.",
+  "creatorUnlocksNextOnce": "With \"One attempt only\", whoever fails can never go on.",
+  "creatorGateWithoutQuiz": "An item that must be passed to go on has no questions yet.",
+  "courseNextLocked": "{count, plural, one{Pass the quiz in \"{title}\" and 1 more item appears.} other{Pass the quiz in \"{title}\" and {count} more items appear.}}",
+  "@courseNextLocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

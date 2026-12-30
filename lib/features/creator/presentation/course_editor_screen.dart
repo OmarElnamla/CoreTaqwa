@@ -544,6 +544,7 @@ class _SectionCard extends StatelessWidget {
                       lesson.isQuiz
                           ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
                           : l10n.creatorQuestionCount(lesson.quiz.length),
+                      if (lesson.details.unlocksNext) l10n.creatorUnlocksNext,
                       if (lesson.recordings.isNotEmpty)
                         l10n.recordingCount(lesson.recordings.length),
                       if (lesson.details.dueAt case final dueAt?)
@@ -631,6 +632,8 @@ class _ProblemList extends StatelessWidget {
                     CourseProblem.missingAnswer => l10n.creatorMissingAnswer,
                     CourseProblem.certificateWithoutQuiz =>
                       l10n.creatorCertificateWithoutQuiz,
+                    CourseProblem.gateWithoutQuiz =>
+                      l10n.creatorGateWithoutQuiz,
                     CourseProblem.closingPassed => l10n.creatorClosingPassed,
                   }),
               ],

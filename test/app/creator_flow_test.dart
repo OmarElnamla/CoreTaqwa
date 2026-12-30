@@ -226,8 +226,13 @@ void main() {
     // Another video works, and Arabic digits are understood.
     await app.type(l10n.creatorLink, 'https://youtu.be/yI-8QHpGIP4');
     await app.type(l10n.creatorPassMark, '٨٠');
+    await app.tap(l10n.creatorUnlocksNext);
+    await tester.pumpAndSettle();
+    expect(find.textContaining(l10n.creatorUnlocksNextOnce), findsNothing);
     await app.tap(l10n.quizSingleAttempt);
     await tester.pumpAndSettle();
+    // Failing would be final.
+    expect(find.textContaining(l10n.creatorUnlocksNextOnce), findsOneWidget);
     app.creator.nextFailure = const OfflineFailure();
     await app.tap(l10n.commonSave);
     expect(find.text(l10n.errorOffline), findsOneWidget);
@@ -235,6 +240,7 @@ void main() {
     expect(saved().details.videoId, 'yI-8QHpGIP4');
     expect(saved().details.passPercent, 80);
     expect(saved().details.isSingleAttempt, isTrue);
+    expect(saved().details.unlocksNext, isTrue);
   });
 
   testInBothLanguages('editing a published course takes it off Home', (

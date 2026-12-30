@@ -328,6 +328,7 @@ class _ReviewState extends ConsumerState<_Review> with SubmitState {
                 lesson.isQuiz
                     ? l10n.creatorSeparateQuizCount(lesson.quiz.length)
                     : l10n.creatorQuestionCount(lesson.quiz.length),
+                if (lesson.details.unlocksNext) l10n.creatorUnlocksNext,
                 if (lesson.details.readingTime case final time?)
                   readingTimeText(time, l10n),
               ].join('\n'),

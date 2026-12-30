@@ -19,6 +19,7 @@ import 'creator_providers.dart';
 import 'due_field.dart';
 import 'file_source_field.dart';
 import 'number_field.dart';
+import 'unlocks_next_field.dart';
 import 'video_link_field.dart';
 
 /// Title, video and pass mark of a new or existing lesson. A separate quiz has
@@ -118,6 +119,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
   late final _link = TextEditingController(text: _initialLink);
   late final _passPercent = TextEditingController(text: _initialPassPercent);
   late var _isSingleAttempt = _initial?.isSingleAttempt ?? false;
+  late var _unlocksNext = _initial?.unlocksNext ?? false;
   late DateTime? _dueAt = _initial?.dueAt?.toLocal();
   final _video = _NewFile(isAudio: false);
   final _audio = _NewFile(isAudio: true);
@@ -146,6 +148,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       _link.text != _initialLink ||
       _passPercent.text != _initialPassPercent ||
       _isSingleAttempt != (_initial?.isSingleAttempt ?? false) ||
+      _unlocksNext != (_initial?.unlocksNext ?? false) ||
       _newFiles.isNotEmpty ||
       _dueAt != _initial?.dueAt?.toLocal();
 
@@ -159,6 +162,7 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
       isMedia: !widget.isQuiz && videoId == null,
       passPercent: numberFrom(_passPercent.text)!,
       isSingleAttempt: _isSingleAttempt,
+      unlocksNext: _unlocksNext,
       dueAt: _dueAt,
     );
     final courseId = widget.course.id;
@@ -355,6 +359,11 @@ class _LessonFormState extends ConsumerState<_LessonForm> with SubmitState {
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.quizSingleAttempt),
               subtitle: Text(l10n.creatorSingleAttemptHelp),
+            ),
+            UnlocksNextField(
+              value: _unlocksNext,
+              isSingleAttempt: _isSingleAttempt,
+              onChanged: (value) => setState(() => _unlocksNext = value),
             ),
             if (widget.lesson case final lesson?)
               OutlinedButton.icon(

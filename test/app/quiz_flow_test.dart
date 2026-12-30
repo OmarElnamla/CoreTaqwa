@@ -261,6 +261,55 @@ void main() {
     expect(find.text(app.l10n.quizPassed), findsOneWidget);
   });
 
+  testInBothLanguages('passing a quiz makes the rest of the course appear', (
+    tester,
+    language,
+  ) async {
+    final app = TestApp(tester, language, status: const Guest('guest-id'));
+    app.courses.courses.addAll(sampleCourses());
+    app.courses.gates.add('e2');
+    app.quizzes.add('e2', sampleQuiz(isArabic: true), sampleQuizKey);
+    await app.start();
+    final l10n = app.l10n;
+    final locked = find.text(l10n.courseNextLocked(1, 'Layouts'));
+    await app.tap('Flutter basics');
+    await tester.scrollUntilVisible(
+      locked,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Going further'), findsNothing);
+    expect(find.text('State'), findsNothing);
+
+    await app.tap('Layouts');
+    await answer(app, 'لون', 'صحيح');
+    expect(find.text(l10n.quizNotPassed), findsOneWidget);
+    await tester.scrollUntilVisible(
+      locked,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text(l10n.lessonOpenNext), findsNothing);
+
+    await app.tap(l10n.quizRetry);
+    await answer(app, 'اسم لقيمة', 'صحيح');
+    expect(find.text(l10n.quizPassed), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(l10n.lessonOpenNext),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(locked, findsNothing);
+    await app.tap(l10n.lessonOpenNext);
+    expect(find.text('State'), findsOneWidget);
+    await app.back();
+    await tester.scrollUntilVisible(
+      find.text('Going further'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+  });
+
   testInBothLanguages('a quiz with one attempt asks first and has no retry', (
     tester,
     language,

@@ -20,7 +20,7 @@ The tabs are at the bottom. On a tablet or a phone held sideways they are at the
 - Delete the account: Profile, "Delete account" / "حذف الحساب". It is final and deletes progress, certificates and own courses.
 
 # Learning
-- Lessons are never locked by order. They can be watched in any order.
+- Lessons can be watched in any order, except after a quiz that the creator made a condition for going on.
 - A lesson completes when 90% of the video was watched. Skipped parts do not count. If the lesson has a quiz, the quiz must be passed too.
 - Progress is saved by itself. Without internet it is sent later, when that lesson is played again.
 - Videos come from YouTube and need internet. They cannot be downloaded or played in the background, because YouTube forbids it. Some lessons have own files of the creator, MP4 or MP3. Above the lesson choose "YouTube" / "يوتيوب", "Video file" / "ملف فيديو" or "Sound only" / "الصوت فقط". Sound needs much less internet. These files can be downloaded or opened in Google Drive at the end of the page.
@@ -39,6 +39,7 @@ The tabs are at the bottom. On a tablet or a phone held sideways they are at the
 
 # Quizzes
 - A quiz can be taken again as often as needed, up to 30 attempts an hour in all quizzes together. Then wait and try again.
+- A creator can make a quiz a condition for going on: "Must be passed to go on" / "النجاح شرط للانتقال", a switch in the lesson, book or quiz form, off by default. Everything after that quiz stays hidden, and the course page says which quiz to pass. After passing, the rest appears by itself. If the quiz has typed answers, the learner waits until the creator marks them. The AI helper for creators cannot turn this on; the creator does it in the course editor.
 - Some quizzes say "One attempt only" / "محاولة واحدة فقط". The creator chose this. Such a quiz can be taken once, and whoever does not pass cannot complete it or get the certificate, unless the creator allows more attempts later. Creators find the switch in the form of a lesson, book or separate quiz, below the pass mark, while the course is a draft.
 - Typed answers are marked by the creator of the course, without the learner's name. Until then the quiz says "Waiting for the creator" / "بانتظار منشئ الدورة", and it cannot be taken again.
 - The app does not show the correct answers.

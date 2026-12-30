@@ -19,6 +19,7 @@ import 'due_field.dart';
 import 'file_source_field.dart';
 import 'number_field.dart';
 import 'reading_time_field.dart';
+import 'unlocks_next_field.dart';
 
 /// A new book in a section.
 class NewBookScreen extends StatelessWidget {
@@ -70,6 +71,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
   late final _title = TextEditingController(text: _initial?.title);
   late final _passPercent = TextEditingController(text: _initialPassPercent);
   late var _isSingleAttempt = _initial?.isSingleAttempt ?? false;
+  late var _unlocksNext = _initial?.unlocksNext ?? false;
   late DateTime? _dueAt = _initial?.dueAt?.toLocal();
   late var _isReplacing = widget.lesson?.book == null;
 
@@ -89,6 +91,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
       _title.text != (_initial?.title ?? '') ||
       _passPercent.text != _initialPassPercent ||
       _isSingleAttempt != (_initial?.isSingleAttempt ?? false) ||
+      _unlocksNext != (_initial?.unlocksNext ?? false) ||
       _dueAt != _initial?.dueAt?.toLocal() ||
       _time.value != _initial?.readingTime ||
       !_source.isEmpty;
@@ -102,6 +105,7 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
       isBook: true,
       passPercent: numberFrom(_passPercent.text)!,
       isSingleAttempt: _isSingleAttempt,
+      unlocksNext: _unlocksNext,
       dueAt: _dueAt,
       readingTime: _time.value,
     );
@@ -211,6 +215,11 @@ class _BookFormState extends ConsumerState<BookForm> with SubmitState {
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.quizSingleAttempt),
               subtitle: Text(l10n.creatorSingleAttemptHelp),
+            ),
+            UnlocksNextField(
+              value: _unlocksNext,
+              isSingleAttempt: _isSingleAttempt,
+              onChanged: (value) => setState(() => _unlocksNext = value),
             ),
             if (widget.lesson case final lesson?)
               OutlinedButton.icon(

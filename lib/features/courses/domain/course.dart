@@ -115,6 +115,7 @@ class Course {
     this.groupLink,
     this.hasEntranceExam = false,
     this.hasEntered = false,
+    this.hiddenCount = 0,
     this.intro,
   });
 
@@ -144,6 +145,9 @@ class Course {
   /// The user passed the entrance exam.
   final bool hasEntered;
 
+  /// Items that appear after passing the quiz of [gate].
+  final int hiddenCount;
+
   /// What makes its page special. Null when the creator added nothing.
   final CourseIntro? intro;
 
@@ -156,9 +160,15 @@ class Course {
 
   bool get isStarted => lessons.any((lesson) => lesson.progress.isStarted);
 
-  /// The first lesson that is not complete, or null when all are.
+  /// Whose quiz must be passed before the rest appears. The server sends
+  /// nothing after it, so it is the last one.
+  Lesson? get gate => hiddenCount == 0 ? null : lessons.lastOrNull;
+
+  /// The first lesson that is not complete, or null when all are. A lesson can
+  /// be complete without its quiz, if the quiz was added later.
   Lesson? get nextLesson =>
-      lessons.where((lesson) => !lesson.progress.isCompleted).firstOrNull;
+      lessons.where((lesson) => !lesson.progress.isCompleted).firstOrNull ??
+      gate;
 
   Lesson? lesson(String id) =>
       lessons.where((lesson) => lesson.id == id).firstOrNull;
@@ -182,6 +192,7 @@ class Course {
     groupLink: groupLink,
     hasEntranceExam: hasEntranceExam,
     hasEntered: hasEntered,
+    hiddenCount: hiddenCount,
     intro: intro,
     sections: [
       for (final section in sections)

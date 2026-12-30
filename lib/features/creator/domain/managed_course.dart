@@ -208,6 +208,7 @@ class LessonDetails {
     this.isBook = false,
     this.isMedia = false,
     this.isSingleAttempt = false,
+    this.unlocksNext = false,
     this.dueAt,
     this.readingTime,
   });
@@ -229,6 +230,9 @@ class LessonDetails {
 
   /// Learners can take the quiz only once.
   final bool isSingleAttempt;
+
+  /// Everything after it stays hidden until the learner passes the quiz.
+  final bool unlocksNext;
 
   /// When learners should finish it. Null when they can take their time.
   final DateTime? dueAt;
@@ -333,6 +337,7 @@ enum CourseProblem {
   emptyLesson('empty_lesson'),
   missingAnswer('missing_answer'),
   certificateWithoutQuiz('certificate_without_quiz'),
+  gateWithoutQuiz('gate_without_quiz'),
   closingPassed('closing_passed');
 
   const CourseProblem(this.code);
