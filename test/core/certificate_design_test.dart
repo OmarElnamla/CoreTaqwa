@@ -37,6 +37,7 @@ void main() {
 
   test('a database row becomes a certificate', () {
     final certificate = certificateFromRow({
+      'code': 'ABCDEF012345',
       'name': 'أمل',
       'course_title': 'Course',
       'course_language': 'en',
@@ -54,6 +55,7 @@ void main() {
     });
     expect(certificate.design.template, CertificateTemplate.night);
     expect(certificate.text.name, 'أمل');
+    expect(certificate.code, 'ABCDEF012345');
     expect(certificate.text.isArabic, isFalse);
   });
 
